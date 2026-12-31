@@ -1,0 +1,8 @@
+{
+  "name": "vibez-tests",
+  "private": true,
+  "scripts": {
+    "test": "node app.test.js ../site/index.html && node v3.test.js ../site/index.html && node buttons.test.js ../site/index.html && node e2e.mjs"
+  },
+  "devDependencies": { "jsdom": "^26.0.0" }
+}

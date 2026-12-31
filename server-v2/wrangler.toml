@@ -1,0 +1,16 @@
+# Template only. Nothing has been deployed. Fill in the ids after creating the resources.
+name = "vibezzz-api"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vibezzz"
+database_id = "REPLACE_WITH_D1_ID"
+
+# Secrets (set with: wrangler secret put NAME):
+#   TOKEN_SECRET   signs QR tokens
+#   PHONE_PEPPER   hashes phone numbers for invites
+#   OTP_SECRET     hashes sign-in codes
+#   ZAINCASH_SECRET, ASIAPAY_SECRET   payment webhooks
+#   SMS_API_KEY    SMS provider for sign-in codes

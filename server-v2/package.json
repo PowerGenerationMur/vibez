@@ -1,0 +1,10 @@
+{
+  "name": "vibezzz-api",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Vibezzz V2 API for Cloudflare Workers + D1",
+  "scripts": {
+    "test": "node --no-warnings --test test/"
+  }
+}

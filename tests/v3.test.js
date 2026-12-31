@@ -1,0 +1,95 @@
+const { JSDOM, VirtualConsole } = require('jsdom');
+const fs = require('fs');
+const html = fs.readFileSync(process.argv[2], 'utf8');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
+const store = new Map(); const subs = []; const dsubs = [];
+const snapOf = p => ({ id: p.split('/').pop(), exists: store.has(p), data: () => JSON.parse(JSON.stringify(store.get(p) || {})), metadata: { fromCache: false } });
+const parentOf = p => p.split('/').slice(0, -1).join('/');
+const colSnap = c => ({ docs: [...store.keys()].filter(k => parentOf(k) === c).map(snapOf) });
+const notify = p => { subs.filter(s => s.col === parentOf(p)).forEach(s => s.fn(colSnap(s.col))); dsubs.filter(s => s.p === p).forEach(s => s.fn(snapOf(p))); };
+const makeDb = () => ({
+  doc: p => ({ get: async () => snapOf(p), set: async d => { if ([...refuse].some(u => p.includes('/m/' + u) || p.startsWith('data/users/' + u))) throw new Error('permission');  store.set(p, JSON.parse(JSON.stringify(d))); setTimeout(() => notify(p), 1); }, delete: async () => { store.delete(p); setTimeout(() => notify(p), 1); },
+    onSnapshot: fn => { const s = { p, fn }; dsubs.push(s); setTimeout(() => fn(snapOf(p)), 5); return () => dsubs.splice(dsubs.indexOf(s), 1); } }),
+  collection: c => ({ get: async () => colSnap(c), onSnapshot: fn => { const s = { col: c, fn }; subs.push(s); setTimeout(() => fn(colSnap(c)), 5); return () => subs.splice(subs.indexOf(s), 1); } })
+});
+let refuse = new Set();
+async function open(uid, name, role, mode) {
+  const errors = []; const vc = new VirtualConsole(); vc.on('jsdomError', e => errors.push(e.message));
+  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://example.test/' + uid, virtualConsole: vc,
+    beforeParse(w) { w.claude = { use: async n => n === 'db' ? makeDb() : n === 'user' ? { id: async () => uid } : null }; w.scrollTo = () => {}; } });
+  await sleep(300);
+  const d = dom.window.document;
+  if (name) { d.getElementById('oName').value = name; click(dom.window, d.getElementById('onbGo')); if (mode) click(dom.window, d.querySelector('#modeTabs button[data-m="' + mode + '"]')); }
+  return { w: dom.window, d, errors };
+}
+function click(w, el) { if (!el) throw new Error('missing element'); el.dispatchEvent(new w.MouseEvent('click', { bubbles: true })); }
+const qs = (x, s) => x.d.querySelector(s);
+const T = (x, id) => id === 'famBody' ? ['homeTop','famBody','grBody','odBody'].map(i => x.d.getElementById(i).textContent).join(' ') : x.d.getElementById(id).textContent;
+const getComputedStyle0 = x => x.w.getComputedStyle(x.d.getElementById('famSw')).display === 'none';
+const det = (x, re) => { const els = [...x.d.querySelectorAll('#famBody [data-open]')]; const el = re ? els.find(e => re.test(e.textContent)) : els[0]; if (el) click(x.w, el); };
+const openGr = x => { const b = x.d.querySelector('#homeTop [data-act="group"]'); if (b) click(x.w, b); };
+const nav = (x, v) => click(x.w, qs(x, 'nav button[data-v="' + (v === 'fam' ? 'home' : v) + '"]'));
+const RAW = (x, id) => x.d.getElementById(id).textContent;
+(async () => {
+  const errs = [];
+  // fresh user, step by step
+  const N = await open('v3user'); errs.push(N.errors);
+  const onb = N.d.getElementById('mOnb');
+  ok(onb.classList.contains('on') && !onb.classList.contains('step2') && /رتّبوا طلعاتكم سوا/.test(onb.textContent), 'first screen explains the purpose in one line');
+  ok(N.d.querySelectorAll('#mOnb .intro > div').length === 3, 'three simple steps: suggest, raise hand, save');
+  click(N.w, qs(N, '[data-act="onbNext"]')); ok(onb.classList.contains('step2'), 'next goes to the short profile');
+  N.d.getElementById('oName').value = 'مرتضى'; click(N.w, N.d.getElementById('onbGo')); await sleep(300);
+  ok(N.d.getElementById('mStart').classList.contains('on'), 'one start choice after profile');
+  click(N.w, qs(N, '[data-start="family"]'));
+  ok(N.d.getElementById('mNew').classList.contains('on') && !N.d.getElementById('famFullW').hidden && /افتح حساب العائلة/.test(T(N, 'newT')), 'family sheet asks family name and full name');
+  N.d.getElementById('famName').value = 'عائلة مرتضى'; N.d.getElementById('famFull').value = 'مرتضى علي حسين';
+  click(N.w, qs(N, '[data-act="mkFam"]')); await sleep(400);
+  ok(!N.d.getElementById('mNew').classList.contains('on'), 'sheet closes after creating');
+  ok(!!qs(N, '#homeTop .gbar') && /عائلة مرتضى/.test(T(N, 'homeTop')), 'home starts with the group bar');
+  ok(/ادعو أهلك/.test(RAW(N, 'famBody')), 'alone: home invites the family first');
+  ok(N.d.querySelectorAll('#famBody [data-act="newOut"]').length === 1, 'one clear suggest-outing button');
+  ok(N.w.getComputedStyle(N.d.getElementById('famSw')).display === 'none', 'family mode: no switcher chip (one family)');
+  ok(!qs(N, '#famBody [data-act="mkFam"]') && !qs(N, '#famBody #famCode') && !qs(N, '#famBody #contacts'), 'no forms or contacts on home');
+  // outing
+  click(N.w, qs(N, '#famBody [data-act="newOut"]'));
+  N.d.getElementById('oPlace').value = 'شواية'; N.d.getElementById('oPlace').dispatchEvent(new N.w.Event('input'));
+  click(N.w, qs(N, '#oSug button[data-i="0"]')); click(N.w, qs(N, '#oDay button[data-d="1"]')); click(N.w, N.d.getElementById('oGo')); await sleep(300);
+  const nx = qs(N, '#famBody .next');
+  ok(!!nx && /الطلعة الجاية/.test(RAW(N, 'famBody')) && /شواية/.test(nx.textContent), 'next outing is the big card');
+  ok(!qs(N, '#famBody .next .otools') && /رافع إيدك/.test(RAW(N, 'famBody')) && /1 من 1/.test(RAW(N, 'famBody')), 'next card: who is coming, tools moved to details (creator counted as coming)');
+  click(N.w, qs(N, '#famBody .next')); ok(N.d.getElementById('mOutDet').classList.contains('on') && !!qs(N, '#odBody .otools [data-chat]') && !!qs(N, '#odBody [data-del]'), 'tapping the card opens details with chat, call and cancel');
+  click(N.w, qs(N, '[data-act="odClose"]')); ok(!N.d.getElementById('mOutDet').classList.contains('on'), 'details close');
+  // second outing goes to the list
+  click(N.w, qs(N, '#famBody [data-act="newOut"]'));
+  N.d.getElementById('oPlace').value = 'بيت جدو'; N.d.getElementById('oPlace').dispatchEvent(new N.w.Event('input'));
+  click(N.w, [...N.d.querySelectorAll('#oDay button')].pop()); click(N.w, N.d.getElementById('oGo')); await sleep(300);
+  ok(N.d.querySelectorAll('#famBody .orow[data-open]').length === 1 && /بعدها/.test(RAW(N, 'famBody')), 'later outings are short rows');
+  // group sheet
+  click(N.w, qs(N, '#homeTop [data-act="group"]'));
+  ok(N.d.getElementById('mGroup').classList.contains('on') && /أفراد العائلة/.test(T(N, 'grBody')) && /1 من 7/.test(T(N, 'grBody')) && !!qs(N, '#grBody [data-act="invite"]') && !!qs(N, '#mGroup #contacts'), 'group sheet: members, limit, invite and contacts');
+  click(N.w, qs(N, '[data-act="grClose"]'));
+  // chat entry: one on home
+  ok(N.d.querySelectorAll('#v-home [data-chat]').length === 1, 'one chat entry on home (group bar)');
+  // offers page shows plan state
+  nav(N, 'offers'); ok(/مجاني · العروض تنفتح بالاشتراك/.test(T(N, 'planPill')), 'offers page says the plan state');
+  click(N.w, N.d.getElementById('planPill')); await sleep(50); ok(N.d.getElementById('v-me').classList.contains('on'), 'plan line goes to plans');
+  // account order: profile, plans, settings
+  const meIds = [...N.d.querySelectorAll('#v-me > *')].map(e => e.id || (e.querySelector('h3') || {}).textContent);
+  ok(meIds[0] === 'حسابي' && meIds[1] === 'plans' && meIds[2] === 'الإعدادات', 'account order: profile, plan, settings: ' + meIds.slice(0, 3).join(','));
+  // friends tab
+  click(N.w, qs(N, '#modeTabs button[data-m="friends"]')); await sleep(100); nav(N, 'home');
+  ok(!!qs(N, '#famBody [data-act="mkNew"]') && /افتح شلتك/.test(RAW(N, 'famBody')), 'friends tab without a group: clear start card');
+  click(N.w, qs(N, '#famBody [data-act="mkNew"]')); ok(N.d.getElementById('famFullW').hidden && /شلة/.test(T(N, 'newT')), 'shilla sheet: no full name needed');
+  N.d.getElementById('famName').value = 'شلة الجمعة'; click(N.w, qs(N, '[data-act="mkFam"]')); await sleep(400);
+  ok(/شلة الجمعة/.test(T(N, 'homeTop')) && N.w.getComputedStyle(N.d.getElementById('famSw')).display !== 'none', 'shilla made, switcher chip shows in friends mode');
+  // code sheet
+  click(N.w, N.d.getElementById('famSw')); click(N.w, qs(N, '#swList [data-swnew="friends"]')); ok(N.d.getElementById('mNew').classList.contains('on'), 'new shilla from switcher'); N.d.getElementById('mNew').classList.remove('on');
+  N.d.getElementById('famCode').value = 'ZZZZZZ'; click(N.w, qs(N, '[data-act="joinFam"]')); await sleep(300);
+  ok(/ZZZZZZ|ما|رمز/.test(T(N, 'codeNote') + T(N, 'toast')), 'wrong code explains itself');
+  // English
+  nav(N, 'me'); click(N.w, qs(N, '#fLang [data-lang="en"]')); nav(N, 'home'); await sleep(50);
+  ok(/Next outing|Suggest an outing/.test(RAW(N, 'famBody')) && /شلة الجمعة/.test(T(N, 'homeTop')), 'English covers the new home, group names untouched');
+  const all = [N.errors].flat(); ok(all.length === 0, 'no script errors ' + all.join(' | '));
+  console.log(fails ? 'FAILED ' + fails : 'ALL PASSED'); process.exit(fails ? 1 : 0);
+})().catch(e => { console.log('CRASH', e); process.exit(1); });
