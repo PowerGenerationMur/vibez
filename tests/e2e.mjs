@@ -153,5 +153,16 @@ ok(/no-cache/.test(hr.headers.get('cache-control') || ''), 'the page is always c
   await sleep(4600);
   ok(/شال عضويتك/.test(S.d.getElementById('banner').textContent), 'the removed member gets told with a notification');
 }
+// reopening the app (a refresh) shows the last cards straight away, before the server answers
+{
+  await sleep(600);
+  const saved = {}; for (let i = 0; i < H.w.localStorage.length; i++) { const k = H.w.localStorage.key(i); saved[k] = H.w.localStorage.getItem(k); }
+  const vc = new VirtualConsole();
+  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://vibez.pages.dev/', virtualConsole: vc,
+    beforeParse(w) { for (const k in saved) w.localStorage.setItem(k, saved[k]); w.fetch = () => new Promise(() => {}); w.scrollTo = () => {}; } });
+  const fb = dom.window.document.getElementById('famBody').textContent, top = dom.window.document.getElementById('homeTop').textContent;
+  ok(/شواية/.test(fb) && !/جاري التحميل/.test(fb) && /عائلة أبو علي/.test(top) && dom.window.document.querySelectorAll('#homeTop .stack .av').length >= 1, 'refresh with the server not answered yet: cards and faces show at once, nothing blank');
+  dom.window.close();
+}
 ok(H.errors.length === 0 && S.errors.length === 0, 'no script errors ' + H.errors.concat(S.errors).join('|'));
 console.log(fails ? 'FAILED ' + fails : 'ALL PASSED'); process.exit(fails ? 1 : 0);

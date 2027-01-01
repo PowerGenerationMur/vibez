@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="1cbb72a84d92";</script>
+<script>window.VZ_VERSION="09ef09ddabdd";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -361,23 +361,23 @@ section.on.slide{position:relative}
 section.out{display:none!important}
 @keyframes pgIn{0%{transform:translateX(calc(var(--pin,0) * .06));opacity:.55}100%{transform:none;opacity:1}}
 main.swap > section.on{animation:modeIn .34s cubic-bezier(.22,.8,.24,1)}
-@keyframes modeIn{from{opacity:.35;filter:blur(10px)}to{opacity:1;filter:blur(0)}}
+@keyframes modeIn{from{opacity:.3;filter:blur(14px)}to{opacity:1;filter:blur(0)}}
 @keyframes swapIn{0%{opacity:.55}100%{opacity:1}}
 .modal{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(20,8,6,.42)}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes sheetIn{from{transform:translateY(28px)}to{transform:none}}
 /* gentle page moves: only the new page moves, once, with a smooth ease-out and no bounce; the page behind stays still */
 section.on.slide{animation:tabIn .34s cubic-bezier(.22,.8,.24,1)}
-@keyframes tabIn{from{transform:translateX(calc(var(--pin,0) * .12));opacity:.35;filter:blur(10px)}to{transform:none;opacity:1;filter:blur(0)}}
-.modal.on{animation:dimIn .28s ease-out;-webkit-backdrop-filter:blur(5px)!important;backdrop-filter:blur(5px)!important}
+@keyframes tabIn{from{transform:translateX(calc(var(--pin,0) * .12));opacity:.35;filter:blur(14px)}to{transform:none;opacity:1;filter:blur(0)}}
+.modal.on{animation:dimIn .28s ease-out;-webkit-backdrop-filter:blur(7px)!important;backdrop-filter:blur(7px)!important}
 @keyframes dimIn{from{background:rgba(20,8,6,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}}
 .modal.on .sheet{animation:sheetUp .34s cubic-bezier(.22,.8,.24,1)}
-@keyframes sheetUp{from{transform:translateY(60%);opacity:.45;filter:blur(9px)}to{transform:none;opacity:1;filter:blur(0)}}
+@keyframes sheetUp{from{transform:translateY(60%);opacity:.4;filter:blur(12px)}to{transform:none;opacity:1;filter:blur(0)}}
 #mDM.on .sheet,#mChat.on .sheet{animation:pageIn .34s cubic-bezier(.22,.8,.24,1)}
 #mDM,#mChat{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-@keyframes pageIn{from{transform:translateX(-40%);opacity:.35;filter:blur(10px);box-shadow:8px 0 24px rgba(0,0,0,.18)}to{transform:none;opacity:1;filter:blur(0);box-shadow:8px 0 24px rgba(0,0,0,0)}}
+@keyframes pageIn{from{transform:translateX(-40%);opacity:.3;filter:blur(14px);box-shadow:8px 0 24px rgba(0,0,0,.18)}to{transform:none;opacity:1;filter:blur(0);box-shadow:8px 0 24px rgba(0,0,0,0)}}
 :root[lang=en] #mDM.on .sheet,:root[lang=en] #mChat.on .sheet{animation-name:pageInL}
-@keyframes pageInL{from{transform:translateX(40%);opacity:.35;filter:blur(10px);box-shadow:-8px 0 24px rgba(0,0,0,.18)}to{transform:none;opacity:1;filter:blur(0);box-shadow:-8px 0 24px rgba(0,0,0,0)}}
+@keyframes pageInL{from{transform:translateX(40%);opacity:.3;filter:blur(14px);box-shadow:-8px 0 24px rgba(0,0,0,.18)}to{transform:none;opacity:1;filter:blur(0);box-shadow:-8px 0 24px rgba(0,0,0,0)}}
 #mOnb.on .sheet,#mStart.on .sheet{animation:none}
 @media (prefers-reduced-motion:reduce){section.on.slide,main.swap,.modal.on,.modal.on .sheet{animation:none!important}}
 /* fixed top: header and the family / friends tabs never move */
@@ -2505,7 +2505,8 @@ function loadGC(code) {
     const c = JSON.parse(localStorage.getItem(gcKey(code)) || 'null'); if (!c || !c.fam || !Array.isArray(c.mem)) return false;
     FAM = c.fam; MEMRAW = {}; MEM = c.mem.map(([id, d]) => { MEMRAW[id] = d; return memFrom(id, d); });
     OUT = (c.out || []).sort((a, b) => a.when - b.when); RED = c.red || [];
-    const me = MEM.find(m => m.id === ME); if (me) { myMem = stripId(me); myMemCached = true; }
+    let mid = ME; if (!mid) { try { mid = localStorage.getItem('vibez.me'); } catch(e) {} }
+    const me = MEM.find(m => m.id === mid); if (me) { myMem = stripId(me); myMemCached = true; }
     return true;
   } catch(e) { return false; }
 }
@@ -4133,6 +4134,7 @@ function start(data) {
   if (!Array.isArray(S.contacts)) S.contacts = [];
   applyLang();
   if (!S.profile) onboard();
+  if (S.fam && S.fam.code) loadGC(S.fam.code); // show the last known cards at once, before the server answers
   render();
   setInterval(() => { if (shareUntil && Date.now() > shareUntil) stopShare(true); }, 30000);
 }
@@ -4144,7 +4146,7 @@ window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude
     const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
     if (!db || !user) return;
     const id = await user.id(); if (!id) return;
-    DB = db; ME = id;
+    DB = db; ME = id; try { localStorage.setItem('vibez.me', id); } catch(e) {}
     try {
       const snap = await DB.doc('data/users/'+ME+'/main').get();
       if (snap.exists) { const r = JSON.parse(snap.data().json || '{}'); if ((r.t||0) > (S.t||0)) { S = Object.assign(blank(), r); try { localStorage.setItem(LK, JSON.stringify(S)); } catch(e) {} if (S.profile) $('mOnb').classList.remove('on'); } dbReady = true; if ((S.t||0) > (r.t||0)) save(); }
