@@ -475,6 +475,40 @@ body:not([data-mode=friends]) #famSw{display:none}
 header .logo .mark.bx{width:50px;height:50px}
 .logo.big .mark.bx{width:132px;height:132px}
 header .logo .en.vz{align-self:center;margin:0;font-size:calc(17px * var(--fs,1));font-weight:600;color:var(--red)}
+
+/* ===== sheets: fixed top bar, visible area follows the keyboard ===== */
+.modal{top:var(--vvt,0);bottom:auto;height:var(--vvh,100%)}
+.sheet{max-height:calc(var(--vvh,100vh) - 16px);padding-top:0;overscroll-behavior:contain}
+.sbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;margin:0 -18px 10px;padding:12px 14px 10px;background:var(--bg);border-bottom:1px solid var(--line);border-radius:26px 26px 0 0}
+.sbar .sback{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 12px;border-radius:12px;background:var(--soft);border:1.5px solid var(--edge);font-weight:600}
+.sbar .sback::before{content:"›";font-size:1.3em;line-height:1}
+html[lang=en] .sbar .sback::before{content:"‹"}
+.sbar .stt{flex:1;min-width:0;text-align:center}
+.sbar .stt b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:calc(13.5px * var(--fs,1))}
+.sbar .stt small{display:block;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:calc(10px * var(--fs,1))}
+.sbar .sact{flex:none;min-width:64px;display:flex;justify-content:flex-end}
+.sbar .sdanger{min-height:36px;padding:0 10px;border-radius:12px;background:transparent;border:1.5px solid var(--red);color:var(--red);font-weight:600;font-size:calc(11px * var(--fs,1))}
+.sheet > h3.sh3{display:none}
+#mOnb .sheet,#mChat .sheet{padding-top:20px}
+#mChat .sheet{padding-top:0}
+#venueSheet .v.big{margin-top:2px}
+/* chat: full height, list shrinks, the typing bar stays above the keyboard */
+.chatw{height:calc(var(--vvh,100vh) - 16px);max-height:none;display:flex;flex-direction:column;overflow:hidden;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.chatw .msgs{flex:1;min-height:60px}
+.chatw .chatbar{flex:none;background:var(--bg)}
+.chatw .chatbar input{font-size:16px}
+/* people on home and in the inbox */
+.plist .prow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.plist .prow:last-of-type{border-bottom:0}
+.plist .prow .n{flex:1;min-width:0}.plist .prow small{display:block;color:var(--mut)}
+.plist .ib{width:38px;height:38px}
+.dmrow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 4px;border-bottom:1px solid var(--line);text-align:start;background:none}
+.dmrow .n{flex:1;min-width:0}.dmrow small{display:block;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dmrow .tmx{display:flex;flex-direction:column;align-items:flex-end;gap:4px;color:var(--mut);font-size:calc(10px * var(--fs,1))}
+/* 12-hour picker */
+.tpick{display:flex;align-items:center;gap:6px;margin-top:8px}
+.tpick select{width:auto;min-width:64px;font-size:16px;padding:8px}
+.tpick .ap{margin:0}
 </style>
 </head>
 <body>
@@ -492,6 +526,8 @@ header .logo .en.vz{align-self:center;margin:0;font-size:calc(17px * var(--fs,1)
   <div id="homeTop"></div>
   <div id="inviteBanner"></div>
   <div id="famBody"></div>
+  <div id="people"></div>
+  <div id="contacts"></div>
   <div id="nearBox"></div>
   <div class="note">الأماكن والعروض هنا للتجربة فقط.</div>
 </section>
@@ -547,7 +583,8 @@ header .logo .en.vz{align-self:center;margin:0;font-size:calc(17px * var(--fs,1)
   <div class="sug" id="oSug"></div>
   <label>شوكت؟</label>
   <div class="opts" id="oDay"></div>
-  <input id="oTime" type="time" value="19:00" style="margin-top:8px" aria-label="الساعة">
+  <input id="oTime" type="hidden" value="19:00">
+  <div class="tpick" dir="rtl"><select id="oHr" aria-label="الساعة"></select><span>:</span><select id="oMn" aria-label="الدقيقة"></select><div class="opts ap" id="oAP"><button type="button" data-ap="am">صباحاً</button><button type="button" data-ap="pm" class="on">مساءً</button></div></div>
   <label>وين نلتقي؟</label><div class="opts" id="oMeet"></div>
   <input id="oMeetTxt" maxlength="40" placeholder="مثلاً: باب المول الشمالي" style="margin-top:8px" hidden>
   <button class="btn w" id="oGo" style="margin-top:16px">أرسلها</button>
@@ -592,8 +629,7 @@ header .logo .en.vz{align-self:center;margin:0;font-size:calc(17px * var(--fs,1)
   </div>
 </div>
 <div class="modal" id="mChat"><div class="sheet chatw">
-  <div class="row"><h3 id="chTitle" style="flex:1;margin:0">الدردشة</h3><button class="btn ghost" style="min-height:38px;padding:0 12px" data-act="chatClose">رجوع</button></div>
-  <div class="mut" id="chSub"></div>
+  <div class="sbar"><button class="sback" data-act="chatClose">رجوع</button><div class="stt"><b id="chTitle">الدردشة</b><small id="chSub"></small></div><span class="sact"></span></div>
   <div class="chpin" id="chPin" hidden></div>
   <div class="msgs" id="chList"></div>
   <div class="chatbar"><input id="chIn" maxlength="500" placeholder="اكتب رسالة…" autocomplete="off"><button class="btn" id="chSend" aria-label="إرسال"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4L3 11l7 2 2 7z"/><path d="M10 13l10-9"/></svg></button></div>
@@ -664,9 +700,9 @@ header .logo .en.vz{align-self:center;margin:0;font-size:calc(17px * var(--fs,1)
 </div></div>
 <div class="modal" id="mGroup"><div class="sheet">
   <div id="grBody"></div>
-  <div id="contacts"></div>
   <div id="grFoot"></div>
 </div></div>
+<div class="modal" id="mDM"><div class="sheet"><div class="sbar"><button class="sback" data-act="dmClose">رجوع</button><div class="stt"><b>محادثاتك</b><small>خاصة بينك وبين كل شخص</small></div><span class="sact"></span></div><div id="dmList"></div></div></div>
 <div class="modal" id="mOutDet"><div class="sheet"><div id="odBody"></div></div></div>
 <input type="file" id="photoIn" accept="image/*" hidden>
 <div class="banner" id="banner" role="status"><div style="flex:1"><b id="bnT"></b><span id="bnB"></span></div></div>
@@ -2412,46 +2448,107 @@ let chatO = null;
 const chatSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
 const phoneSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
 const seenKey = o => (S.fam ? S.fam.code : '') + ':' + (o || '');
-function unreadCount() {
-  if (!CHAT) return 0; const seen = (S.seen || {})[seenKey('')] || 0;
-  return CHAT.filter(m => m.by !== ME && (m.t || 0) > seen).length;
-}
+const t12 = d => ((d.getHours() % 12) || 12)+':'+String(d.getMinutes()).padStart(2,'0')+' '+(d.getHours() < 12 ? 'ص' : 'م');
+let chatDM = null, DMS = null, DMMSG = null, dmUnsub = null, dmSince = Date.now();
+const pairOf = (a, b) => [a, b].sort().join('_');
+const dmOther = pr => (pr.u || String(pr.id).split('_')).find(x => x !== ME);
+function personOf(id) { return (MEM || []).find(m => m.id === id) || (S.people || {})[id] || null; }
+function dmName(pr) { const o = dmOther(pr), p = personOf(o); return (p && p.name) || (pr.n && pr.n[o]) || '؟'; }
+function dmUnread() { return (DMS || []).filter(pr => pr.last && pr.last.by !== ME && (pr.last.t || 0) > ((S.seen || {})['dm:'+pr.id] || 0)).length; }
+function outUnread(oid) { if (!CHAT) return 0; const seen = (S.seen || {})[seenKey('o:'+oid)] || 0; return CHAT.filter(m => m.o === oid && m.by !== ME && (m.t || 0) > seen).length; }
+function unreadCount() { return dmUnread(); }
 function outTools(o) {
-  const n = unreadCount();
-  return '<div class="otools"><button data-chat="'+esc(o.id)+'">'+chatSvg+'احچوا عنها'+(n ? ' <span class="unread">'+n+'</span>' : '')+'</button><button data-callo="'+esc(o.id)+'">'+phoneSvg+'اتصال</button></div>';
+  const n = outUnread(o.id);
+  return '<div class="otools"><button data-chat="'+esc(o.id)+'">'+chatSvg+'دردشة الطلعة'+(n ? ' <span class="unread">'+n+'</span>' : '')+'</button><button data-callo="'+esc(o.id)+'">'+phoneSvg+'اتصال</button></div>';
 }
 function openChat(o) {
   if (!S.fam) return toast('افتح عائلة أو شلة أول.');
-  chatO = o || '';
-  $('chTitle').textContent = 'دردشة ' + (S.fam.name || '');
-  $('chSub').textContent = isFamily() ? 'دردشة وحدة لكل العائلة' : 'دردشة وحدة لكل الشلة';
-  drawPin();
-  $('mChat').classList.add('on'); drawChat(); setTimeout(() => $('chIn').focus(), 50);
+  const out = (OUT || []).find(x => x.id === o); if (!out) return toast('هذي الطلعة ما موجودة.');
+  closeDMSub(); chatDM = null; chatO = o;
+  $('chTitle').textContent = 'دردشة طلعة ' + out.place;
+  $('chSub').textContent = 'للي بالطلعة كلهم · ' + fmtWhen(out.when);
+  $('chPin').hidden = true;
+  $('mChat').classList.add('on'); drawChat(); focusChat();
 }
+function openDM(uid) {
+  if (!uid || uid === ME) return; if (!DB || !ME) return toast('المحادثات تشتغل بالنسخة الكاملة.');
+  const p = personOf(uid); closeDMSub(); chatO = null; chatDM = pairOf(ME, uid); DMMSG = null;
+  $('chTitle').textContent = (p && p.name) || 'محادثة';
+  $('chSub').textContent = 'محادثة خاصة، بس إنتم الاثنين تشوفوها';
+  $('chPin').hidden = true; $('mDM').classList.remove('on');
+  $('mChat').classList.add('on'); drawChat(); focusChat();
+  const pr = chatDM;
+  dmUnsub = DB.collection('dm/'+pr+'/c').onSnapshot(sn => { if (chatDM !== pr) return; DMMSG = sn.docs.map(d => Object.assign({id: d.id}, d.data())).filter(m => m && m.text).sort((a, b) => (a.t || 0) - (b.t || 0)).slice(-300); drawChat(); });
+}
+function closeDMSub() { if (dmUnsub) { try { dmUnsub(); } catch(e) {} } dmUnsub = null; }
+function focusChat() { setTimeout(() => { try { $('chIn').focus({preventScroll: true}); } catch(e) { $('chIn').focus(); } }, 60); }
 const outName = id => { const x = (OUT || []).find(o => o.id === id); return x ? x.place : 'طلعة سابقة'; };
-function drawPin() {
-  const pin = $('chPin'); const out = chatO ? (OUT || []).find(x => x.id === chatO) : null;
-  pin.hidden = !out;
-  if (out) pin.innerHTML = '<span>تحچون عن: <b>'+esc(out.place)+'</b> · '+esc(fmtWhen(out.when))+'</span><button data-act="unpin" aria-label="شيل التثبيت">×</button>';
-}
+function drawPin() { $('chPin').hidden = true; }
 function drawChat() {
-  if (chatO === null) return;
-  const list = CHAT || [];
+  if (chatO === null && chatDM === null) return;
+  const list = chatDM ? (DMMSG || []) : (CHAT || []).filter(m => m.o === chatO);
   $('chList').innerHTML = list.length ? list.map(m => { const me = m.by === ME, d = new Date(m.t || 0);
-    return '<div class="msg'+(me ? ' me' : '')+'">'+(me ? '' : '<div class="w" style="color:'+esc(okColor(m.color))+'">'+esc(m.name || '')+'</div>')+(m.o ? '<span class="otag">عن '+esc(outName(m.o))+'</span>' : '')+'<p>'+esc(m.text)+'</p><div class="tm">'+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')+'</div></div>'; }).join('')
-    : '<div class="mut" style="text-align:center;margin:auto">ماكو رسائل بعد. ابدأ السالفة.</div>';
+    return '<div class="msg'+(me ? ' me' : '')+'">'+(me || chatDM ? '' : '<div class="w" style="color:'+esc(okColor(m.color))+'">'+esc(m.name || '')+'</div>')+'<p>'+esc(m.text)+'</p><div class="tm">'+t12(d)+'</div></div>'; }).join('')
+    : '<div class="mut" style="text-align:center;margin:auto">'+(chatDM === null || DMMSG ? 'ماكو رسائل بعد. ابدأ السالفة.' : 'جاري التحميل…')+'</div>';
   $('chList').scrollTop = $('chList').scrollHeight;
-  S.seen = Object.assign({}, S.seen || {}); S.seen[seenKey('')] = Date.now(); save();
+  S.seen = Object.assign({}, S.seen || {}); S.seen[chatDM ? 'dm:'+chatDM : seenKey('o:'+chatO)] = Date.now(); save();
 }
 async function sendChat() {
-  const text = $('chIn').value.trim(); if (!text) return;
-  if (!DB || !ME || !S.fam) return toast('الدردشة تشتغل بالنسخة الكاملة.');
-  const id = newId(), msg = {by: ME, name: S.profile?.name || '', color: S.profile?.color || COLORS[0], text: text.slice(0, 500), o: chatO || '', t: Date.now()};
-  $('chIn').value = '';
+  const text = $('chIn').value.trim(); if (!text) { focusChat(); return; }
+  if (!DB || !ME) return toast('الدردشة تشتغل بالنسخة الكاملة.');
+  const id = newId(), msg = {by: ME, name: S.profile?.name || '', color: S.profile?.color || COLORS[0], text: text.slice(0, 500), t: Date.now()};
+  $('chIn').value = ''; focusChat();
+  if (chatDM) {
+    const pr = chatDM, other = pr.split('_').find(x => x !== ME), op = personOf(other) || {};
+    DMMSG = (DMMSG || []).concat([Object.assign({id}, msg)]); drawChat();
+    try { await DB.doc('dm/'+pr+'/c/'+id).set(msg); await DB.doc('dm/'+pr).set({u: pr.split('_'), n: {[ME]: msg.name, [other]: op.name || ''}, last: {t: msg.t, by: ME, x: msg.text.slice(0, 80)}}); }
+    catch(e) { toast('ما وصلت الرسالة، حاول مرة ثانية.'); }
+    return;
+  }
+  if (!S.fam || !chatO) return;
+  msg.o = chatO;
   CHAT = (CHAT || []).concat([Object.assign({id}, msg)]); drawChat();
   try { await DB.doc('fams/'+S.fam.code+'/c/'+id).set(msg); } catch(e) { toast('ما وصلت الرسالة، حاول مرة ثانية.'); }
 }
+function drawDM() {
+  const convs = (DMS || []).slice().sort((a, b) => ((b.last || {}).t || 0) - ((a.last || {}).t || 0));
+  const inConv = new Set(convs.map(dmOther));
+  const ppl = Object.assign({}, S.people || {}); (MEM || []).forEach(m => { if (m.id !== ME) ppl[m.id] = m; });
+  const rest = Object.keys(ppl).filter(id => id !== ME && !inConv.has(id)).map(id => Object.assign({id}, ppl[id])).sort((a, b) => String(a.name).localeCompare(String(b.name), 'ar'));
+  let h = '';
+  if (convs.length) h += convs.map(pr => { const o = dmOther(pr), p = personOf(o) || {name: dmName(pr)}, un = pr.last && pr.last.by !== ME && (pr.last.t || 0) > ((S.seen || {})['dm:'+pr.id] || 0);
+    return '<button class="dmrow" data-dm="'+esc(o)+'">'+avatar(Object.assign({id: o}, p), true)+'<span class="n"><b>'+esc(p.name || dmName(pr))+'</b><small>'+(pr.last ? (pr.last.by === ME ? 'إنت: ' : '')+esc(pr.last.x || '') : '')+'</small></span><span class="tmx">'+(pr.last ? esc(t12(new Date(pr.last.t))) : '')+(un ? '<span class="unread">جديد</span>' : '')+'</span></button>'; }).join('');
+  if (rest.length) h += '<div class="sec">ناسك</div>' + rest.map(p => '<button class="dmrow" data-dm="'+esc(p.id)+'">'+avatar(p, true)+'<span class="n"><b>'+esc(p.name)+'</b><small>ابدأ محادثة</small></span></button>').join('');
+  if (!h) h = '<div class="card empty2"><h3>ماكو محادثات بعد</h3><div class="mut">لما ينضم أهلك أو أصدقاءك، تگدر تحچي ويا كل واحد لحاله.</div></div>';
+  $('dmList').innerHTML = h;
+}
+function openDMs() { drawDM(); $('mDM').classList.add('on'); }
+function dmNotes() {
+  const fresh = (DMS || []).filter(pr => pr.last && pr.last.by !== ME && (pr.last.t || 0) > dmSince && pr.id !== chatDM);
+  if (!fresh.length) return; dmSince = Math.max(...fresh.map(pr => pr.last.t || 0));
+  notify(fresh.length === 1 ? dmName(fresh[0]) : 'ڤايبز', fresh.length === 1 ? String(fresh[0].last.x || '') : fresh.length+' محادثات جديدة');
+}
+function watchDMs() {
+  if (!DB || !ME || watchDMs.on) return; watchDMs.on = true;
+  DB.collection('dm').onSnapshot(sn => { DMS = sn.docs.map(d => Object.assign({id: d.id}, d.data())).filter(pr => String(pr.id).split('_').includes(ME)); dmNotes(); renderHome(); if ($('mDM').classList.contains('on')) drawDM(); });
+}
+function rememberPeople() {
+  if (!MEM) return; const P = Object.assign({}, S.people || {}); let ch = false;
+  MEM.forEach(m => { if (m.id === ME || !m.name) return; const rec = {name: String(m.name).slice(0, 20), color: okColor(m.color), av: okEmo(m.av) ? m.av : ''}; if (JSON.stringify(P[m.id]) !== JSON.stringify(rec)) { P[m.id] = rec; ch = true; } });
+  if (ch) { S.people = P; save(); }
+}
+function renderPeople() {
+  const b = $('people'); if (!b) return;
+  if (!S.fam || !MEM) { b.innerHTML = ''; return; }
+  const ms = MEM.filter(m => m.id !== ME);
+  let h = '<div class="sec">'+(isFamily() ? 'أهلك' : 'شلتك')+'</div><div class="card plist">';
+  h += ms.length ? ms.map(m => '<div class="prow">'+avatar(m, true)+'<div class="n"><b>'+esc(m.name)+'</b><small>'+esc(m.id === FAM?.owner ? (isFamily() ? 'رب الأسرة' : 'صاحب الشلة') : (m.rel || ''))+'</small></div><button class="ib" data-dm="'+esc(m.id)+'" aria-label="محادثة">'+chatSvg+'</button>'+(phoneOk(m.phone) ? '<button class="ib" data-call="'+esc(m.id)+'" aria-label="اتصال">'+phoneSvg+'</button>' : '')+'</div>').join('')
+    : '<div class="mut">بعد محد انضم. ادعوهم بالرمز '+esc(S.fam.code)+'.</div>';
+  h += '<button class="btn ghost w" style="margin-top:10px" data-act="invite">ادعو '+(isFamily() ? 'أهلك' : 'أصدقاءك')+'</button></div>';
+  b.innerHTML = h;
+}
 $('chSend').onclick = sendChat;
+['mousedown', 'pointerdown', 'touchstart'].forEach(ev => $('chSend').addEventListener(ev, e => e.preventDefault(), {passive: false}));
 $('chIn').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); } };
 function openCallOuting(oid) {
   const out = (OUT || []).find(x => x.id === oid);
@@ -2807,10 +2904,10 @@ function renderHome() {
   $('planPill').classList.toggle('on', !!a.ok);
   const t = $('homeTop'); if (!t) return;
   if (!S.fam) { t.innerHTML = '<div class="hello">'+esc(hi)+'<small>'+(S.mode === 'friends' ? 'شلتك هنا، ترتبون طلعاتكم وتوفّرون سوا.' : 'عائلتك هنا، ترتبون طلعاتكم وتوفّرون سوا.')+'</small></div>'; return; }
-  const ms = (MEM || []), shown = ms.slice(0, 4), n = unreadCount();
+  const ms = (MEM || []), shown = ms.slice(0, 4), n = dmUnread();
   t.innerHTML = '<div class="gbar"><div class="gt"><small>'+esc(hi)+'</small><b>'+esc(S.fam.name)+'</b></div>'+
     '<div class="stack">'+shown.map(m => avatar(m, true)).join('')+(ms.length > 4 ? '<span class="more">+'+(ms.length - 4)+'</span>' : '')+'</div>'+
-    '<button class="ib gchat" data-chat="" aria-label="الدردشة">'+chatSvg+(n ? '<span class="unread">'+n+'</span>' : '')+'</button>'+
+    '<button class="ib gchat" data-act="dms" aria-label="محادثاتك">'+chatSvg+(n ? '<span class="unread">'+n+'</span>' : '')+'</button>'+
     '<button class="ib" data-act="group" aria-label="'+(isFamily() ? 'العائلة' : 'الشلة')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M2 20c.5-4 3-6 6-6s5.5 2 6 6M14 15c3 0 5.5 1.5 6 5"/></svg></button></div>';
 }
 function renderOffers() {
@@ -2921,16 +3018,14 @@ function openOutDet(id) { odId = id; drawOutDet(); $('mOutDet').classList.add('o
 function drawOutDet() {
   if (!odId || !$('mOutDet')) return;
   const o = (OUT || []).find(x => x.id === odId); if (!o) { closeOD(); return; }
-  let h = outingCard(o, false);
-  if (o.by === ME || (FAM && FAM.owner === ME)) h += '<button class="btn ghost w" style="margin-top:10px;min-height:42px" data-del="'+esc(o.id)+'">إلغاء الطلعة</button>';
-  h += '<button class="btn ghost w" style="margin-top:8px" data-act="odClose">رجوع</button>';
+  let h = '<div class="sbar"><button class="sback" data-act="odClose">رجوع</button><div class="stt"><b>'+esc(o.place)+'</b><small>'+esc(fmtWhen(o.when))+'</small></div><span class="sact">'+((o.by === ME || (FAM && FAM.owner === ME)) ? '<button class="sdanger" data-del="'+esc(o.id)+'">إلغاء الطلعة</button>' : '')+'</span></div>' + outingCard(o, false);
   $('odBody').innerHTML = h;
 }
 function openGroup() { if (!S.fam) return; drawGroup(); $('mGroup').classList.add('on'); }
 function drawGroup() {
   if (!S.fam || !FAM || !MEM || !$('grBody')) return;
   const fam = FAM.kind !== 'friends', head = FAM.owner === ME, admin = head;
-  let h = '<div class="gh"><h3>'+esc(S.fam.name)+'</h3><span class="badge">'+(fam ? 'عائلة' : 'شلة')+'</span></div>';
+  let h = '<div class="sbar"><button class="sback" data-act="grClose">رجوع</button><div class="stt"><b>'+esc(S.fam.name)+'</b><small>'+(fam ? 'حساب العائلة' : 'شلة')+'</small></div><span class="sact"></span></div>';
   if (!fam || admin) h += '<div class="card" style="margin-top:10px"><div class="mut">رمز الدعوة</div><div class="bigcode copyable" style="margin:6px 0">'+esc(S.fam.code)+'</div><div class="row"><button class="btn w" style="flex:1" data-act="invite">ادعو '+(fam ? 'أهلك' : 'أصدقاءك')+'</button></div></div>';
   if (fam) {
     const ap = approved(), pe = pending();
@@ -2951,7 +3046,7 @@ function drawGroup() {
       MEM.map(m => '<div class="mem">'+avatar(m, true)+'<div class="n">'+esc(m.name)+(m.id === ME ? ' (إنت)' : '')+'</div>'+callBtn(m)+(head && m.id !== ME ? '<button class="btn ghost" style="min-height:36px;padding:0 10px;font-size:calc(11px * var(--fs,1))" data-own="'+esc(m.id)+'">اجعله صاحب الشلة</button>' : '')+'<span class="badge'+(m.plan === 'friends' ? '' : ' wait')+'">'+(m.plan === 'friends' ? 'مشترك' : 'مجاني')+'</span></div>').join('')+'</div>';
   }
   $('grBody').innerHTML = h;
-  $('grFoot').innerHTML = '<button class="btn ghost w" style="margin-top:10px" data-act="leave">مغادرة '+(fam ? 'حساب العائلة' : 'الشلة')+'</button><button class="btn ghost w" style="margin-top:8px" data-act="grClose">رجوع</button>';
+  $('grFoot').innerHTML = '<button class="btn ghost w" style="margin-top:10px" data-act="leave">مغادرة '+(fam ? 'حساب العائلة' : 'الشلة')+'</button>';
 }
 function openNew(kind) {
   newKind = kind; S.mode = kind; save(); applyMode();
@@ -2999,7 +3094,7 @@ function applyMode() {
   if (!S.fam) newKind = S.mode === 'friends' ? 'friends' : 'family';
 }
 let view = 'home';
-function render() { applyMode(); renderHome(); if (view === 'home') { renderFam(); renderNear(); renderInvites(); } renderContacts(); drawGroup(); if ($('mOutDet').classList.contains('on')) drawOutDet(); if (view === 'offers') renderOffers(); if (view === 'mine') renderMine(); if (view === 'me') renderMe(); if (qrOn) drawQR(); }
+function render() { applyMode(); renderHome(); if (view === 'home') { renderFam(); renderNear(); renderInvites(); } renderContacts(); renderPeople(); rememberPeople(); drawGroup(); if ($('mOutDet').classList.contains('on')) drawOutDet(); if (view === 'offers') renderOffers(); if (view === 'mine') renderMine(); if (view === 'me') renderMe(); if (qrOn) drawQR(); }
 const NAVO = ['home','offers','mine','me'];
 let outT = null;
 let locAsked = false;
@@ -3039,10 +3134,10 @@ function openVenue(id) {
   const v = vById(id); if (!v) return; curV = v; const a = access(); const left = a.ok ? usesLeft(id) : 0;
   const btn = !a.ok ? '<button class="btn" style="flex:1" data-act="toPlans">'+lockSvg+' اشترك حتى تستخدمه</button>' :
     '<button class="btn" style="flex:1" data-act="redeem" '+(left <= 0 ? 'disabled' : '')+'>'+(left <= 0 ? 'استخدمته هذا الشهر' : 'استخدم العرض'+(a.type === 'family' ? ' (باقي '+left+')' : ''))+'</button>';
-  $('venueSheet').innerHTML = '<div class="v big" style="--ph:'+esc(vPhoto(v))+'"><div class="art"><span class="tag">'+esc(v.o)+'</span><div class="ov"><h3>'+esc(v.n)+'</h3>'+distLine(v)+'<div class="m">'+esc(v.a)+' · '+esc(v.h)+'</div></div></div></div>'+
+  $('venueSheet').innerHTML = '<div class="sbar"><button class="sback" data-act="close">رجوع</button><div class="stt"><b>'+esc(v.n)+'</b><small>'+esc(v.a)+'</small></div><span class="sact"></span></div><div class="v big" style="--ph:'+esc(vPhoto(v))+'"><div class="art"><span class="tag">'+esc(v.o)+'</span><div class="ov"><h3>'+esc(v.n)+'</h3>'+distLine(v)+'<div class="m">'+esc(v.a)+' · '+esc(v.h)+'</div></div></div></div>'+
     '<div class="card" style="background:var(--red2);border:0"><b>'+esc(v.o)+'</b><div class="mut">توفّر حوالي '+fmtN(v.s)+' دينار. '+(a.type === 'family' ? 'مرتين بالشهر للعائلة.' : 'مرة بالشهر للشخص.')+'</div>'+(a.ok ? '' : '<div class="note" style="color:var(--red)">'+esc(a.why)+'</div>')+'</div>'+
     '<div class="row" style="margin-top:14px">'+btn+'<button class="btn palm" data-act="suggest">اقترحها</button></div>'+
-    '<div class="row" style="margin-top:8px"><a class="btn ghost" style="flex:1;display:grid;place-items:center;text-decoration:none" href="https://www.google.com/maps/search/?api=1&query='+v.lat+','+v.lng+'" target="_blank" rel="noopener">المكان على الخريطة</a><button class="btn ghost" data-act="close">رجوع</button></div>'+
+    '<div class="row" style="margin-top:8px"><a class="btn ghost" style="flex:1;display:grid;place-items:center;text-decoration:none" href="https://www.google.com/maps/search/?api=1&query='+v.lat+','+v.lng+'" target="_blank" rel="noopener">المكان على الخريطة</a></div>'+
     '<div class="note">مكان تجريبي، الموقع تقريبي.</div>';
   $('mVenue').classList.add('on');
 }
@@ -3055,7 +3150,7 @@ function openRedeem(oid) {
   $('mVenue').classList.remove('on');
   $('rArea').textContent = v.a + (out ? ' · طلعة '+out.place : ''); $('rName').textContent = v.n; $('rOffer').textContent = v.o;
   $('rWho').innerHTML = '<span style="display:inline-block;vertical-align:middle">'+avatar(S.profile, true)+'</span> <b>'+esc(S.profile?.full || S.profile?.name || '')+'</b>'+(S.fam ? ' · '+esc(S.fam.name) : '');
-  const tick = () => { const d = new Date(); $('rClock').textContent = pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds()); };
+  const tick = () => { const d = new Date(); $('rClock').textContent = ((d.getHours() % 12) || 12)+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())+' '+(d.getHours() < 12 ? 'ص' : 'م'); };
   tick(); clearInterval(clockT); clockT = setInterval(tick, 1000);
   qrOn = true; drawQR(); clearInterval(qrT); qrT = setInterval(drawQR, 20000);
   $('redeem').classList.add('on');
@@ -3082,13 +3177,25 @@ let oDay = 0, oMeet = 'venue', oSel = null;
 function nextFri() { const d = new Date(); return (5 - d.getDay() + 7) % 7 || 7; }
 const norm = t => String(t || '').trim().replace(/\s+/g, ' ');
 const myPlaces = () => (Array.isArray(S.places) ? S.places : []);
+/* 12-hour time picker for outings */
+function drawTime(v) {
+  const [hh, mm] = String(v || $('oTime').value || '19:00').split(':').map(Number), pm = hh >= 12, h12 = (hh % 12) || 12;
+  $('oHr').innerHTML = [12,1,2,3,4,5,6,7,8,9,10,11].map(h => '<option value="'+h+'"'+(h === h12 ? ' selected' : '')+'>'+h+'</option>').join('');
+  const mins = [0,15,30,45]; if (!mins.includes(mm)) mins.push(mm); mins.sort((a, b) => a - b);
+  $('oMn').innerHTML = mins.map(m => '<option value="'+m+'"'+(m === mm ? ' selected' : '')+'>'+String(m).padStart(2, '0')+'</option>').join('');
+  [...$('oAP').children].forEach(b => b.classList.toggle('on', (b.dataset.ap === 'pm') === pm));
+  $('oTime').value = String(hh).padStart(2, '0')+':'+String(mm).padStart(2, '0');
+}
+function syncTime() { const h = +$('oHr').value, m = +$('oMn').value, pm = $('oAP').querySelector('.on')?.dataset.ap === 'pm'; const hh = (h % 12) + (pm ? 12 : 0); $('oTime').value = String(hh).padStart(2, '0')+':'+String(m).padStart(2, '0'); }
+$('oHr').onchange = syncTime; $('oMn').onchange = syncTime;
+$('oAP').onclick = e => { const b = e.target.closest('button'); if (!b) return; [...$('oAP').children].forEach(x => x.classList.toggle('on', x === b)); syncTime(); };
 function openNewOut(venueId) {
   if (!S.fam) { show('home'); return toast('افتح عائلة أو شلة أول، مجاناً.'); }
   const v = vById(venueId);
   oSel = v ? {v: v.id, n: v.n} : null;
   $('oPlace').value = v ? v.n : '';
   $('oGo').textContent = isFamily() ? 'أرسلها للعائلة' : 'أرسلها للشلة';
-  oDay = 0; oMeet = 'venue';
+  oDay = 0; oMeet = 'venue'; drawTime('19:00');
   drawSug(); drawOutOpts(); $('mOut').classList.add('on');
 }
 function drawSug() {
@@ -3199,7 +3306,8 @@ document.addEventListener('click', e => {
   if (t.dataset.emo && t.closest('.emos')) { setPic({av: t.dataset.emo, photo: ''}); return; }
   if (t.dataset.lang) { S.lang = t.dataset.lang; save(); applyLang(); render(); return; }
   if (t.dataset.call) { $('mCallO').classList.remove('on'); return openCall(t.dataset.call); }
-  if (t.dataset.chat !== undefined && t.closest('.otools,#famBody,.gchat,#homeTop')) { $('mOutDet').classList.remove('on'); return openChat(t.dataset.chat); }
+  if (t.dataset.chat && t.closest('.otools')) { $('mOutDet').classList.remove('on'); return openChat(t.dataset.chat); }
+  if (t.dataset.dm) { $('mOutDet').classList.remove('on'); $('mGroup').classList.remove('on'); return openDM(t.dataset.dm); }
   if (t.dataset.callo) { $('mOutDet').classList.remove('on'); return openCallOuting(t.dataset.callo); }
   if (t.dataset.th && t.closest('#fTheme')) { S.theme = t.dataset.th; save(); render(); return; }
   if (t.dataset.per) { period = t.dataset.per; renderPlans(); return; }
@@ -3220,7 +3328,9 @@ document.addEventListener('click', e => {
   else if (a === 'newOut') openNewOut();
   else if (a === 'biz') openBiz();
   else if (a === 'unpin') { chatO = ''; drawPin(); }
-  else if (a === 'chatClose') { $('mChat').classList.remove('on'); chatO = null; render(); }
+  else if (a === 'chatClose') { $('mChat').classList.remove('on'); const wasDM = chatDM; chatO = null; chatDM = null; closeDMSub(); $('chIn').blur(); render(); if (wasDM) openDMs(); }
+  else if (a === 'dms') openDMs();
+  else if (a === 'dmClose') $('mDM').classList.remove('on');
   else if (a === 'newGroup') { showNew = true; renderFam(); }
   else if (a === 'mkFam') {
     const n = $('famName').value.trim(); if (!n) { $('famName').focus(); return toast('اكتب الاسم.'); }
@@ -3249,6 +3359,15 @@ document.addEventListener('click', e => {
   else if (a === 'suggest') { $('mVenue').classList.remove('on'); openNewOut(curV?.id); }
   else if (a === 'close') $('mVenue').classList.remove('on');
 });
+const SBAR = {mOut: 'طلعة جديدة', mCallO: 'اتصال', mCall: 'اتصال', mSw: 'المجموعات', mBiz: 'سجّل محلك', mJoin: 'الانضمام', mStart: 'البداية', mNew: 'مجموعة جديدة', mCode: 'رمز دعوة', mInvite: 'الدعوة'};
+Object.keys(SBAR).forEach(id => { const m = $(id), sh = m && m.querySelector('.sheet'); if (!sh || sh.querySelector(':scope > .sbar')) return;
+  const bar = document.createElement('div'); bar.className = 'sbar auto'; bar.innerHTML = '<button class="sback" data-close="'+id+'">رجوع</button><div class="stt"><b></b></div><span class="sact"></span>';
+  const h3 = sh.querySelector(':scope > h3'); bar.querySelector('b').textContent = h3 ? h3.textContent : SBAR[id]; if (h3) h3.classList.add('sh3');
+  sh.insertBefore(bar, sh.firstChild); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-close]'); if (!b) return; const m = $(b.dataset.close); if (m) m.classList.remove('on'); if (b.dataset.close === 'mVenue') curV = null; });
+/* keep sheets inside the visible area when the keyboard opens */
+function fitVV() { const vv = window.visualViewport; const h = vv ? vv.height : window.innerHeight, t = vv ? vv.offsetTop : 0; document.documentElement.style.setProperty('--vvh', h+'px'); document.documentElement.style.setProperty('--vvt', t+'px'); if ($('mChat').classList.contains('on')) { const l = $('chList'); l.scrollTop = l.scrollHeight; } }
+if (window.visualViewport) { visualViewport.addEventListener('resize', fitVV); visualViewport.addEventListener('scroll', fitVV); } window.addEventListener('resize', fitVV); fitVV();
 document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m && m.id !== 'mOnb') { m.classList.remove('on'); if (m.id === 'mChat') { chatO = null; render(); } } }));
 $('q').oninput = e => { q = e.target.value; renderOffers(); };
 $('fPhoneOn').onclick = () => { if (!S.profile) return; if (!phoneOk(S.profile.phone)) { $('fPhone').focus(); return toast('اكتب رقمك أول.'); }
@@ -3390,7 +3509,7 @@ function outNotes(list) {
 
 /* ---------- contacts on home ---------- */
 function renderContacts() {
-  const b = $('contacts'); if (!b) return;
+  const b = $('contacts'); if (!b) return; if (!S.fam) { b.innerHTML = ''; return; }
   const cs = S.contacts || [];
   const pick = 'contacts' in navigator && navigator.contacts && typeof navigator.contacts.select === 'function';
   let h = '<div class="card"><div class="row"><h3 style="flex:1;margin:0">جهات الاتصال</h3>'+(pick ? '<button class="chip" data-act="pickContacts">من موبايلك</button>' : '')+'</div>';
@@ -3459,6 +3578,32 @@ async function shareInvite() {
 
 /* ---------- English ---------- */
 const EN = {
+'محادثاتك':'Your chats',
+'خاصة بينك وبين كل شخص':'Private, one to one',
+'ناسك':'Your people',
+'ابدأ محادثة':'Start a chat',
+'ماكو محادثات بعد':'No chats yet',
+'لما ينضم أهلك أو أصدقاءك، تگدر تحچي ويا كل واحد لحاله.':'When your family or friends join, you can chat with each one privately.',
+'محادثة خاصة، بس إنتم الاثنين تشوفوها':'Private chat, only you two can see it',
+'دردشة الطلعة':'Outing chat',
+'دردشة طلعة ':'Outing chat: ',
+'للي بالطلعة كلهم · ':'For everyone in the outing · ',
+'أهلك':'Your family',
+'شلتك':'Your friends',
+'صاحب الشلة':'Group owner',
+'صباحاً':'AM',
+'مساءً':'PM',
+'إنت: ':'You: ',
+'جديد':'New',
+'المجموعات':'Groups',
+'العرض':'Offer',
+'سجّل محلك':'Register your place',
+'الانضمام':'Join',
+'البداية':'Start',
+'مجموعة جديدة':'New group',
+'رمز دعوة':'Invite code',
+'الدعوة':'Invite',
+'جاري التحميل…':'Loading…',
 ' منك':' from you',
 'بنفس مكان الطلعة':'at the outing place',
 ' عن مكان الطلعة':' from the outing place',
@@ -3584,7 +3729,7 @@ const EN = {
 'طلعاتكم أحلى، والعروض بنص السعر':'Better outings, offers at half price',
 'دردشة':'Chat','اكتب رسالة…':'Write a message…'
 };
-const EN_EXACT = new Set([' د','سينما','مسبح','وكالة','متنزه','احذفها','هسه','قريباً','عائلة','شلة','بعدها','رجوع','افتح','انضم','ادعو','بعدين','صوّت','رافع إيدي','عندي رمز','الإعدادات','اسم العائلة','اسم الشلة']);
+const EN_EXACT = new Set(['أهلك','شلتك','ناسك','جديد','اتصال','العرض','الدعوة','البداية',' د','سينما','مسبح','وكالة','متنزه','احذفها','هسه','قريباً','عائلة','شلة','بعدها','رجوع','افتح','انضم','ادعو','بعدين','صوّت','رافع إيدي','عندي رمز','الإعدادات','اسم العائلة','اسم الشلة']);
 const ENP = Object.keys(EN).filter(k => k.length >= 5 && !EN_EXACT.has(k)).sort((a, b) => b.length - a.length);
 const orig = new WeakMap(), origAttr = new WeakMap();
 function trText(t) { const k = t.trim(); if (!k) return t; if (EN[k]) return t.replace(k, EN[k]); let r = t; ENP.forEach(p => { if (r.includes(p)) r = r.split(p).join(EN[p]); }); return r; }
@@ -3638,6 +3783,7 @@ window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude
     if (S.fam && !S.groups.some(g => g.code === S.fam.code)) S.groups.push(S.fam);
     S.v = 3; syncActive();
     if (S.fam) watchFam();
+    watchDMs();
     render();
   } catch(e) {}
 })();

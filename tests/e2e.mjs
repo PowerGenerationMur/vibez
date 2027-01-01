@@ -45,5 +45,19 @@ ok(await call(evil, 'DELETE', 'fams/' + code + '/o/' + sq.prepare(`SELECT path F
 ok(await call(evil, 'GET', 'data/users/' + 'someone' + '/main') === 403, 'no reading another person\'s saved state');
 ok((await worker.fetch(new Request('https://x/api/col?c=invites', { headers: { 'x-vz-key': evil } }), env)).status === 403, 'invites cannot be listed');
 ok((await worker.fetch(new Request('https://x/api/doc?p=fams/' + code), env)).status === 401, 'no key, no data');
+// private chat between the two phones
+const meH = await (await worker.fetch(new Request('https://x/api/me', { headers: { 'x-vz-key': 'a'.repeat(64) } }), env)).json();
+H.click(H.d.querySelector('#homeTop .gchat')); await sleep(100);
+const sb = [...H.d.querySelectorAll('#dmList [data-dm]')].find(b => /علي/.test(b.textContent));
+ok(!!sb, 'head sees the son in private chats');
+H.click(sb); H.d.getElementById('chIn').value = 'هلا ابني'; H.click(H.d.getElementById('chSend')); await sleep(900);
+const pairRow = sq.prepare("SELECT path FROM docs WHERE parent='dm'").get();
+ok(!!pairRow && sq.prepare(`SELECT count(*) n FROM docs WHERE parent='${pairRow.path}/c'`).get().n === 1, 'private message saved on the server');
+await sleep(4600);
+ok(/1/.test(S.d.getElementById('homeTop').textContent), 'son sees an unread private chat');
+const pid = pairRow.path.split('/')[1];
+ok(await call(evil, 'GET', 'dm/' + pid) === 403 && (await worker.fetch(new Request('https://x/api/col?c=' + encodeURIComponent('dm/' + pid + '/c'), { headers: { 'x-vz-key': evil } }), env)).status === 403, 'a stranger cannot read a private chat');
+const lst = await (await worker.fetch(new Request('https://x/api/col?c=dm', { headers: { 'x-vz-key': evil } }), env)).json();
+ok(Array.isArray(lst.docs) && lst.docs.length === 0, 'a stranger\'s inbox is empty');
 ok(H.errors.length === 0 && S.errors.length === 0, 'no script errors ' + H.errors.concat(S.errors).join('|'));
 console.log(fails ? 'FAILED ' + fails : 'ALL PASSED'); process.exit(fails ? 1 : 0);

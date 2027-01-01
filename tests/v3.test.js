@@ -58,7 +58,7 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
   const nx = qs(N, '#famBody .next');
   ok(!!nx && /الطلعة الجاية/.test(RAW(N, 'famBody')) && /شواية/.test(nx.textContent), 'next outing is the big card');
   ok(!qs(N, '#famBody .next .otools') && /رافع إيدك/.test(RAW(N, 'famBody')) && /1 من 1/.test(RAW(N, 'famBody')), 'next card: who is coming, tools moved to details (creator counted as coming)');
-  click(N.w, qs(N, '#famBody .next')); ok(N.d.getElementById('mOutDet').classList.contains('on') && !!qs(N, '#odBody .otools [data-chat]') && !!qs(N, '#odBody [data-del]'), 'tapping the card opens details with chat, call and cancel');
+  click(N.w, qs(N, '#famBody .next')); ok(N.d.getElementById('mOutDet').classList.contains('on') && !!qs(N, '#odBody .otools [data-chat]') && !!qs(N, '#odBody .sbar [data-del]') && !!qs(N, '#odBody .sbar .sback'), 'tapping the card opens details: back and cancel in the top bar, chat and call inside');
   click(N.w, qs(N, '[data-act="odClose"]')); ok(!N.d.getElementById('mOutDet').classList.contains('on'), 'details close');
   // second outing goes to the list
   click(N.w, qs(N, '#famBody [data-act="newOut"]'));
@@ -67,10 +67,12 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
   ok(N.d.querySelectorAll('#famBody .orow[data-open]').length === 1 && /بعدها/.test(RAW(N, 'famBody')), 'later outings are short rows');
   // group sheet
   click(N.w, qs(N, '#homeTop [data-act="group"]'));
-  ok(N.d.getElementById('mGroup').classList.contains('on') && /أفراد العائلة/.test(T(N, 'grBody')) && /1 من 7/.test(T(N, 'grBody')) && !!qs(N, '#grBody [data-act="invite"]') && !!qs(N, '#mGroup #contacts'), 'group sheet: members, limit, invite and contacts');
+  ok(N.d.getElementById('mGroup').classList.contains('on') && /أفراد العائلة/.test(T(N, 'grBody')) && /1 من 7/.test(T(N, 'grBody')) && !!qs(N, '#grBody [data-act="invite"]') && !!qs(N, '#grBody .sbar .sback'), 'group sheet: back button on top, members, limit, invite');
   click(N.w, qs(N, '[data-act="grClose"]'));
   // chat entry: one on home
-  ok(N.d.querySelectorAll('#v-home [data-chat]').length === 1, 'one chat entry on home (group bar)');
+  ok(!N.d.querySelector('#v-home [data-chat]') && !!qs(N, '#homeTop [data-act="dms"]') && !!qs(N, '#v-home #contacts .card') && N.d.getElementById('contacts').compareDocumentPosition(N.d.getElementById('nearBox')) & 4, 'home: private chats icon, contacts list before the offers');
+  click(N.w, qs(N, '#famBody [data-act="newOut"]')); ok(N.d.querySelectorAll('#oHr option').length === 12 && !!qs(N, '#oAP [data-ap="pm"].on') && N.d.getElementById('oTime').value === '19:00', 'outing time picker is 12-hour (7 PM)'); click(N.w, qs(N, '#oAP [data-ap="am"]')); ok(N.d.getElementById('oTime').value === '07:00', 'AM switch works'); N.d.getElementById('mOut').classList.remove('on');
+  ok([...N.d.querySelectorAll('.modal')].filter(m => m.id !== 'mOnb' && m.id !== 'mOutDet' && m.id !== 'mGroup' && m.id !== 'mVenue').every(m => m.querySelector('.sbar .sback')), 'every sheet has a back button at the top');
   // offers page shows plan state
   nav(N, 'offers'); ok(/مجاني · العروض تنفتح بالاشتراك/.test(T(N, 'planPill')), 'offers page says the plan state');
   click(N.w, N.d.getElementById('planPill')); await sleep(50); ok(N.d.getElementById('v-me').classList.contains('on'), 'plan line goes to plans');
