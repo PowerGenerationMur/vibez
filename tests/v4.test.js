@@ -68,7 +68,7 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
     const hs = JSON.parse(N.w.localStorage.getItem('vibez.v1') || '{}').hints || {};
     ok(hs.tabs && hs.card && hs.dms && N.d.getElementById('tip').hidden, 'each hint shows once and is remembered');
     N.w.Element.prototype.getBoundingClientRect = gb; }
-  click(N.w, qs(N, '#famBody .next')); ok(N.d.getElementById('mOutDet').classList.contains('on') && !!qs(N, '#odBody .otools [data-chat]') && !!qs(N, '#odBody .sbar [data-del]') && !!qs(N, '#odBody .sbar .sback'), 'tapping the card opens details: back and cancel in the top bar, chat no call, title not repeated');
+  click(N.w, qs(N, '#famBody .next')); ok(N.d.getElementById('mOutDet').classList.contains('on') && !!qs(N, '#odBody .otools [data-chat]') && !!qs(N, '#odBody .sbar [data-delask]') && !!qs(N, '#odBody .sbar .sback'), 'tapping the card opens details: back and cancel in the top bar, chat no call, title not repeated');
   ok(!qs(N, '#odBody .out h3') && !qs(N, '#odBody [data-callo]') && /✓ رافع إيدي/.test(T(N, 'odBody')), 'details: no repeated name, raised hand button shows a tick');
   await new Promise(r => setTimeout(r, 30)); ok(N.d.documentElement.classList.contains('lock'), 'page behind is frozen while a sheet is open');
   click(N.w, qs(N, '[data-act="odClose"]')); ok(!N.d.getElementById('mOutDet').classList.contains('on'), 'details close');
@@ -151,6 +151,10 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
   // status buttons answer at once
   { const nxs = qs(N, '#famBody .next'); if (nxs) { N.w.openOutDet(nxs.dataset.open); await sleep(50); const b = qs(N, '#odBody [data-st="way"]') || qs(N, '#odBody [data-st]');
       if (b) { const k = b.dataset.st; click(N.w, b); ok(qs(N, '#odBody [data-st="'+k+'"]').classList.contains('on'), 'status turns on the moment you tap it'); } else ok(false, 'status buttons in the outing');
+      N.w.closeOD(); } }
+  // cancel outing: a small box next to the button asks first
+  { const nx5 = qs(N, '#famBody .next'); if (nx5) { N.w.openOutDet(nx5.dataset.open); await sleep(50); const cb = qs(N, '#odBody .sbar [data-delask]');
+      if (cb) { click(N.w, cb); ok(!N.d.getElementById('popAsk').hidden && /تلغي الطلعة/.test(T(N, 'popAsk')) && !N.d.getElementById('mAsk').classList.contains('on'), 'cancel asks in a small box at the button'); click(N.w, N.d.getElementById('popNo')); }
       N.w.closeOD(); } }
   // review suggestions: hints leave by themselves after two seconds; next outing before the invite card
   { const NT = await open('t2s', 'تجربة'); nav(NT, 'home'); NT.d.getElementById('famName').value = 'عائلة ت'; click(NT.w, qs(NT, '[data-act="mkFam"]')); await sleep(1500);

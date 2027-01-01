@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="1cfde2945dc3";</script>
+<script>window.VZ_VERSION="b72fde654606";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -642,6 +642,20 @@ header .hset{width:40px;height:40px;border-radius:14px}
 #exType button{flex:1 1 auto;min-width:0;padding:0 8px;white-space:nowrap;font-size:calc(12px * var(--fs,1))}
 
 .pendb{display:inline-block;margin-top:10px;padding:6px 12px;border-radius:999px;background:var(--red2);color:var(--red);font-weight:700;font-size:calc(12px * var(--fs,1))}
+
+.pol p{text-align:justify;text-justify:inter-word}
+.pol h3{margin:0 0 6px;color:var(--red)}
+
+.avs .p.tapm{cursor:pointer}.avs .p.tapm:active{transform:scale(.94)}
+.avs .addav{background:transparent!important;border:2px dashed currentColor;color:inherit;font-size:22px;font-weight:700;display:grid;place-items:center;opacity:.9}
+
+.popask{position:fixed;z-index:60;padding:12px;border-radius:16px;background:var(--card);border:1.5px solid var(--edge);box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;transform:translateY(-6px) scale(.96);transform-origin:top left;transition:opacity .15s,transform .15s}
+.popask.on{opacity:1;transform:none}
+.popask b{display:block;margin-bottom:10px;font-size:calc(13px * var(--fs,1))}
+.popask .row{gap:8px}.popask .btn{flex:1;min-height:44px;padding:0 10px}
+.popask .btn.danger{background:#c23b3b;border-color:#c23b3b;color:#fff}
+#odBody .sbar .stt{min-width:0}#odBody .sbar .stt b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#odBody .sbar .sdanger{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -889,7 +903,21 @@ header .hset{width:40px;height:40px;border-radius:14px}
     <h4>شنو ما نسويه</h4><p>ما نبيع معلوماتك، وما نعرض إعلانات بيها. المحلات تشوف بس إنك استخدمت العرض.</p>
     <h4>تمسح حسابك</h4><p>إذا تريد نمسح معلوماتك، راسلنا من صفحة "عن ڤايبز".</p>
   </div>
+  <div class="card pol">
+    <h3>إخلاء المسؤولية القانونية</h3>
+    <h4>طبيعة الخدمة</h4><p>تطبيق ڤايبز منصة تنظيمية تساعد المستخدمين على ترتيب الطلعات والتواصل فيما بينهم، وعرض عروض تقدمها جهات تجارية مستقلة. لا يُعدّ التطبيق طرفاً في أي اتفاق أو تعامل يجري بين المستخدمين، أو بين المستخدم وأي جهة تجارية.</p>
+    <h4>الخدمة كما هي</h4><p>تُقدَّم الخدمة "كما هي" و"حسب توفرها"، دون أي ضمان صريح أو ضمني بشأن دقة المعلومات أو استمرارية الخدمة أو خلوّها من الأخطاء أو الانقطاع.</p>
+    <h4>أفعال الأطراف الثالثة</h4><p>لا يتحمل التطبيق ولا مالكوه ولا ممثلوه القانونيون أي مسؤولية عن أفعال أو امتناع أي طرف ثالث، بما في ذلك المحلات والمطاعم والأماكن الترفيهية ومقدمو العروض والمستخدمون الآخرون. وتقع مسؤولية العروض وجودتها وأسعارها وشروطها على الجهة التي تقدمها وحدها.</p>
+    <h4>سلوك المستخدم</h4><p>يتحمل المستخدم وحده المسؤولية الكاملة عن استخدامه للتطبيق وعن المحتوى الذي ينشره، وعن أي مخالفة يرتكبها لهذه الشروط أو للقوانين والأنظمة النافذة. ولا يتحمل التطبيق ومن يمثله قانونياً أي مساءلة أو تبعة ناتجة عن تلك المخالفات.</p>
+    <h4>اللقاءات والطلعات</h4><p>تتم الطلعات واللقاءات بين المستخدمين بإرادتهم الحرة وعلى مسؤوليتهم الشخصية. ولا يتحمل التطبيق أي مسؤولية عن أي ضرر أو خسارة أو إصابة أو خلاف ينشأ قبلها أو خلالها أو بعدها، ويُنصح باللقاء في أماكن عامة.</p>
+    <h4>النزاعات</h4><p>أي خلاف أو نزاع ينشأ بين المستخدمين، أو بين المستخدم وأي جهة تجارية، يُحلّ بين أطرافه مباشرة، ولا يكون التطبيق أو ممثلوه طرفاً فيه أو مسؤولاً عن نتائجه.</p>
+    <h4>حدود المسؤولية</h4><p>إلى أقصى حد يسمح به القانون، لا يكون التطبيق أو مالكوه أو ممثلوه القانونيون مسؤولين عن أي أضرار مباشرة أو غير مباشرة أو عرضية أو تبعية تنشأ عن استخدام التطبيق أو تعذّر استخدامه.</p>
+    <h4>التعويض</h4><p>يلتزم المستخدم بتعويض التطبيق ومالكيه وممثليه القانونيين وإبراء ذمتهم من أي مطالبة أو دعوى أو خسارة أو مصاريف، بما فيها أتعاب المحاماة، تنشأ عن استخدامه للتطبيق أو مخالفته لهذه الشروط أو لحقوق الغير.</p>
+    <h4>تعديل الشروط</h4><p>يحق للتطبيق تعديل هذه السياسة والشروط في أي وقت، ويُعدّ استمرار المستخدم في استخدام التطبيق بعد التعديل قبولاً بها.</p>
+    <h4>القانون الواجب التطبيق</h4><p>تخضع هذه الشروط وتُفسَّر وفقاً للقوانين النافذة في جمهورية العراق، وتختص المحاكم العراقية بالنظر في أي نزاع يتعلق بها.</p>
+  </div>
 </div></div>
+<div class="popask" id="popAsk" hidden><b id="popT"></b><div class="row"><button class="btn danger" id="popYes"></button><button class="btn ghost" id="popNo">لا</button></div></div>
 <div class="modal" id="mAsk"><div class="sheet ask"><div class="askic" id="askIc"></div><b id="askT"></b><div class="mut" id="askS"></div><div class="row"><button class="btn" id="askYes"></button><button class="btn ghost" data-close="mAsk">لا</button></div></div></div>
 <div class="modal" id="mAv"><div class="sheet"><div class="sbar"><button class="sback" data-close="mAv">رجوع</button><div class="stt"><b>اختار أفتار</b></div><span class="sact"></span></div><div class="avgrid" id="avGrid"></div></div></div>
 <div class="modal" id="mEdm"><div class="sheet"><div id="edmBody"></div></div></div>
@@ -3377,7 +3405,11 @@ const avatar = (m, sm, st, extra) => { m = m || {}; const c = 'av'+(sm ? ' sm' :
   if (okEmo(m.av)) return '<div class="'+c+' emo" style="'+(st || '')+'">'+m.av+(extra || '')+'</div>';
   return '<div class="'+c+'" style="background:'+esc(okColor(m.color))+';'+(st || '')+'">'+esc(String(m.name||'؟').trim().charAt(0))+(extra || '')+'</div>'; };
 function facesRow(o, sm) {
-  return '<div class="avs">'+(MEM || []).map(m => { const hv = m.hands && m.hands[o.id], y = hv === 'y'; return '<div class="p">'+avatar(m, sm, 'opacity:'+(hv === 'n' ? .45 : (y ? 1 : .7)), y ? '<span class="hand">'+handSvg+'</span>' : '')+esc(m.name)+'</div>'; }).join('')+'</div>';
+  /* on an Explore outing its captain taps a face to take that person out, and the + to bring someone in */
+  const cap = !!(FAM && FAM.ex && FAM.owner === ME), ms = FAM && FAM.ex ? approved() : (MEM || []);
+  return '<div class="avs">'+ms.map(m => { const hv = m.hands && m.hands[o.id], y = hv === 'y', tap = cap && m.id !== ME;
+    return '<div class="p'+(tap ? ' tapm' : '')+'"'+(tap ? ' data-mout="'+esc(m.id)+'" role="button"' : '')+'>'+avatar(m, sm, 'opacity:'+(hv === 'n' ? .45 : (y ? 1 : .7)), y ? '<span class="hand">'+handSvg+'</span>' : '')+esc(m.name)+'</div>'; }).join('')+
+    (cap ? '<div class="p tapm" data-act="group" role="button" aria-label="أضف أحد"><div class="av'+(sm ? ' sm' : '')+' addav">+</div>أضف</div>' : '')+'</div>';
 }
 function outingCard(o, compact) {
   const {yes, no} = hands(o), mine = myMem && myMem.hands ? myMem.hands[o.id] : null, v = o.venue ? vById(o.venue) : null;
@@ -3469,7 +3501,7 @@ function openOutDet(id) { odId = id; drawOutDet(); $('mOutDet').classList.add('o
 function drawOutDet() {
   if (!odId || !$('mOutDet')) return;
   const o = (OUT || []).find(x => x.id === odId); if (!o) { closeOD(); return; }
-  let h = '<div class="sbar"><button class="sback" data-act="odClose">رجوع</button><div class="stt"><b>'+esc(o.place)+'</b><small>'+esc(fmtWhen(o.when))+'</small></div><span class="sact">'+((o.by === ME || (FAM && FAM.owner === ME)) ? '<button class="sdanger" data-del="'+esc(o.id)+'">إلغاء الطلعة</button>' : '')+'</span></div>' + outingCard(o, false);
+  let h = '<div class="sbar"><button class="sback" data-act="odClose">رجوع</button><div class="stt"><b>'+esc(o.place)+'</b><small>'+esc(fmtWhen(o.when))+'</small></div><span class="sact">'+((o.by === ME || (FAM && FAM.owner === ME)) ? '<button class="sdanger" data-delask="'+esc(o.id)+'">إلغاء الطلعة</button>' : '')+'</span></div>' + outingCard(o, false);
   $('odBody').innerHTML = h;
 }
 function openGroup() { if (!S.fam) return; drawGroup(); renderContacts(); $('mGroup').classList.add('on'); }
@@ -3769,13 +3801,16 @@ $('onbGo').onclick = () => { const n = $('oName').value.trim(); if (!n) { $('oNa
 /* ---------- events ---------- */
 document.querySelector('nav').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (v) show(v); };
 document.addEventListener('click', e => {
-  const op = e.target.closest('[data-open]'); if (op && !e.target.closest('button:not([data-open])')) { openOutDet(op.dataset.open); return; }
-  const t = e.target.closest('button,[data-v],.mem[data-edm]'); if (!t) return;
+  const op = e.target.closest('[data-open]'); if (op && !e.target.closest('button:not([data-open]),[data-mout],.p[data-act]')) { openOutDet(op.dataset.open); return; }
+  const t = e.target.closest('button,[data-v],.mem[data-edm],[data-mout],.p[data-act]'); if (!t) return;
   if (t.matches('.v[data-v]')) return openVenue(t.dataset.v);
   if (t.dataset.c && t.closest('#offCats')) { cat = t.dataset.c; renderOffers(); return; }
   if (t.dataset.k && t.closest('#newKind')) { const n = $('famName')?.value || '', f = $('famFull')?.value || ''; newKind = t.dataset.k; renderFam(); if ($('famName')) $('famName').value = n; if ($('famFull')) $('famFull').value = f || (S.profile?.full || ''); return; }
   if (t.dataset.g && t.closest('.gcards')) { const g = frGroups().find(x => x.code === t.dataset.g); if (g) setActive(g); return; }
   if (t.dataset.star) return rate(+t.dataset.star);
+  if (t.dataset.delask) return popAsk(t, 'تلغي الطلعة؟', 'إلغاء الطلعة', () => { const id = t.dataset.delask; closeOD(); delOuting(id); toast('انحذفت الطلعة.'); });
+  if (t.dataset.mout) { e.stopPropagation(); const m = (MEM || []).find(x => x.id === t.dataset.mout); if (!m || !FAM || FAM.owner !== ME) return;
+    return ask('', 'تشيل '+m.name+' من الطلعة؟', '', 'شيله', () => { removeMember(m.id); toast('انشال '+m.name+' من الطلعة.'); }, true); }
   if (t.dataset.vote) { if (t.dataset.vote === 'n') { tipAt(t, 'إذا غيّرت رأيك ارفع إيدك مرة ثانية، تلگاها بـ<button class="tlink" data-go="mine">ماي ڤايبز</button>'); closeOD(); } return vote(t.dataset.o, t.dataset.vote); }
   if (t.dataset.go) { hideTip(); return show(t.dataset.go); }
   if (t.dataset.hintOk) return coachDone(t.dataset.hintOk);
@@ -3921,6 +3956,16 @@ var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform ==
    on an outing: left = I'm in, right = next time (asks first), hold = delete (asks first, proposer or captain only) */
 function swOut(o) { return ' data-swl="in:'+esc(o.id)+'" data-swlt="✋ رافع إيدي" data-swr="later:'+esc(o.id)+'" data-swrt="المرة الجاية" data-hold="del:'+esc(o.id)+'"'; }
 function swMem(m) { return ' data-swl="ap:'+esc(m.id)+'" data-swlt="قبول" data-swr="rj:'+esc(m.id)+'" data-swrt="رفض"'; }
+function popAsk(anchor, title, yes, fn) {
+  const p = $('popAsk'), r = anchor.getBoundingClientRect(); $('popT').textContent = title; $('popYes').textContent = yes;
+  p.hidden = false; const w = Math.min(240, window.innerWidth - 24);
+  p.style.width = w + 'px'; p.style.top = (r.bottom + 8) + 'px'; p.style.left = Math.max(12, Math.min(r.left, window.innerWidth - w - 12)) + 'px';
+  requestAnimationFrame(() => p.classList.add('on'));
+  const close = () => { p.classList.remove('on'); setTimeout(() => { p.hidden = true; }, 160); document.removeEventListener('pointerdown', out, true); };
+  const out = ev => { if (!p.contains(ev.target)) close(); };
+  setTimeout(() => document.addEventListener('pointerdown', out, true), 0);
+  $('popYes').onclick = () => { close(); fn(); }; $('popNo').onclick = close;
+}
 function ask(ic, title, sub, yes, fn, danger) {
   $('askIc').textContent = ic || ''; $('askT').textContent = title; $('askS').textContent = sub || ''; const b = $('askYes'); b.textContent = yes; b.classList.toggle('danger', !!danger);
   b.onclick = () => { $('mAsk').classList.remove('on'); fn(); }; $('mAsk').classList.add('on');
@@ -5116,9 +5161,30 @@ const EN = {
 'غيرها':'Other',
 'اسمه عندك':'Name on your phone',
 'بس إنت تشوف هذا الاسم. هو والبقية يشوفون اسمه مثل ما كتبه.':'Only you see this name. They and everyone else see the name they set.',
-'انحفظ عندك بس.':'Saved on your phone only.'
+'انحفظ عندك بس.':'Saved on your phone only.',
+'إخلاء المسؤولية القانونية':'Legal disclaimer',
+'طبيعة الخدمة':'What the service is',
+'الخدمة كما هي':'As is',
+'أفعال الأطراف الثالثة':'Third parties',
+'سلوك المستخدم':'User conduct',
+'اللقاءات والطلعات':'Meetups and outings',
+'النزاعات':'Disputes',
+'حدود المسؤولية':'Limitation of liability',
+'التعويض':'Indemnity',
+'تعديل الشروط':'Changes to these terms',
+'القانون الواجب التطبيق':'Governing law',
+'تطبيق ڤايبز منصة تنظيمية تساعد المستخدمين على ترتيب الطلعات والتواصل فيما بينهم، وعرض عروض تقدمها جهات تجارية مستقلة. لا يُعدّ التطبيق طرفاً في أي اتفاق أو تعامل يجري بين المستخدمين، أو بين المستخدم وأي جهة تجارية.':'Vibez is a platform that helps users plan outings, talk to each other and see offers from independent businesses. Vibez is not a party to any agreement or dealing between users, or between a user and any business.',
+'تُقدَّم الخدمة "كما هي" و"حسب توفرها"، دون أي ضمان صريح أو ضمني بشأن دقة المعلومات أو استمرارية الخدمة أو خلوّها من الأخطاء أو الانقطاع.':'The service is provided "as is" and "as available", with no express or implied warranty that the information is accurate or that the service is continuous, error-free or uninterrupted.',
+'لا يتحمل التطبيق ولا مالكوه ولا ممثلوه القانونيون أي مسؤولية عن أفعال أو امتناع أي طرف ثالث، بما في ذلك المحلات والمطاعم والأماكن الترفيهية ومقدمو العروض والمستخدمون الآخرون. وتقع مسؤولية العروض وجودتها وأسعارها وشروطها على الجهة التي تقدمها وحدها.':'Vibez, its owners and its legal representatives are not liable for the acts or omissions of any third party, including shops, restaurants, entertainment venues, offer providers and other users. Each offer, its quality, price and terms are the sole responsibility of the business that provides it.',
+'يتحمل المستخدم وحده المسؤولية الكاملة عن استخدامه للتطبيق وعن المحتوى الذي ينشره، وعن أي مخالفة يرتكبها لهذه الشروط أو للقوانين والأنظمة النافذة. ولا يتحمل التطبيق ومن يمثله قانونياً أي مساءلة أو تبعة ناتجة عن تلك المخالفات.':'Users are solely responsible for their use of the app, the content they post, and any breach of these terms or of applicable laws and regulations. Vibez and its legal representatives bear no liability arising from such breaches.',
+'تتم الطلعات واللقاءات بين المستخدمين بإرادتهم الحرة وعلى مسؤوليتهم الشخصية. ولا يتحمل التطبيق أي مسؤولية عن أي ضرر أو خسارة أو إصابة أو خلاف ينشأ قبلها أو خلالها أو بعدها، ويُنصح باللقاء في أماكن عامة.':'Outings and meetups between users happen by their own choice and at their own risk. Vibez is not liable for any damage, loss, injury or dispute arising before, during or after them. Meet in public places.',
+'أي خلاف أو نزاع ينشأ بين المستخدمين، أو بين المستخدم وأي جهة تجارية، يُحلّ بين أطرافه مباشرة، ولا يكون التطبيق أو ممثلوه طرفاً فيه أو مسؤولاً عن نتائجه.':'Any disagreement or dispute between users, or between a user and a business, is settled directly between the parties. Vibez and its representatives are not a party to it and are not responsible for its outcome.',
+'إلى أقصى حد يسمح به القانون، لا يكون التطبيق أو مالكوه أو ممثلوه القانونيون مسؤولين عن أي أضرار مباشرة أو غير مباشرة أو عرضية أو تبعية تنشأ عن استخدام التطبيق أو تعذّر استخدامه.':'To the fullest extent permitted by law, Vibez, its owners and its legal representatives are not liable for any direct, indirect, incidental or consequential damages arising from the use of, or inability to use, the app.',
+'يلتزم المستخدم بتعويض التطبيق ومالكيه وممثليه القانونيين وإبراء ذمتهم من أي مطالبة أو دعوى أو خسارة أو مصاريف، بما فيها أتعاب المحاماة، تنشأ عن استخدامه للتطبيق أو مخالفته لهذه الشروط أو لحقوق الغير.':'Users agree to indemnify and hold harmless Vibez, its owners and its legal representatives from any claim, action, loss or expense, including legal fees, arising from their use of the app or their breach of these terms or of anyone\'s rights.',
+'يحق للتطبيق تعديل هذه السياسة والشروط في أي وقت، ويُعدّ استمرار المستخدم في استخدام التطبيق بعد التعديل قبولاً بها.':'Vibez may change this policy and these terms at any time. Continuing to use the app after a change means accepting it.',
+'تخضع هذه الشروط وتُفسَّر وفقاً للقوانين النافذة في جمهورية العراق، وتختص المحاكم العراقية بالنظر في أي نزاع يتعلق بها.':'These terms are governed by and construed under the laws in force in the Republic of Iraq, and Iraqi courts have jurisdiction over any dispute relating to them.'
 };
-const EN_EXACT = new Set(['غيرها','رقمك','موقعك','الخصوصية','الإشعارات','شنو نحفظ','تمسح حسابك','الإعدادات','الاسم','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت','كافيه','بعدها','الرئيسية','العروض','الدردشة','التفاصيل','المنطقة','المجموعة','مجموعة','الشلة','العائلة','اكتشف','مطعم','صديقة','مغادرة','تعديل','مدينة ألعاب','حدّث','تأكيد','أهلك','شلتك','ناسك','جديد','اتصال','العرض','الدعوة','البداية',' د','سينما','مسبح','وكالة','متنزه','احذفها','هسه','قريباً','عائلة','شلة','بعدها','رجوع','افتح','انضم','ادعو','بعدين','صوّت','رافع إيدي','عندي رمز','الإعدادات','اسم العائلة','اسم الشلة']);
+const EN_EXACT = new Set(['التعويض','النزاعات','غيرها','رقمك','موقعك','الخصوصية','الإشعارات','شنو نحفظ','تمسح حسابك','الإعدادات','الاسم','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت','كافيه','بعدها','الرئيسية','العروض','الدردشة','التفاصيل','المنطقة','المجموعة','مجموعة','الشلة','العائلة','اكتشف','مطعم','صديقة','مغادرة','تعديل','مدينة ألعاب','حدّث','تأكيد','أهلك','شلتك','ناسك','جديد','اتصال','العرض','الدعوة','البداية',' د','سينما','مسبح','وكالة','متنزه','احذفها','هسه','قريباً','عائلة','شلة','بعدها','رجوع','افتح','انضم','ادعو','بعدين','صوّت','رافع إيدي','عندي رمز','الإعدادات','اسم العائلة','اسم الشلة']);
 const ENP = Object.keys(EN).filter(k => k.length >= 5 && !EN_EXACT.has(k)).sort((a, b) => b.length - a.length);
 const orig = new WeakMap(), origAttr = new WeakMap();
 const ENDAY = {'الأحد':'Sun','الاثنين':'Mon','الثلاثاء':'Tue','الأربعاء':'Wed','الخميس':'Thu','الجمعة':'Fri','السبت':'Sat','اليوم':'Today','باچر':'Tomorrow'};

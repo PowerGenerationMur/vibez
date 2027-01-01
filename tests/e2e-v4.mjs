@@ -209,6 +209,10 @@ ok(/no-cache/.test(hr.headers.get('cache-control') || ''), 'the page is always c
   S.click(S.d.querySelector('#famBody .next [data-chat]')); await sleep(200);
   ok(S.d.getElementById('mChat').classList.contains('on') && /بادل الجمعة/.test(S.d.getElementById('chTitle').textContent), 'and the chat opens');
   S.click(S.d.querySelector('[data-act="chatClose"]'));
+  H.click(H.d.querySelector('[data-act="home"]') || H.d.querySelector('nav button[data-v="home"]')); await sleep(300);
+  const face = H.d.querySelector('#famBody [data-mout="' + sid + '"]');
+  ok(!!face && !!H.d.querySelector('#famBody .avs [data-act="group"] .addav') && !S.d.querySelector('#famBody [data-mout]'), 'on an Explore outing the captain can tap a face or the + ; members cannot');
+  if (face) { H.click(face); ok(H.d.getElementById('mAsk').classList.contains('on') && /من الطلعة/.test(H.d.getElementById('mAsk').textContent), 'tapping a face asks before taking them out'); H.d.getElementById('mAsk').classList.remove('on'); }
   // the limit counts accepted people
   const put = async (k, id) => call(k, 'PUT', 'fams/' + ex.code + '/m/' + id, JSON.stringify({ name: 'x', hands: {}, t: Date.now() }));
   const k3 = 'd'.repeat(64), k4 = 'e'.repeat(64), k5 = 'f'.repeat(64), i3 = await idOf(k3), i4 = await idOf(k4), i5 = await idOf(k5);
@@ -238,7 +242,7 @@ ok(/no-cache/.test(hr.headers.get('cache-control') || ''), 'the page is always c
     await call(k, 'PUT', 'fams/' + code, JSON.stringify({ name: title, kind: 'friends', owner: uidx, ok: {}, t: Date.now(), ex: id, exc: 'ex', cap: 4 }));
     return { id, st: await call(k, 'PUT', 'ex/' + id, JSON.stringify({ by: uidx, title, type: 'padel', place: 'ملعب', when, max: 4, code })) }; };
   const a1 = await mk(kH, hid, 'بادل 1', soon);
-  ok(a1.st === 200 && await chk(kH, { title: 'بادل 1', when: soon + 60e3 }) === 'dup', 'no same name on the same day');
+  ok(a1.st === 200 && await chk(kH, { title: 'بادل 1', when: soon + (Math.floor((soon + 60e3 + 3 * 3600e3) / 86400e3) === Math.floor((soon + 3 * 3600e3) / 86400e3) ? 60e3 : -60e3) }) === 'dup', 'no same name on the same day');
   const a2 = await mk(kH, hid, 'بادل 2', soon);
   ok(a2.st === 200 && await chk(kH, { title: 'بادل 3', when: soon }) === 'open' && (await mk(kH, hid, 'بادل 3', soon)).st === 429, 'two open at a time, refused by the server too');
   await call(kH, 'DELETE', 'ex/' + a2.id);
