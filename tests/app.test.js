@@ -48,12 +48,10 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   // free head of family
   const H = await open('head', 'أبو علي', 'أب');
   ok(!!qs(H,'#famBody [data-act="mkNew"]') && !!qs(H,'#famBody [data-act="haveCode"]'), 'V3 empty home offers create + code');
-  nav(H, 'offers'); ok(H.d.querySelectorAll('#offList .lock').length === 16, 'all offers locked for free user');
-  venue(H, 'v1'); ok(!!qs(H, '#venueSheet [data-act="toPlans"]') && !qs(H, '#venueSheet [data-act="redeem"]'), 'free user sees subscribe, not redeem');
+  nav(H, 'offers'); ok(H.d.querySelectorAll('#offList .lock').length === 0 && /مجانية/.test(T(H, 'planPill')), 'offers are free for members, nothing locked');
+  venue(H, 'v1'); ok(!qs(H, '#venueSheet [data-act="toPlans"]') && !!qs(H, '#venueSheet [data-act="redeem"]'), 'anyone can use an offer, no subscribe button');
   click(H.w, qs(H, '#venueSheet [data-act="close"]'));
-  // activate family without family -> redirected
-  nav(H, 'me'); click(H.w, qs(H, '[data-plan="family"]')); await sleep(50);
-  ok(/افتح حساب العائلة/.test(T(H, 'toast')), 'family plan needs a family first');
+  nav(H, 'me'); ok(!qs(H, '[data-plan]') && T(H, 'plans') === '', 'no member plans in the account page');
   // create family: name only, no three-part name
   nav(H, 'fam'); ok(!H.d.getElementById('famFull') && !H.d.getElementById('jFull'), 'no three-part name anywhere');
   H.d.getElementById('famName').value = 'عائلة أبو علي'; click(H.w, qs(H, '[data-act="mkFam"]')); await sleep(300);
@@ -76,11 +74,7 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   click(H.w, qs(H, '#oSug button[data-i="0"]')); ok(H.d.getElementById('oPlace').value === 'بيت جدو بالكاظمية', 'pick saved place');
   H.d.getElementById('mOut').classList.remove('on');
   ok(/شواية دجلة/.test(T(H, 'famBody')), 'free outing created');
-  det(H, /شواية/); ok(/بالاشتراك توفّرون بهاي الطلعة حوالي 22,000/.test(T(H, 'odBody')), 'savings teaser for free users (outing details)'); H.d.getElementById('mOutDet').classList.remove('on');
-  // activate family plan
-  nav(H, 'me'); click(H.w, qs(H, '#perOpts button[data-per="y"]')); click(H.w, qs(H, '[data-plan="family"]')); await sleep(200);
-  ok(/سنوي/.test(T(H, 'plans')) && /120,000/.test(T(H, 'plans')), 'family yearly plan active: ' + T(H, 'plans').slice(0,120));
-  ok(/باقة العائلة شغالة/.test(T(H, 'planPill')), 'family plan active for head');
+  det(H, /شواية/); ok(!/بالاشتراك/.test(T(H, 'odBody')), 'no subscription text on outings'); H.d.getElementById('mOutDet').classList.remove('on');
   ok(await redeem(H, 'v1') && await redeem(H, 'v1'), 'head redeems v1 twice');
   venue(H, 'v1'); ok(qs(H, '#venueSheet [data-act="redeem"]').disabled, 'third family use blocked');
   click(H.w, qs(H, '#venueSheet [data-act="close"]'));
@@ -92,9 +86,7 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   ok(SON.d.getElementById('mJoin').classList.contains('on'), 'join sheet asks name and relation');
   click(SON.w, qs(SON, '#jRel button[data-r="ابن"]')); click(SON.w, SON.d.getElementById('jGo')); await sleep(300);
   const FAKE = await open('fake', 'سامر', 'غير ذلك'); await join(FAKE, fcode, 'سامر خالد عمر', 'ابن');
-  nav(SON, 'offers'); ok(SON.d.querySelectorAll('#offList .lock').length === 16, 'pending member still locked');
-  venue(SON, 'v3'); ok(/موافقة چبير العائلة/.test(T(SON, 'venueSheet')), 'pending member told head must approve');
-  click(SON.w, qs(SON, '#venueSheet [data-act="close"]'));
+  nav(SON, 'offers'); ok(SON.d.querySelectorAll('#offList .lock').length === 0, 'a waiting member can use offers on their own');
   { const sg = SON.d.getElementById('grBody').textContent; ok(/ينتظرون موافقة أبو علي/.test(sg) && !/تأكد/.test(sg) && !qs(SON, '#grBody [data-ap]'), 'other members see who must accept, with no accept button'); }
   nav(H, 'fam'); await sleep(50);
   const fb = T(H, 'famBody');
@@ -122,9 +114,7 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   const A = await open('f1', 'حسن', null, 'friends'), B = await open('f2', 'كرار', null, 'friends'), C = await open('f3', 'مصطفى', null, 'friends');
   ok(A.d.body.dataset.mode === 'friends' && H.d.body.dataset.mode === 'family', 'friends and family interfaces differ');
   ok(!qs(A, 'nav button[data-v="fam"]') && /ماي ڤايبز/.test(qs(A, 'nav').textContent) && A.d.querySelectorAll('nav button').length === 5 && !!qs(A, 'nav button[data-v="explore"]'), 'bottom nav: home, explore, offers, my vibez, account');
-  nav(A, 'me'); ok(!qs(A, '[data-plan="family"]') && !!qs(A, '[data-plan="friends"]'), 'friends interface shows only friends plan');
-  click(A.w, qs(A, '#perOpts button[data-per="y"]')); ok(/50,000/.test(T(A, 'plans')) && /بالسنة/.test(T(A, 'plans')), 'yearly price shown');
-  click(A.w, qs(A, '#perOpts button[data-per="m"]')); ok(/5,000/.test(T(A, 'plans')), 'monthly price shown');
+  nav(A, 'me'); ok(!qs(A, '[data-plan]'), 'no plans in the shilla interface either');
   await makeGroup(A, 'friends', 'شلة الجمعة');
   const gcode = famCodes().find(c => c !== fcode);
   await join(B, gcode); await join(C, gcode);
@@ -140,19 +130,11 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   A.d.getElementById('mCall').classList.remove('on');
   nav(B, 'me'); click(B.w, B.d.getElementById('fPhoneOn')); await sleep(200); nav(A, 'fam'); await sleep(50);
   ok(!qs(A, '[data-call="f2"]'), 'hiding the number removes the call button');
-  for (const x of [A, B]) { nav(x, 'me'); click(x.w, qs(x, '[data-plan="friends"]')); await sleep(200); }
-  venue(A, 'v6'); ok(/2 من 3/.test(T(A, 'venueSheet')), 'friends locked until 3 subscribe');
-  click(A.w, qs(A, '#venueSheet [data-act="close"]'));
-  nav(C, 'me'); click(C.w, qs(C, '[data-plan="friends"]')); await sleep(300);
-  ok(/باقة الشلة شغالة/.test(T(A, 'planPill')), 'friends plan unlocked at 3');
   ok(await redeem(A, 'v6'), 'friend A redeems v6');
   venue(A, 'v6'); ok(qs(A, '#venueSheet [data-act="redeem"]').disabled, 'friend own quota once a month');
   click(A.w, qs(A, '#venueSheet [data-act="close"]'));
   ok(await redeem(B, 'v6'), 'friend B has own quota for v6');
-  nav(A, 'fam'); await sleep(50); ok(/3 من 3 على الأقل/.test(T(A, 'famBody')), 'friends counter shows 3');
-  // cancel friends plan -> group drops below 3
-  nav(C, 'me'); click(C.w, qs(C, '[data-cancel="friends"]')); click(C.w, qs(C, '[data-cancel="friends"]')); await sleep(300);
-  ok(/مجاني/.test(T(A, 'planPill')), 'cancel drops group under 3 -> locked again');
+  nav(A, 'fam'); await sleep(50); ok(/3 من 15/.test(T(A, 'famBody')), 'shilla counter shows 3 of 15');
   // XSS
   store.set('fams/' + gcode + '/m/evil', { name: '<img src=x onerror=alert(1)>', full: '<b>x</b>', rel: '<i>y</i>', color: 'red', hands: {} }); notify('fams/' + gcode + '/m/evil'); await sleep(50);
   nav(A, 'fam'); ok(!qs(A, '#famBody img') && !qs(A, '#famBody b b'), 'names escaped');
@@ -164,7 +146,7 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   ok(/شلة الجامعة/.test(qs(A, '#swList button.on').textContent), 'new shilla is active');
   const g2 = famCodes().find(c => c !== fcode && c !== gcode);
   click(A.w, qs(A, '#swList button[data-sw="' + gcode + '"]')); await sleep(200);
-  ok(/شلة الجمعة/.test(T(A, 'homeTop')) && /3 من 3|من 3 على الأقل/.test(T(A, 'famBody')), 'switch back to first shilla with its members');
+  ok(/شلة الجمعة/.test(T(A, 'homeTop')) && /\d+ من 15/.test(T(A, 'famBody')), 'switch back to first shilla with its members');
   await makeGroup(A, 'friends', 'شلة النادي'); nav(A, 'fam'); await sleep(100);
   click(A.w, A.d.getElementById('famSw')); ok(A.d.querySelectorAll('#swList button[data-sw]').length === 3, 'third shilla in switcher'); A.d.getElementById('mSw').classList.remove('on');
   const shade1 = A.d.body.style.getPropertyValue('--red');
@@ -259,8 +241,9 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   ok(H.d.querySelectorAll('header .bx .bd').length === 7 && H.d.querySelectorAll('header .bx .bt').length === 1 && H.d.querySelectorAll('header .en.vz .z').length === 3 && !H.d.querySelector('header .wmk'), 'header logo: ڤايبز + tagline inside the box, dots animated, Vibezzz with 3 moving z');
   // onboarding: name, phone, photo, save only
   const NB = await open('newbie'); 
-  ok(!NB.d.getElementById('oMode') && !NB.d.getElementById('oRole') && !!NB.d.getElementById('oPhone') && /احفظ/.test(T(NB, 'onbGo')) && NB.d.querySelectorAll('#onbEmos button').length === 12, 'onboarding: photo, name, phone, save');
-  click(NB.w, qs(NB, '#onbEmos button[data-emo="🧕"]')); NB.d.getElementById('oName').value = 'سارة'; NB.d.getElementById('oPhone').value = '07701112233'; click(NB.w, NB.d.getElementById('onbGo')); await sleep(900);
+  ok(!NB.d.getElementById('oMode') && !NB.d.getElementById('oRole') && !!NB.d.getElementById('oPhone') && /احفظ/.test(T(NB, 'onbGo')) && !!qs(NB, '#mOnb [data-act="pickAv"]'), 'onboarding: photo, avatar button, name, phone, save');
+  click(NB.w, qs(NB, '#mOnb [data-act="pickAv"]')); ok(NB.d.getElementById('mAv').classList.contains('on') && NB.d.querySelectorAll('#avGrid button').length >= 40, 'avatar list opens with many choices');
+  click(NB.w, qs(NB, '#avGrid button[data-emo="🧕"]')); ok(!NB.d.getElementById('mAv').classList.contains('on') && /🧕/.test(NB.d.getElementById('onbPic').textContent), 'picked avatar shows in the big circle'); NB.d.getElementById('oName').value = 'سارة'; NB.d.getElementById('oPhone').value = '07701112233'; click(NB.w, NB.d.getElementById('onbGo')); await sleep(900);
   nav(NB, 'me'); ok(!NB.d.getElementById('mOnb').classList.contains('on') && /🧕/.test(T(NB, 'mePic')), 'avatar shows in account');
   ok(NB.d.getElementById('mStart').classList.contains('on') && NB.d.querySelectorAll('#mStart [data-start]').length === 3, 'after sign-up: one clear start choice (family / shilla / code)');
   click(NB.w, qs(NB, '#mStart [data-start="code"]')); ok(NB.d.getElementById('mCode').classList.contains('on') && !NB.d.getElementById('mStart').classList.contains('on'), 'have-a-code opens the code sheet'); NB.d.getElementById('mCode').classList.remove('on');
@@ -335,7 +318,7 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   ok(true, 'qr payload has no user id (checked in code)');
   // reload
   const H2 = await open('head'); await sleep(300);
-  ok(/باقة العائلة شغالة/.test(T(H2, 'planPill')) && saved(H2) === '73,000', 'reload keeps plan and savings');
+  ok(saved(H2) === '73,000', 'reload keeps savings');
   for (const [n, x] of Object.entries({ H, W, SON, FAKE, N, A, B, C, H2, H3, VW, NB, NB2, DT })) ok(x.errors.length === 0, n + ' no script errors ' + x.errors.join(' | '));
   console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);
 })().catch(e => { console.log('CRASH', e.stack); process.exit(1); });

@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="bae9e3876d59";</script>
+<script>window.VZ_VERSION="a0648d16febb";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -351,6 +351,7 @@ nav button{position:relative;isolation:isolate;transition:color .25s}
 .tip{position:fixed;z-index:45;background:#2a1714;color:#fff;border-radius:14px;padding:10px 12px;font-size:calc(11.5px * var(--fs,1));line-height:1.6;box-shadow:0 8px 24px rgba(0,0,0,.22);opacity:0;transform:translateY(6px);transition:opacity .22s ease,transform .22s ease;pointer-events:none}
 .tip.on{opacity:1;transform:none;pointer-events:auto}
 .tip[hidden]{display:none}
+.tip .tok{display:inline-block;margin-inline-start:8px;background:#ffd27a;color:#2a1714;text-decoration:none;border-radius:8px;padding:2px 10px;min-height:26px}
 .tip .tlink{background:none;color:#ffd27a;font-weight:700;text-decoration:underline;padding:0 3px;min-height:0;font-size:inherit}
 .exhead{display:flex;gap:10px;align-items:center;margin:10px 0 6px;padding:12px;border-radius:22px;background:var(--card);border:1.5px solid var(--edge);box-shadow:3px 4px 0 var(--edge2)}
 .exhead>div{flex:1;min-width:0}.exhead b{display:block;font-size:calc(15px * var(--fs,1))}.exhead small{display:block;color:var(--mut);font-size:calc(10.5px * var(--fs,1));line-height:1.5;margin-top:2px}
@@ -402,14 +403,17 @@ header{position:sticky!important;top:0;z-index:7;background:var(--bg)}
 .floaters{display:none}
 /* photos and avatars */
 .av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
-.av.emo{background:var(--card)!important;font-size:calc(18.5px * var(--fs,1));border:1.5px solid var(--edge)}
-.av.sm.emo{font-size:calc(14.5px * var(--fs,1))}
+.av.emo{background:var(--card)!important;font-size:calc(26px * var(--fs,1));line-height:1;border:1.5px solid var(--edge)}
+.av.sm.emo{font-size:calc(19px * var(--fs,1))}
 .heroav{position:absolute;top:16px;inset-inline-end:16px;z-index:1}
 .heroav .av{width:54px;height:54px;box-shadow:0 0 0 3px rgba(255,255,255,.4);font-size:calc(14.5px * var(--fs,1))}
-.heroav .av.emo{font-size:calc(23px * var(--fs,1))}
+.heroav .av.emo{font-size:calc(34px * var(--fs,1))}
 .mepic{display:flex;align-items:center;gap:14px;margin-top:6px}
-.mepic .av{width:72px;height:72px;font-size:calc(18.5px * var(--fs,1))}.mepic .av.emo{font-size:calc(31.5px * var(--fs,1))}
+.mepic .av{width:72px;height:72px;font-size:calc(18.5px * var(--fs,1))}.mepic .av.emo{font-size:calc(50px * var(--fs,1))}
 .emos{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.avgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px;padding:12px 2px 16px}
+.avgrid button{aspect-ratio:1;border-radius:50%;font-size:calc(34px * var(--fs,1));line-height:1;background:var(--card);border:1.5px solid var(--edge);display:grid;place-items:center}
+.avgrid button.on{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 25%,transparent)}
 .emos button{width:44px;height:44px;border-radius:50%;font-size:calc(18.5px * var(--fs,1));background:var(--card);border:1.5px solid var(--edge)}
 .emos button.on{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 25%,transparent)}
 /* my vibez */
@@ -607,8 +611,7 @@ html.lock body{position:fixed;left:0;right:0;width:100%}
 <section id="v-me">
   <div class="card">
     <h3>حسابي</h3>
-    <div class="mepic"><div id="mePic"></div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn ghost" style="min-height:38px" data-act="pickPhoto">صورة من موبايلك</button><button class="btn ghost" style="min-height:34px;font-size:calc(10px * var(--fs,1))" data-act="noPhoto">شيل الصورة</button></div></div>
-    <div class="mut" style="margin-top:8px">أو اختار أفتار</div><div class="emos" id="meEmos"></div>
+    <div class="mepic"><div id="mePic"></div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn ghost" style="min-height:38px" data-act="pickPhoto">صورة من موبايلك</button><button class="btn ghost" style="min-height:38px" data-act="pickAv">اختار أفتار</button><button class="btn ghost" style="min-height:34px;font-size:calc(10px * var(--fs,1))" data-act="noPhoto">شيل الصورة</button></div></div>
     <label for="fName">اسمك</label><input id="fName" maxlength="20">
     <label for="fPhone">رقم موبايلك</label><input id="fPhone" maxlength="15" inputmode="tel" placeholder="07xxxxxxxxx" style="direction:ltr;text-align:end">
     <div class="phst" id="phSt"></div>
@@ -673,14 +676,14 @@ html.lock body{position:fixed;left:0;right:0;width:100%}
   <div class="intro">
     <div><i>1</i><span><b>اقترح طلعة</b>المكان والوقت، لأهلك أو لشلتك.</span></div>
     <div><i>2</i><span><b>كل واحد يرفع إيده</b>تعرفون منو جاي، ووين تلتقون.</span></div>
-    <div><i>3</i><span><b>وفّروا بالمكان</b>عروض "واحد والثاني علينا" بكود QR، بالاشتراك.</span></div>
+    <div><i>3</i><span><b>وفّروا بالمكان</b>عروض "واحد والثاني علينا" بكود QR، مجاناً.</span></div>
+    <div><i>4</i><span><b>اكتشف طلعات الناس</b>بادل، طوبة وتجمعات مفتوحة، تطلب تنضم إلها.</span></div>
   </div>
   <button class="btn w" data-act="onbNext" style="margin-top:14px">يلا نبدأ</button>
   </div>
   <div class="st2">
   <h3 style="margin-top:6px">عرّفنا بنفسك</h3>
-  <div class="mepic" style="justify-content:center"><div id="onbPic"></div><button class="btn ghost" style="min-height:38px" data-act="pickPhoto">أضف صورتك</button></div>
-  <div class="emos" id="onbEmos" style="justify-content:center"></div>
+  <div class="mepic" style="justify-content:center"><div id="onbPic"></div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn ghost" style="min-height:38px" data-act="pickPhoto">أضف صورتك</button><button class="btn ghost" style="min-height:38px" data-act="pickAv">اختار أفتار</button></div></div>
   <label for="oName">اسمك</label><input id="oName" maxlength="20" placeholder="مثلاً: أم علي">
   <label for="oPhone">رقم موبايلك</label><input id="oPhone" maxlength="15" inputmode="tel" placeholder="07xxxxxxxxx" style="direction:ltr;text-align:end">
   <div class="note">رقمك يظهر فقط لأفراد مجموعاتك، وتگدر تخفيه من حسابي.</div>
@@ -788,6 +791,7 @@ html.lock body{position:fixed;left:0;right:0;width:100%}
 </div></div>
 <div class="modal" id="mDM"><div class="sheet"><div class="sbar"><button class="sback" data-act="dmClose">رجوع</button><div class="stt"><b>محادثاتك</b><small>خاصة بينك وبين كل شخص</small></div><span class="sact"></span></div><div id="dmList"></div></div></div>
 <div class="msgpop" id="msgPop" hidden><button data-medit="">تعديل</button><button class="del" data-mdel="">حذف</button></div>
+<div class="modal" id="mAv"><div class="sheet"><div class="sbar"><button class="sback" data-close="mAv">رجوع</button><div class="stt"><b>اختار أفتار</b><small>يطلع بمكان صورتك</small></div><span class="sact"></span></div><div class="avgrid" id="avGrid"></div></div></div>
 <div class="modal" id="mEdm"><div class="sheet"><div id="edmBody"></div></div></div>
 <div class="modal" id="mOutDet"><div class="sheet"><div id="odBody"></div></div></div>
 <input type="file" id="photoIn" accept="image/*" hidden>
@@ -2669,6 +2673,7 @@ $('msgPop').addEventListener('click', e => {
   else if (b.dataset.mdel) deleteMsg(b.dataset.mdel);
 });
 document.addEventListener('click', e => { if (!e.target.closest('#msgPop')) closeMsgPop(); }, true);
+function holdHint() { setTimeout(() => { const b = [...document.querySelectorAll('#chList .msg.me')].pop(); if (b) coach('hold', b, 'اضغط مطوّل على رسالتك حتى تعدّلها أو تحذفها، خلال 15 دقيقة.'); }, 400); }
 async function sendChat() {
   const text = $('chIn').value.trim(); if (!text) { if (editing) setEditing(null); focusChat(); return; }
   if (!DB || !ME) return toast('الدردشة تشتغل بالنسخة الكاملة.');
@@ -2677,14 +2682,14 @@ async function sendChat() {
   $('chIn').value = ''; focusChat();
   if (chatDM) {
     const pr = chatDM, other = pr.split('_').find(x => x !== ME), op = personOf(other) || {};
-    DMMSG = (DMMSG || []).concat([Object.assign({id}, msg)]); drawChat();
+    DMMSG = (DMMSG || []).concat([Object.assign({id}, msg)]); drawChat(); holdHint();
     try { await DB.doc('dm/'+pr+'/c/'+id).set(msg); await DB.doc('dm/'+pr).set({u: pr.split('_'), n: {[ME]: msg.name, [other]: op.name || ''}, last: {t: msg.t, by: ME, x: msg.text.slice(0, 80)}}); }
     catch(e) { toast('ما وصلت الرسالة، حاول مرة ثانية.'); }
     return;
   }
   if (!S.fam || !chatO) return;
   msg.o = chatO;
-  CHAT = (CHAT || []).concat([Object.assign({id}, msg)]); drawChat();
+  CHAT = (CHAT || []).concat([Object.assign({id}, msg)]); drawChat(); holdHint();
   try { await DB.doc('fams/'+S.fam.code+'/c/'+id).set(msg); } catch(e) { toast('ما وصلت الرسالة، حاول مرة ثانية.'); }
 }
 function drawDM() {
@@ -3017,20 +3022,10 @@ function removeMember(uid) {
 }
 
 /* ---------- access to offers ---------- */
+/* offers are free for every member: a family shares its monthly uses once its چبير accepts you; everyone else counts their own */
 function access() {
-  if (!S.fam || !FAM) {
-    if (S.plan?.type === 'friends') return {ok: false, why: 'باقة الشلة تتفعل داخل شلة. افتح شلة أو انضم لوحدة.'};
-    return {ok: false, why: 'العروض للمشتركين، والتطبيق والطلعات مجانية.'};
-  }
-  if (FAM.kind === 'friends') {
-    const subs = (MEM || []).filter(m => m.plan === 'friends').length;
-    if (S.plan?.type !== 'friends') return {ok: false, why: 'اشترك بباقة الشلة حتى تتفعل لك العروض.'};
-    if (subs < PLANS.friends.min) return {ok: false, why: 'العروض تتفعل لما يشترك 3 من الشلة. هسه '+subs+' من 3.'};
-    return {ok: true, type: 'friends'};
-  }
-  if (!FAM.plan || FAM.plan.type !== 'family') return {ok: false, why: FAM.owner === ME ? 'فعّل باقة العائلة حتى تتفعل العروض لكل العائلة.' : 'العروض تتفعل بعد ما يشترك چبير العائلة بباقة العائلة.'};
-  if (FAM.owner !== ME && !(FAM.ok && FAM.ok[ME])) return {ok: false, why: 'بانتظار موافقة چبير العائلة.'};
-  return {ok: true, type: 'family'};
+  if (S.fam && FAM && FAM.kind !== 'friends' && (FAM.owner === ME || (FAM.ok && FAM.ok[ME]))) return {ok: true, type: 'family'};
+  return {ok: true, type: S.fam && FAM && FAM.kind === 'friends' ? 'friends' : 'solo'};
 }
 function usesLeft(vid) {
   const m = monthKey();
@@ -3213,8 +3208,7 @@ function renderHome() {
   const h = new Date().getHours(), en = S.lang === 'en';
   const hi = (h < 12 ? 'صباح الخير' : 'مساء الخير') + (S.profile && S.profile.name ? (en ? ', ' : ' يا ') + S.profile.name : '');
   $('famChip').textContent = S.fam ? S.fam.name : 'بدون مجموعة';
-  const a = access(); $('planPill').textContent = a.ok ? (a.type === 'family' ? 'باقة العائلة شغالة · العروض مفتوحة إلك' : 'باقة الشلة شغالة · العروض مفتوحة إلك') : 'مجاني · العروض تنفتح بالاشتراك';
-  $('planPill').classList.toggle('on', !!a.ok);
+  $('planPill').textContent = 'كل العروض مجانية لأعضاء ڤايبز'; $('planPill').classList.add('on');
   const t = $('homeTop'); if (!t) return;
   if (!S.fam) { t.innerHTML = '<div class="hello">'+esc(hi)+'<small>'+(S.mode === 'friends' ? 'شلتك هنا، ترتبون طلعاتكم وتوفّرون سوا.' : 'عائلتك هنا، ترتبون طلعاتكم وتوفّرون سوا.')+'</small></div>'; return; }
   const ms = (MEM || []), shown = ms.slice(0, 4), n = dmUnread();
@@ -3235,7 +3229,7 @@ function renderOffers() {
 }
 function hands(o) { const ms = MEM || []; return {yes: ms.filter(m => m.hands && m.hands[o.id] === 'y'), no: ms.filter(m => m.hands && m.hands[o.id] === 'n')}; }
 const relTxt = r => r === 'رب الأسرة' ? 'چبير العائلة' : (r || '');
-const EMOS = ['😎','🧕','👨','👩','👦','👧','👴','👵','🧔','👶','🐱','⚽'];
+const EMOS = ['😎','🧕','👨','👩','👦','👧','👴','👵','🧔','👶','🐱','⚽','😀','😂','🥰','😇','🤓','🥳','😴','🤠','👳','👸','🤴','👩‍🦱','👨‍🦱','👱‍♀️','👱','🧑‍🎓','👩‍🍳','👨‍💻','👩‍⚕️','🧑‍🚀','🦸','🧙','🐶','🐼','🦁','🐯','🐨','🐸','🦊','🐰','🦄','🐝','🌸','🌙','⭐','🔥','🎮','🏀','🎾','🎨','🎧','☕','🍕','🍩','🚗','✈️'];
 const okEmo = e => EMOS.includes(e);
 const okPhoto = ph => typeof ph === 'string' && ph.length < 40000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(ph);
 const avatar = (m, sm, st, extra) => { m = m || {}; const c = 'av'+(sm ? ' sm' : '');
@@ -3256,7 +3250,6 @@ function outingCard(o, compact) {
     const ll = o.meet.lat ? '<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(o.meet.lat+','+o.meet.lng)+'" target="_blank" rel="noopener">الخريطة</a>' : '';
     h += '<div class="meet"><span>نلتقي:</span><b>'+esc(o.meet.n)+'</b>'+ll+'</div>';
   }
-  if (v && !access().ok) h += '<div class="tease">بالاشتراك توفّرون بهاي الطلعة حوالي '+fmtN(v.s)+' دينار.</div>';
   if (v && access().ok && mine === 'y') h += canQR(o) ? '<button class="btn w qrbtn" style="margin-top:10px;background:#fff;color:var(--red)" data-qr="'+esc(o.id)+'">كود الخصم QR · '+esc(v.o)+'</button>' : '<div class="tease">استخدمتوا عرض '+esc(v.n)+' هذا الشهر.</div>';
   h += outTools(o);
   return h + '</div>' + liveCard(o);
@@ -3298,7 +3291,7 @@ function renderFam() {
   if (MEM === null || !FAM) { b.innerHTML = '<div class="card mut">جاري التحميل…</div>'; return; }
   let h = '';
   const a = access();
-  if (!a.ok && FAM.kind !== 'friends' && FAM.owner !== ME && !(FAM.ok && FAM.ok[ME])) h += '<div class="note">بانتظار موافقة چبير العائلة حتى تتفعل لك العروض. الطلعات شغالة من هسه.</div>';
+  if (FAM.kind !== 'friends' && FAM.owner !== ME && !(FAM.ok && FAM.ok[ME])) h += '<div class="note">بانتظار موافقة چبير العائلة حتى تنضم للعائلة. الطلعات شغالة من هسه.</div>';
   if (exWaiting()) { const hd = (MEM || []).find(m => m.id === FAM.owner); b.innerHTML = '<div class="card empty2"><h3>طلبك وصل</h3><div class="mut">ننطر '+esc(hd ? hd.name : 'چبير الشلة')+'، چبير الشلة، يقبلك. أول ما يقبلك تشوف الطلعة والدردشة هنا.</div></div>'; return; }
   if (FAM.owner === ME && needsOk() && pending().length) h += '<button class="orow" data-act="group"><div class="n"><b>'+pending().length+' بانتظار موافقتك</b><small>'+(FAM.ex ? 'افتح الشلة واقبل أو ارفض' : 'افتح العائلة ووافق عليهم بالاسم')+'</small></div><span class="badge wait">موافقة</span></button>';
   if ((MEM || []).length < 2) h += '<div class="card"><b>'+(FAM.kind === 'friends' ? 'ادعو أصدقاءك' : 'ادعو أهلك')+'</b><div class="mut" style="margin:4px 0 10px">الطلعة تحلى بجماعتك. دزلهم الرمز '+esc(S.fam.code)+' أو الرابط.</div><button class="btn w" data-act="invite">ادعو</button></div>';
@@ -3345,7 +3338,7 @@ function drawGroup() {
   if (!fam || admin) h += '<div class="card" style="margin-top:10px"><div class="mut">رمز الدعوة</div><div class="bigcode copyable" style="margin:6px 0">'+esc(S.fam.code)+'</div><div class="row"><button class="btn w" style="flex:1" data-act="invite">ادعو '+(fam ? 'أهلك' : 'أصدقاءك')+'</button></div></div>';
   if (fam) {
     const ap = approved(), pe = pending();
-    h += '<div class="card"><div class="row"><h3 style="flex:1;margin:0">أفراد العائلة</h3><span class="badge'+(FAM.plan ? '' : ' wait')+'">'+(FAM.plan ? 'الباقة شغالة' : 'بدون باقة')+'</span></div><div class="mut" style="margin:6px 0">'+ap.length+' من 7 معتمدين.</div>';
+    h += '<div class="card"><div class="row"><h3 style="flex:1;margin:0">أفراد العائلة</h3></div><div class="mut" style="margin:6px 0">'+ap.length+' من 7 معتمدين.</div>';
     ap.forEach(m => { h += '<div class="mem">'+avatar(m)+'<div class="n">'+esc(m.name)+(m.id === ME ? ' (إنت)' : '')+'<small>'+esc(m.id === FAM.owner ? 'چبير العائلة' : (m.rel || ''))+'</small></div>'+callBtn(m)+(head && m.id !== ME ? '<button class="btn ghost" style="min-height:38px;padding:0 12px" data-edm="'+esc(m.id)+'">تعديل</button>' : '')+'</div>'; });
     if (pe.length) {
       const hd = MEM.find(x => x.id === FAM.owner), hdName = hd ? hd.name : 'چبير العائلة';
@@ -3358,12 +3351,12 @@ function drawGroup() {
     h += '</div>';
   } else {
     const subs = MEM.filter(m => m.plan === 'friends');
-    h += '<div class="card"><div class="row"><h3 style="flex:1;margin:0">أفراد الشلة</h3><span class="badge'+(subs.length >= 3 ? '' : ' wait')+'">'+subs.length+' من 3 على الأقل</span></div>'+
-      '<div class="mut" style="margin-top:6px">العروض تتفعل لما يشترك 3 من الشلة، وكل واحد يدفع اشتراكه.</div>'+
-      (FAM.ex ? approved() : MEM).map(m => '<div class="mem">'+avatar(m, true)+'<div class="n">'+esc(m.name)+(m.id === ME ? ' (إنت)' : '')+(m.id === FAM.owner ? '<small>چبير الشلة</small>' : '')+'</div>'+callBtn(m)+(head && m.id !== ME ? '<button class="btn ghost" style="min-height:36px;padding:0 12px" data-edm="'+esc(m.id)+'">تعديل</button>' : '')+'<span class="badge'+(m.plan === 'friends' ? '' : ' wait')+'">'+(m.plan === 'friends' ? 'مشترك' : 'مجاني')+'</span></div>').join('')+'</div>';
+    h += '<div class="card"><div class="row"><h3 style="flex:1;margin:0">أفراد الشلة</h3></div>'+
+      '<div class="mut" style="margin-top:6px">'+MEM.length+' من 15.</div>'+
+      (FAM.ex ? approved() : MEM).map(m => '<div class="mem">'+avatar(m, true)+'<div class="n">'+esc(m.name)+(m.id === ME ? ' (إنت)' : '')+(m.id === FAM.owner ? '<small>چبير الشلة</small>' : '')+'</div>'+callBtn(m)+(head && m.id !== ME ? '<button class="btn ghost" style="min-height:36px;padding:0 12px" data-edm="'+esc(m.id)+'">تعديل</button>' : '')+'</div>').join('')+'</div>';
     if (FAM.ex) {
       const pe = pending(), hd = MEM.find(x => x.id === FAM.owner), cap = Math.min(MAXF, FAM.cap || MAXF);
-      h = h.replace('<div class="mut" style="margin-top:6px">العروض تتفعل لما يشترك 3 من الشلة، وكل واحد يدفع اشتراكه.</div>', '<div class="mut" style="margin-top:6px">طلعة من اكتشف: '+approved().length+' من '+cap+' مقبولين.</div>');
+      h = h.replace('<div class="mut" style="margin-top:6px">'+MEM.length+' من 15.</div>', '<div class="mut" style="margin-top:6px">طلعة من اكتشف: '+approved().length+' من '+cap+' مقبولين.</div>');
       if (pe.length) h += '<div class="card"><h3 style="margin:0 0 6px">'+(head ? 'يطلبون ينضمون' : 'ينتظرون موافقة '+esc(hd ? hd.name : 'چبير الشلة'))+'</h3>'+
         pe.map(m => '<div class="mem">'+avatar(m, true)+'<div class="n">'+esc(m.name)+(m.id === ME ? ' (إنت)' : '')+'<small>'+(m.id === ME ? 'طلبك ينتظر' : 'يريد ينضم للطلعة')+'</small></div>'+
           (head ? '<button class="btn palm" style="min-height:36px;padding:0 12px" data-ap="'+esc(m.id)+'">قبول</button><button class="btn ghost" style="min-height:36px;padding:0 10px" data-rm="'+esc(m.id)+'">رفض</button>' : '')+'</div>').join('')+'</div>';
@@ -3381,7 +3374,8 @@ function openNew(kind) {
   $('mNew').classList.add('on'); setTimeout(() => $('famName').focus(), 50);
 }
 function openCode() { $('famCode').value = ''; $('codeNote').textContent = ''; $('mCode').classList.add('on'); setTimeout(() => $('famCode').focus(), 50); }
-function renderPlans() {
+function renderPlans() { const pl = $('plans'); if (pl) pl.innerHTML = ''; }
+function renderPlansOld() {
   const a = access(), fam = S.fam && FAM && FAM.kind !== 'friends', head = fam && FAM.owner === ME;
   const famOn = fam && FAM.plan && FAM.plan.type === 'family', frOn = S.plan?.type === 'friends';
   const P = S.mode === 'friends' ? 'friends' : 'family', p = PLANS[P], on = P === 'family' ? famOn : frOn;
@@ -3419,7 +3413,7 @@ function applyMode() {
   if (!S.fam) newKind = S.mode === 'friends' ? 'friends' : 'family';
 }
 let view = 'home';
-function render() { applyMode(); renderHome(); if (view === 'home') { renderFam(); renderNear(); renderInvites(); } renderContacts(); renderPeople(); rememberPeople(); drawGroup(); groupNotes(); appBadge(); if ($('mOutDet').classList.contains('on')) drawOutDet(); if (view === 'offers') renderOffers(); if (view === 'mine') renderMine(); if (view === 'explore') renderExplore(); if (view === 'me') renderMe(); if (qrOn) drawQR(); }
+function render() { applyMode(); renderHome(); if (view === 'home') { renderFam(); renderNear(); renderInvites(); } renderContacts(); renderPeople(); rememberPeople(); drawGroup(); groupNotes(); appBadge(); if ($('mOutDet').classList.contains('on')) drawOutDet(); if (view === 'offers') renderOffers(); if (view === 'mine') renderMine(); if (view === 'explore') renderExplore(); if (view === 'me') renderMe(); if (qrOn) drawQR(); maybeCoach(); }
 const NAVO = ['home','explore','offers','mine','me'];
 let outT = null;
 let locAsked = false;
@@ -3457,6 +3451,28 @@ function tipAt(el, html) {
   void p.offsetWidth; p.classList.add('on');
   tipT = setTimeout(hideTip, 4200);
 }
+/* first-use hints: one short note at a time, over the thing it explains, until the person taps "تمام" */
+let coachKey = '', coachT = null;
+function coach(key, el, text) {
+  if (!el || (S.hints && S.hints[key]) || coachKey) return false;
+  const r = el.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > window.innerHeight) return false;
+  coachKey = key; tipAt(el, esc(text) + '<button class="tlink tok" data-hint-ok="'+esc(key)+'">تمام</button>'); clearTimeout(tipT);
+  $('tip').classList.add('coach'); return true;
+}
+function coachDone(key) { S.hints = Object.assign({}, S.hints || {}, {[key || coachKey]: 1}); save(); coachKey = ''; $('tip').classList.remove('coach'); hideTip(); setTimeout(maybeCoach, 700); }
+function maybeCoach() {
+  clearTimeout(coachT);
+  coachT = setTimeout(() => {
+    if (coachKey || !S.profile || document.querySelector('.modal.on')) return;
+    if (view === 'home' && S.fam) {
+      if (coach('tabs', $('modeTabs'), 'العائلة لأهلك، والشلة لأصدقائك. كل وحدة إلها طلعاتها ودردشتها.')) return;
+      if (coach('card', document.querySelector('#famBody .next'), 'اضغط على الطلعة حتى تشوف التفاصيل، وين صرتوا، والدردشة.')) return;
+      if (coach('dms', document.querySelector('#homeTop .gchat'), 'هنا محادثاتك الخاصة ويا كل واحد من أهلك أو شلتك.')) return;
+    }
+    if (view === 'explore') coach('ex', document.querySelector('#v-explore .exhead .btn'), 'اقترح طلعة للكل، أو اطلب تنضم لطلعة، وچبيرها يقبلك.');
+  }, 900);
+}
+window.addEventListener('scroll', () => { if (coachKey) { coachKey = ''; $('tip').classList.remove('coach'); hideTip(); } }, {passive: true});
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3400); }
 async function copy(text, ok) {
   try { await navigator.clipboard.writeText(text); return toast(ok); } catch(e) {}
@@ -3471,7 +3487,7 @@ window.addEventListener('offline', netState);
 let curV = null, clockT = null;
 function openVenue(id) {
   const v = vById(id); if (!v) return; curV = v; const a = access(); const left = a.ok ? usesLeft(id) : 0;
-  const btn = !a.ok ? '<button class="btn" style="flex:1" data-act="toPlans">'+lockSvg+' اشترك حتى تستخدمه</button>' :
+  const btn = !a.ok ? '' :
     '<button class="btn" style="flex:1" data-act="redeem" '+(left <= 0 ? 'disabled' : '')+'>'+(left <= 0 ? 'استخدمته هذا الشهر' : 'استخدم العرض'+(a.type === 'family' ? ' (باقي '+left+')' : ''))+'</button>';
   $('venueSheet').innerHTML = '<div class="sbar"><button class="sback" data-act="close">رجوع</button><div class="stt"><b>'+esc(v.n)+'</b><small>'+esc(v.a)+'</small></div><span class="sact"></span></div><div class="v big" style="--ph:'+esc(vPhoto(v))+'"><div class="art"><span class="tag">'+esc(v.o)+'</span><div class="ov"><h3>'+esc(v.n)+'</h3>'+distLine(v)+'<div class="m">'+esc(v.a)+' · '+esc(v.h)+'</div></div></div></div>'+
     '<div class="card" style="background:var(--red2);border:0"><b>'+esc(v.o)+'</b><div class="mut">توفّر حوالي '+fmtN(v.s)+' دينار. '+(a.type === 'family' ? 'مرتين بالشهر للعائلة.' : 'مرة بالشهر للشخص.')+'</div>'+(a.ok ? '' : '<div class="note" style="color:var(--red)">'+esc(a.why)+'</div>')+'</div>'+
@@ -3633,6 +3649,7 @@ document.addEventListener('click', e => {
   if (t.dataset.g && t.closest('.gcards')) { const g = frGroups().find(x => x.code === t.dataset.g); if (g) setActive(g); return; }
   if (t.dataset.vote) { if (t.dataset.vote === 'n') { tipAt(t, 'إذا غيّرت رأيك ارفع إيدك مرة ثانية، تلگاها بـ<button class="tlink" data-go="mine">ماي ڤايبز</button>'); closeOD(); } return vote(t.dataset.o, t.dataset.vote); }
   if (t.dataset.go) { hideTip(); return show(t.dataset.go); }
+  if (t.dataset.hintOk) return coachDone(t.dataset.hintOk);
   if (t.dataset.st) return setStatus(t.dataset.o, t.dataset.st);
   if (t.dataset.ap) return approve(t.dataset.ap);
   if (t.dataset.own) { if (t.dataset.sure) transferOwner(t.dataset.own); else { t.dataset.sure = 1; t.textContent = 'للتأكيد اضغط مرة ثانية'; } return; }
@@ -3648,7 +3665,7 @@ document.addEventListener('click', e => {
   if (t.dataset.dmax !== undefined) { dMax = +t.dataset.dmax; renderOffers(); return; }
   if (t.dataset.addc !== undefined) return addContact(+t.dataset.addc);
   if (t.dataset.delc !== undefined) { S.contacts.splice(+t.dataset.delc, 1); save(); renderContacts(); return; }
-  if (t.dataset.emo && t.closest('.emos')) { setPic({av: t.dataset.emo, photo: ''}); return; }
+  if (t.dataset.emo && (t.closest('.emos') || t.closest('#avGrid'))) { setPic({av: t.dataset.emo, photo: ''}); $('mAv').classList.remove('on'); return; }
   if (t.dataset.lang) { S.lang = t.dataset.lang; save(); applyLang(); render(); return; }
   if (t.dataset.call) { $('mCallO').classList.remove('on'); return openCall(t.dataset.call); }
   if (t.dataset.chat && (t.closest('.otools') || t.closest('.next'))) { $('mOutDet').classList.remove('on'); return openChat(t.dataset.chat); }
@@ -3662,7 +3679,8 @@ document.addEventListener('click', e => {
   if (t.dataset.del) { if (t.dataset.sure) delOuting(t.dataset.del); else { t.dataset.sure = 1; t.textContent = 'للتأكيد اضغط مرة ثانية'; } return; }
   const a = t.dataset.act;
   if (a === 'goFam') show('home');
-  else if (a === 'goPlans') { show('me'); setTimeout(() => { const p = $('plans'); if (p && p.scrollIntoView) p.scrollIntoView({block: 'start'}); }, 400); }
+  else if (a === 'goPlans') {}
+  else if (a === 'pickAv') { drawPicks(); $('mAv').classList.add('on'); }
   else if (a === 'onbNext') { $('mOnb').classList.add('step2'); setTimeout(() => $('oName').focus(), 50); }
   else if (a === 'startLater') $('mStart').classList.remove('on');
   else if (a === 'mkNew') openNew(S.mode === 'friends' ? 'friends' : 'family');
@@ -3870,7 +3888,8 @@ function drawPicks() {
   const p = picOf(), onb = !S.profile;
   const pic = $(onb ? 'onbPic' : 'mePic'), em = $(onb ? 'onbEmos' : 'meEmos');
   if (pic) pic.innerHTML = avatar(Object.assign({color: '#b5654a'}, p));
-  if (em) em.innerHTML = EMOS.map(e => '<button data-emo="'+e+'" class="'+(p.av === e && !okPhoto(p.photo) ? 'on' : '')+'" aria-label="أفتار">'+e+'</button>').join('');
+  if (em) em.innerHTML = '';
+  const g = $('avGrid'); if (g) g.innerHTML = EMOS.map(e => '<button data-emo="'+e+'" class="'+(p.av === e && !okPhoto(p.photo) ? 'on' : '')+'" aria-label="أفتار">'+e+'</button>').join('');
 }
 function setPic(patch) {
   if (S.profile) { Object.assign(S.profile, patch); save(); writeMe({}); render(); }
