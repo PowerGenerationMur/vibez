@@ -93,7 +93,7 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   click(SON.w, qs(SON, '#jRel button[data-r="ابن"]')); click(SON.w, SON.d.getElementById('jGo')); await sleep(300);
   const FAKE = await open('fake', 'سامر', 'غير ذلك'); await join(FAKE, fcode, 'سامر خالد عمر', 'ابن');
   nav(SON, 'offers'); ok(SON.d.querySelectorAll('#offList .lock').length === 16, 'pending member still locked');
-  venue(SON, 'v3'); ok(/موافقة رب الأسرة/.test(T(SON, 'venueSheet')), 'pending member told head must approve');
+  venue(SON, 'v3'); ok(/موافقة چبير العائلة/.test(T(SON, 'venueSheet')), 'pending member told head must approve');
   click(SON.w, qs(SON, '#venueSheet [data-act="close"]'));
   { const sg = SON.d.getElementById('grBody').textContent; ok(/ينتظرون موافقة أبو علي/.test(sg) && !/تأكد/.test(sg) && !qs(SON, '#grBody [data-ap]'), 'other members see who must accept, with no accept button'); }
   nav(H, 'fam'); await sleep(50);
@@ -321,7 +321,7 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   // owner can't leave a family with members; transfer works
   nav(H, 'home'); await sleep(50);
   click(H.w, qs(H, '[data-act="leave"]')); click(H.w, qs(H, '[data-act="leave"]')); await sleep(100);
-  ok(/حوّل رب الأسرة/.test(T(H, 'toast')) && /عائلة أبو علي/.test(T(H, 'famBody')), 'head cannot leave a family with members');
+  ok(/حوّل چبير العائلة/.test(T(H, 'toast')) && /عائلة أبو علي/.test(T(H, 'famBody')), 'head cannot leave a family with members');
   // removed member is dropped locally and cannot write themselves back
   click(H.w, qs(H, '[data-edm="niece"]')); click(H.w, qs(H, '#edmBody [data-rm="niece"]')); click(H.w, qs(H, '#edmBody [data-rm="niece"]')); await sleep(300);
   ok(/شال عضويتك/.test(N.d.body.textContent) && !store.has('fams/' + fcode + '/m/niece'), 'removed member is told and not re-added');

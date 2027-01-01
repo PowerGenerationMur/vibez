@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="1420babbf409";</script>
+<script>window.VZ_VERSION="349d43078463";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -654,7 +654,7 @@ html.lock body{position:fixed;left:0;right:0;width:100%}
 </div></div>
 <div class="modal" id="mEx"><div class="sheet">
   <h3>طلعة مفتوحة للكل</h3>
-  <div class="mut">تنزل بتاب اكتشف، واللي ينضمون يصيرون شلة باسم الطلعة، إنت صاحبها.</div>
+  <div class="mut">تنزل بتاب اكتشف، واللي ينضمون يصيرون شلة باسم الطلعة، وإنت چبير الشلة.</div>
   <label>شنو نوعها؟</label><div class="opts" id="exType"></div>
   <label for="exTitle">اسم الطلعة</label><input id="exTitle" maxlength="40" placeholder="مثلاً: بادل الجمعة العصر" autocomplete="off">
   <label for="exPlace">وين؟</label><input id="exPlace" maxlength="40" placeholder="اسم الملعب أو المكان" autocomplete="off">
@@ -743,8 +743,8 @@ html.lock body{position:fixed;left:0;right:0;width:100%}
 </div></div>
 <div class="modal" id="mJoin"><div class="sheet">
   <h3>الانضمام للعائلة</h3>
-  <div class="mut">رب الأسرة يشوف اسمك وصلتك ويوافق عليك، وبعدها تتفعل لك عروض العائلة.</div>
-  <label>صلتك برب الأسرة</label><div class="opts" id="jRel"></div>
+  <div class="mut">چبير العائلة يشوف اسمك وصلتك ويوافق عليك، وبعدها تتفعل لك عروض العائلة.</div>
+  <label>صلتك بچبير العائلة</label><div class="opts" id="jRel"></div>
   <button class="btn w" id="jGo" style="margin-top:16px">أرسل الطلب</button>
 </div></div>
 <div class="toast" id="toast"></div>
@@ -754,7 +754,7 @@ html.lock body{position:fixed;left:0;right:0;width:100%}
   <h3>شلون تحب تبدأ؟</h3>
   <div class="mut">تگدر تغيّر أو تضيف بعدين من التابين فوگ.</div>
   <div class="startc">
-    <button data-start="family"><b>افتح حساب العائلة</b><span>إنت رب الأسرة، وتضيف أهلك لحد 7 أشخاص.</span></button>
+    <button data-start="family"><b>افتح حساب العائلة</b><span>إنت چبير العائلة، وتضيف أهلك لحد 7 أشخاص.</span></button>
     <button data-start="friends"><b>افتح شلة</b><span>لأصدقائك، لحد 15 شخص، وتگدر تفتح أكثر من شلة.</span></button>
     <button data-start="code"><b>عندي رمز دعوة</b><span>أحد من أهلك أو أصدقائك دزلك رمز.</span></button>
   </div>
@@ -2719,7 +2719,7 @@ function renderPeople() {
   if (!S.fam || !MEM) { b.innerHTML = ''; return; }
   const ms = MEM.filter(m => m.id !== ME);
   let h = '<div class="sec">'+(isFamily() ? 'أهلك' : 'شلتك')+'</div><div class="card plist">';
-  h += ms.length ? ms.map(m => '<div class="prow">'+avatar(m, true)+'<div class="n"><b>'+esc(m.name)+'</b><small>'+esc(m.id === FAM?.owner ? (isFamily() ? 'رب الأسرة' : 'صاحب الشلة') : (m.rel || ''))+'</small></div><button class="ib" data-dm="'+esc(m.id)+'" aria-label="محادثة">'+chatSvg+'</button>'+(phoneOk(m.phone) ? '<button class="ib" data-call="'+esc(m.id)+'" aria-label="اتصال">'+phoneSvg+'</button>' : '')+'</div>').join('')
+  h += ms.length ? ms.map(m => '<div class="prow">'+avatar(m, true)+'<div class="n"><b>'+esc(m.name)+'</b><small>'+esc(m.id === FAM?.owner ? (isFamily() ? 'چبير العائلة' : 'چبير الشلة') : (m.rel || ''))+'</small></div><button class="ib" data-dm="'+esc(m.id)+'" aria-label="محادثة">'+chatSvg+'</button>'+(phoneOk(m.phone) ? '<button class="ib" data-call="'+esc(m.id)+'" aria-label="اتصال">'+phoneSvg+'</button>' : '')+'</div>').join('')
     : '<div class="mut">بعد محد انضم. ادعوهم بالرمز '+esc(S.fam.code)+'.</div>';
   h += '<button class="btn ghost w" style="margin-top:10px" data-act="invite">ادعو '+(isFamily() ? 'أهلك' : 'أصدقاءك')+'</button></div>';
   b.innerHTML = h;
@@ -2896,7 +2896,7 @@ async function createFam2(name, full) {
     await DB.doc('fams/'+code).set(doc);
     if (full) S.profile.full = full;
     const g = {code, name, kind, owner: ME}; addGroup(g); S.fam = g; if (kind === 'friends') S.lastFr = code; showNew = false; FAM = doc; save(); watchFam(); FAM = doc;
-    await writeMe(kind === 'family' ? {full: S.profile.full || '', rel: 'رب الأسرة'} : (S.plan?.type === 'friends' ? {plan: 'friends'} : {}));
+    await writeMe(kind === 'family' ? {full: S.profile.full || '', rel: 'چبير العائلة'} : (S.plan?.type === 'friends' ? {plan: 'friends'} : {}));
     toast((kind === 'family' ? 'تم فتح حساب العائلة' : 'تم فتح الشلة')+'. رمز الدعوة: '+code); render();
   } catch(e) { toast('ما تم فتح الحساب، حاول مرة ثانية.'); }
 }
@@ -2929,7 +2929,7 @@ async function finishJoin(code, d, extra) {
   const g = {code, name: String(d.name||'').slice(0,30) || 'العائلة', kind: d.kind === 'friends' ? 'friends' : 'family', owner: d.owner};
   addGroup(g); S.fam = g; S.mode = g.kind; if (g.kind === 'friends') S.lastFr = code; showNew = false; save(); watchFam();
   await writeMe(g.kind === 'friends' && S.plan?.type === 'friends' ? Object.assign({plan: 'friends'}, extra) : extra);
-  toast(S.fam.kind === 'friends' ? 'أهلاً بيك بـ'+S.fam.name+'.' : 'وصل طلبك. بعد موافقة رب الأسرة تتفعل لك العروض.'); render();
+  toast(S.fam.kind === 'friends' ? 'أهلاً بيك بـ'+S.fam.name+'.' : 'وصل طلبك. بعد موافقة چبير العائلة تتفعل لك العروض.'); render();
 }
 let jRel = 'ابن';
 function openJoin() { $('jRel').innerHTML = RELS.map(r => '<button data-r="'+r+'" class="'+(jRel === r ? 'on' : '')+'">'+r+'</button>').join(''); $('mJoin').classList.add('on'); }
@@ -2946,16 +2946,16 @@ function kicked(code) {
   dropGC(code); S.groups = (S.groups || []).filter(x => x.code !== code); S.fam = null; FAM = MEM = OUT = RED = CHAT = null; myMem = null; seenMe = '';
   if (watchId !== null) { try { navigator.geolocation.clearWatch(watchId); } catch(e) {} watchId = null; shareUntil = 0; }
   syncActive(); save(); if (S.fam) watchFam(); render();
-  notify('ڤايبز', (g && g.kind === 'friends' ? 'صاحب الشلة' : 'رب الأسرة')+' شال عضويتك من '+(g ? g.name : 'المجموعة')+'.');
+  notify('ڤايبز', (g && g.kind === 'friends' ? 'چبير الشلة' : 'چبير العائلة')+' شال عضويتك من '+(g ? g.name : 'المجموعة')+'.');
 }
 function transferOwner(uid) {
   if (!FAM || FAM.owner !== ME) return;
   $('mEdm').classList.remove('on'); edmId = null;
   const m = (MEM || []).find(x => x.id === uid); if (!m) return;
-  writeFam({owner: uid, ok: Object.assign({}, FAM.ok || {}, {[ME]: Date.now()})}).then(() => toast(m.name+' صار '+(isFamily() ? 'رب الأسرة' : 'صاحب الشلة')+'.'));
+  writeFam({owner: uid, ok: Object.assign({}, FAM.ok || {}, {[ME]: Date.now()})}).then(() => toast(m.name+' صار '+(isFamily() ? 'چبير العائلة' : 'چبير الشلة')+'.'));
 }
 function leaveFam() {
-  if (FAM && FAM.owner === ME && (MEM || []).some(m => m.id !== ME)) return toast(isFamily() ? 'حوّل رب الأسرة لفرد ثاني أول، بعدين تگدر تغادر.' : 'خلّي واحد ثاني صاحب الشلة أول، بعدين تگدر تغادر.');
+  if (FAM && FAM.owner === ME && (MEM || []).some(m => m.id !== ME)) return toast(isFamily() ? 'حوّل چبير العائلة لفرد ثاني أول، بعدين تگدر تغادر.' : 'خلّي واحد ثاني چبير الشلة أول، بعدين تگدر تغادر.');
   stopShare();
   if (DB && ME && S.fam) DB.doc('fams/'+S.fam.code+'/m/'+ME).delete().catch(() => {});
   const gone = S.fam ? S.fam.code : null;
@@ -2991,7 +2991,7 @@ function openEdm(uid) {
     '<div class="card" style="margin-top:10px"><label>الاسم اللي يطلع للكل</label><input id="edmName" maxlength="40" value="'+esc(m.name)+'">'+
     (fam ? '<label style="margin-top:10px">صلته بالعائلة</label><input id="edmRel" maxlength="40" value="'+esc(m.rel || '')+'" placeholder="مثلاً: ابني، أختي">' : '')+
     '<button class="btn w" style="margin-top:12px" data-act="edmSave">احفظ</button></div>'+
-    '<div class="card"><button class="btn ghost w" data-own="'+esc(uid)+'">اجعله '+(fam ? 'رب الأسرة' : 'صاحب الشلة')+'</button><button class="btn ghost w sdanger2" style="margin-top:8px" data-rm="'+esc(uid)+'">شيل '+esc(m.name)+' من '+(fam ? 'العائلة' : 'الشلة')+'</button></div>';
+    '<div class="card"><button class="btn ghost w" data-own="'+esc(uid)+'">اجعله '+(fam ? 'چبير العائلة' : 'چبير الشلة')+'</button><button class="btn ghost w sdanger2" style="margin-top:8px" data-rm="'+esc(uid)+'">شيل '+esc(m.name)+' من '+(fam ? 'العائلة' : 'الشلة')+'</button></div>';
   $('mEdm').classList.add('on');
 }
 async function saveEdm() {
@@ -3024,8 +3024,8 @@ function access() {
     if (subs < PLANS.friends.min) return {ok: false, why: 'العروض تتفعل لما يشترك 3 من الشلة. هسه '+subs+' من 3.'};
     return {ok: true, type: 'friends'};
   }
-  if (!FAM.plan || FAM.plan.type !== 'family') return {ok: false, why: FAM.owner === ME ? 'فعّل باقة العائلة حتى تتفعل العروض لكل العائلة.' : 'العروض تتفعل بعد ما يشترك رب الأسرة بباقة العائلة.'};
-  if (FAM.owner !== ME && !(FAM.ok && FAM.ok[ME])) return {ok: false, why: 'بانتظار موافقة رب الأسرة.'};
+  if (!FAM.plan || FAM.plan.type !== 'family') return {ok: false, why: FAM.owner === ME ? 'فعّل باقة العائلة حتى تتفعل العروض لكل العائلة.' : 'العروض تتفعل بعد ما يشترك چبير العائلة بباقة العائلة.'};
+  if (FAM.owner !== ME && !(FAM.ok && FAM.ok[ME])) return {ok: false, why: 'بانتظار موافقة چبير العائلة.'};
   return {ok: true, type: 'family'};
 }
 function usesLeft(vid) {
@@ -3041,8 +3041,8 @@ const savedMonth = () => {
 let period = 'm';
 function activate(type) {
   if (type === 'family') {
-    if (!S.fam || !FAM || FAM.kind === 'friends') { show('home'); return toast('افتح حساب العائلة أول بصفتك رب الأسرة.'); }
-    if (FAM.owner !== ME) return toast('رب الأسرة هو اللي يفعّل باقة العائلة.');
+    if (!S.fam || !FAM || FAM.kind === 'friends') { show('home'); return toast('افتح حساب العائلة أول بصفتك چبير العائلة.'); }
+    if (FAM.owner !== ME) return toast('چبير العائلة هو اللي يفعّل باقة العائلة.');
     writeFam({plan: {type: 'family', period, since: Date.now()}}); toast('تم تفعيل باقة العائلة '+(period === 'y' ? 'السنوية' : 'الشهرية')+' (تجريبي، بدون دفع).');
   } else {
     if (!S.fam || !FAM || FAM.kind !== 'friends') { show('home'); return toast('افتح شلة أو انضم لوحدة أول.'); }
@@ -3079,7 +3079,7 @@ function exCard(x) {
   const t = exT(x.type), n = Math.max(0, x.n || 0), max = Math.min(15, x.max || 15), left = Math.max(0, max - n), mine = exMine(x), own = x.by === ME;
   const btn = mine ? '<button class="btn ghost" data-exopen="'+esc(x.code)+'">افتح الشلة</button>' : (left ? '<button class="btn" data-exj="'+esc(x.id)+'">انضم</button>' : '<button class="btn ghost" disabled>اكتملت</button>');
   return '<div class="excard'+(left || mine ? '' : ' full')+'"><div class="ic" aria-hidden="true">'+t[2]+'</div><div class="bd"><h4>'+esc(x.title)+'</h4>'+
-    '<div class="ln">'+esc(t[1])+' · '+esc(x.place || '')+' · '+esc(fmtWhen(x.when))+'</div><div class="ln">يقترحها '+esc(x.byName || 'واحد من ڤايبز')+'</div>'+
+    '<div class="ln">'+esc(t[1])+' · '+esc(x.place || '')+' · '+esc(fmtWhen(x.when))+'</div><div class="ln">يقترحها '+esc(x.byName || 'واحد من ڤايبز')+'، چبير الشلة</div>'+
     (x.note ? '<div class="nt">'+esc(x.note)+'</div>' : '')+
     '<div class="bar"><i style="width:'+Math.round(100 * n / max)+'%"></i></div>'+
     '<div class="ft"><span>'+(left ? 'باقي '+left+' من '+max : 'اكتملت، '+max+' من '+max)+'</span>'+(own ? '<button class="btn ghost" data-exdel="'+esc(x.id)+'">شيلها</button>' : '')+btn+'</div></div></div>';
@@ -3214,6 +3214,7 @@ function renderOffers() {
   $('offList').innerHTML = shown.length ? shown.map(v => venueCard(v)).join('') : '<div class="empty mut">ما لقينا نتيجة، جرب كلمة ثانية.</div>';
 }
 function hands(o) { const ms = MEM || []; return {yes: ms.filter(m => m.hands && m.hands[o.id] === 'y'), no: ms.filter(m => m.hands && m.hands[o.id] === 'n')}; }
+const relTxt = r => r === 'رب الأسرة' ? 'چبير العائلة' : (r || '');
 const EMOS = ['😎','🧕','👨','👩','👦','👧','👴','👵','🧔','👶','🐱','⚽'];
 const okEmo = e => EMOS.includes(e);
 const okPhoto = ph => typeof ph === 'string' && ph.length < 40000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(ph);
@@ -3257,7 +3258,7 @@ function liveCard(o) {
   going.forEach(m => {
     const s = m.st && m.st[o.id], sl = STATUS.find(x => x[0] === s);
     const d = meet && sharing(m) ? fmtD(dist(m.loc, meet))+' عن مكان اللقاء' : (sl ? sl[1] : 'ما حدد حالته');
-    h += '<div class="mem">'+avatar(m)+'<div class="n">'+esc(m.name)+(m.id === ME ? ' (إنت)' : '')+'<small>'+esc(m.rel || m.role || '')+'</small></div><span class="chip">'+esc(d)+'</span></div>';
+    h += '<div class="mem">'+avatar(m)+'<div class="n">'+esc(m.name)+(m.id === ME ? ' (إنت)' : '')+'<small>'+esc(relTxt(m.rel) || m.role || '')+'</small></div><span class="chip">'+esc(d)+'</span></div>';
   });
   if (myMem && myMem.hands && myMem.hands[o.id] === 'y') {
     h += '<div class="mut" style="margin-top:10px">حالتي</div><div class="st">'+STATUS.map(([k,n]) => '<button data-st="'+k+'" data-o="'+esc(o.id)+'" class="'+(mySt === k ? 'on' : '')+'">'+n+'</button>').join('')+'</div>';
@@ -3277,7 +3278,7 @@ function renderFam() {
   if (MEM === null || !FAM) { b.innerHTML = '<div class="card mut">جاري التحميل…</div>'; return; }
   let h = '';
   const a = access();
-  if (!a.ok && FAM.kind !== 'friends' && FAM.owner !== ME && !(FAM.ok && FAM.ok[ME])) h += '<div class="note">بانتظار موافقة رب الأسرة حتى تتفعل لك العروض. الطلعات شغالة من هسه.</div>';
+  if (!a.ok && FAM.kind !== 'friends' && FAM.owner !== ME && !(FAM.ok && FAM.ok[ME])) h += '<div class="note">بانتظار موافقة چبير العائلة حتى تتفعل لك العروض. الطلعات شغالة من هسه.</div>';
   if (FAM.owner === ME && FAM.kind !== 'friends' && pending().length) h += '<button class="orow" data-act="group"><div class="n"><b>'+pending().length+' بانتظار موافقتك</b><small>افتح العائلة ووافق عليهم بالاسم</small></div><span class="badge wait">موافقة</span></button>';
   if ((MEM || []).length < 2) h += '<div class="card"><b>'+(FAM.kind === 'friends' ? 'ادعو أصدقاءك' : 'ادعو أهلك')+'</b><div class="mut" style="margin:4px 0 10px">الطلعة تحلى بجماعتك. دزلهم الرمز '+esc(S.fam.code)+' أو الرابط.</div><button class="btn w" data-act="invite">ادعو</button></div>';
   const up = (OUT || []).filter(visibleOut).sort((x, y) => x.when - y.when);
@@ -3324,13 +3325,13 @@ function drawGroup() {
   if (fam) {
     const ap = approved(), pe = pending();
     h += '<div class="card"><div class="row"><h3 style="flex:1;margin:0">أفراد العائلة</h3><span class="badge'+(FAM.plan ? '' : ' wait')+'">'+(FAM.plan ? 'الباقة شغالة' : 'بدون باقة')+'</span></div><div class="mut" style="margin:6px 0">'+ap.length+' من 7 معتمدين.</div>';
-    ap.forEach(m => { h += '<div class="mem">'+avatar(m)+'<div class="n">'+esc(m.name)+(m.id === ME ? ' (إنت)' : '')+'<small>'+esc(m.id === FAM.owner ? 'رب الأسرة' : (m.rel || ''))+'</small></div>'+callBtn(m)+(head && m.id !== ME ? '<button class="btn ghost" style="min-height:38px;padding:0 12px" data-edm="'+esc(m.id)+'">تعديل</button>' : '')+'</div>'; });
+    ap.forEach(m => { h += '<div class="mem">'+avatar(m)+'<div class="n">'+esc(m.name)+(m.id === ME ? ' (إنت)' : '')+'<small>'+esc(m.id === FAM.owner ? 'چبير العائلة' : (m.rel || ''))+'</small></div>'+callBtn(m)+(head && m.id !== ME ? '<button class="btn ghost" style="min-height:38px;padding:0 12px" data-edm="'+esc(m.id)+'">تعديل</button>' : '')+'</div>'; });
     if (pe.length) {
-      const hd = MEM.find(x => x.id === FAM.owner), hdName = hd ? hd.name : 'رب الأسرة';
-      h += '<div class="mut" style="margin-top:10px">'+(head ? 'ينتظرون موافقتك' : 'ينتظرون موافقة '+esc(hdName)+'، رب الأسرة')+'</div>';
+      const hd = MEM.find(x => x.id === FAM.owner), hdName = hd ? hd.name : 'چبير العائلة';
+      h += '<div class="mut" style="margin-top:10px">'+(head ? 'ينتظرون موافقتك' : 'ينتظرون موافقة '+esc(hdName)+'، چبير العائلة')+'</div>';
       pe.forEach(m => {
         const hint = head ? (m.phoneV ? 'رقمه مؤكد: '+esc(m.phone || '') : 'تأكد إنه من أهلك قبل القبول') : 'ينتظر موافقة '+esc(hdName);
-        h += '<div class="mem">'+avatar(m)+'<div class="n">'+esc(m.name)+'<small>يگول إنه '+esc(m.rel || 'من العائلة')+'<br><span class="'+(head && m.phoneV ? 'ok' : '')+'">'+hint+'</span></small></div>'+
+        h += '<div class="mem">'+avatar(m)+'<div class="n">'+esc(m.name)+'<small>يگول إنه '+esc(relTxt(m.rel) || 'من العائلة')+'<br><span class="'+(head && m.phoneV ? 'ok' : '')+'">'+hint+'</span></small></div>'+
           (head ? '<button class="btn palm" style="min-height:38px;padding:0 12px" data-ap="'+esc(m.id)+'">قبول</button><button class="btn ghost" style="min-height:38px;padding:0 10px" data-edm="'+esc(m.id)+'">تعديل</button><button class="btn ghost" style="min-height:38px;padding:0 10px" data-rm="'+esc(m.id)+'">رفض</button>' : '')+'</div>'; });
     }
     h += '</div>';
@@ -3338,7 +3339,7 @@ function drawGroup() {
     const subs = MEM.filter(m => m.plan === 'friends');
     h += '<div class="card"><div class="row"><h3 style="flex:1;margin:0">أفراد الشلة</h3><span class="badge'+(subs.length >= 3 ? '' : ' wait')+'">'+subs.length+' من 3 على الأقل</span></div>'+
       '<div class="mut" style="margin-top:6px">العروض تتفعل لما يشترك 3 من الشلة، وكل واحد يدفع اشتراكه.</div>'+
-      MEM.map(m => '<div class="mem">'+avatar(m, true)+'<div class="n">'+esc(m.name)+(m.id === ME ? ' (إنت)' : '')+'</div>'+callBtn(m)+(head && m.id !== ME ? '<button class="btn ghost" style="min-height:36px;padding:0 12px" data-edm="'+esc(m.id)+'">تعديل</button>' : '')+'<span class="badge'+(m.plan === 'friends' ? '' : ' wait')+'">'+(m.plan === 'friends' ? 'مشترك' : 'مجاني')+'</span></div>').join('')+'</div>';
+      MEM.map(m => '<div class="mem">'+avatar(m, true)+'<div class="n">'+esc(m.name)+(m.id === ME ? ' (إنت)' : '')+(m.id === FAM.owner ? '<small>چبير الشلة</small>' : '')+'</div>'+callBtn(m)+(head && m.id !== ME ? '<button class="btn ghost" style="min-height:36px;padding:0 12px" data-edm="'+esc(m.id)+'">تعديل</button>' : '')+'<span class="badge'+(m.plan === 'friends' ? '' : ' wait')+'">'+(m.plan === 'friends' ? 'مشترك' : 'مجاني')+'</span></div>').join('')+'</div>';
   }
   $('grBody').innerHTML = h;
   $('grFoot').innerHTML = '<button class="btn ghost w" style="margin-top:10px" data-act="leave">مغادرة '+(fam ? 'حساب العائلة' : 'الشلة')+'</button>';
@@ -3346,7 +3347,7 @@ function drawGroup() {
 function openNew(kind) {
   newKind = kind; S.mode = kind; save(); applyMode();
   $('newT').textContent = kind === 'family' ? 'افتح حساب العائلة' : 'افتح شلة جديدة';
-  $('newSub').textContent = kind === 'family' ? 'إنت رب الأسرة. تضيف أهلك وتوافق عليهم بالاسم.' : 'تدعو أصدقاءك برمز، وتگدر تفتح أكثر من شلة.';
+  $('newSub').textContent = kind === 'family' ? 'إنت چبير العائلة. تضيف أهلك وتوافق عليهم بالاسم.' : 'تدعو أصدقاءك برمز، وتگدر تفتح أكثر من شلة.';
   $('famNameL').textContent = kind === 'family' ? 'اسم العائلة' : 'اسم الشلة';
   $('famName').value = ''; $('famName').placeholder = kind === 'family' ? 'مثلاً: عائلة أبو علي' : 'مثلاً: شلة الجمعة';
   $('mNew').classList.add('on'); setTimeout(() => $('famName').focus(), 50);
@@ -3362,9 +3363,9 @@ function renderPlans() {
   if (!on) h += '<div class="opts" id="perOpts" style="margin-top:10px"><button data-per="m" class="'+(period === 'm' ? 'on' : '')+'">شهري</button><button data-per="y" class="'+(period === 'y' ? 'on' : '')+'">سنوي</button></div>';
   const price = (on ? curPer : period) === 'y' ? p.y : p.m;
   h += '<div class="pr">'+fmtN(price)+' <span class="mut">دينار '+((on ? curPer : period) === 'y' ? 'بالسنة' : 'بالشهر')+(P === 'friends' ? ' للشخص' : '')+'</span></div>';
-  h += P === 'family' ? '<ul><li>يدفعها رب الأسرة، وتشمل لحد 7 أشخاص يوافق عليهم بالاسم</li><li>كل عرض مرتين بالشهر للعائلة</li><li>السنوي يوفر 33%</li></ul>' :
+  h += P === 'family' ? '<ul><li>يدفعها چبير العائلة، وتشمل لحد 7 أشخاص يوافق عليهم بالاسم</li><li>كل عرض مرتين بالشهر للعائلة</li><li>السنوي يوفر 33%</li></ul>' :
     '<ul><li>كل واحد يدفع اشتراكه من رصيده</li><li>من 3 إلى 15 صديق، وتنفتح العروض لما يشتركون 3</li><li>كل عرض مرة بالشهر لكل شخص</li></ul>';
-  h += on ? ((P === 'family' && !head) ? '<div class="mut">مفعّلة من رب الأسرة.</div>' : '<button class="btn ghost w" data-cancel="'+P+'">إلغاء الاشتراك</button>') : '<button class="btn w" data-plan="'+P+'">فعّلها تجريبياً بدون دفع</button>';
+  h += on ? ((P === 'family' && !head) ? '<div class="mut">مفعّلة من چبير العائلة.</div>' : '<button class="btn ghost w" data-cancel="'+P+'">إلغاء الاشتراك</button>') : '<button class="btn w" data-plan="'+P+'">فعّلها تجريبياً بدون دفع</button>';
   h += '</div><div class="note">الدفع برصيد زين أو آسياسيل أو زين كاش يتوفر عند الإطلاق. التفعيل هسه تجريبي.</div>';
   $('plans').innerHTML = h;
 }
@@ -3981,7 +3982,7 @@ function groupNotes() {
   if (!prev || ids.some(id => !prev.includes(id)) || prev.some(id => !ids.includes(id))) { K[code] = ids; S.known = K; save(); }
   if (fam && !head) {
     const O = Object.assign({}, S.okSeen || {}), now = !!(FAM.ok && FAM.ok[ME]);
-    if (O[code] === false && now) notify(gname, 'رب الأسرة وافق عليك. عروض العائلة تفعّلت إلك.', () => show('offers'));
+    if (O[code] === false && now) notify(gname, 'چبير العائلة وافق عليك. عروض العائلة تفعّلت إلك.', () => show('offers'));
     if (O[code] !== now) { O[code] = now; S.okSeen = O; save(); }
   }
 }
@@ -4081,7 +4082,7 @@ const EN = {
 'اسمعها':'Play',
 'دعوة جديدة':'New invite',
 ' يريد ينضم للعائلة. افتح العائلة ووافق عليه.':' wants to join the family. Open the family and approve.',
-'رب الأسرة وافق عليك. عروض العائلة تفعّلت إلك.':'The head of family approved you. Family offers are on for you.',
+'چبير العائلة وافق عليك. عروض العائلة تفعّلت إلك.':'The head of family approved you. Family offers are on for you.',
 ' محادثات جديدة':' new chats',
 'تأكيد رقمك':'Confirm your number',
 'تأكيد الرقم':'Confirm number',
@@ -4109,7 +4110,7 @@ const EN = {
 'للي بالطلعة كلهم · ':'For everyone in the outing · ',
 'أهلك':'Your family',
 'شلتك':'Your friends',
-'صاحب الشلة':'Group owner',
+'چبير الشلة':'Group owner',
 'صباحاً':'AM',
 'مساءً':'PM',
 'إنت: ':'You: ',
@@ -4160,7 +4161,7 @@ const EN = {
 'عرّفنا بنفسك':'Tell us about you',
 'شلون تحب تبدأ؟':'How do you want to start?',
 'تگدر تغيّر أو تضيف بعدين من التابين فوگ.':'You can change or add more later from the tabs at the top.',
-'إنت رب الأسرة، وتضيف أهلك لحد 7 أشخاص.':'You are the head of the family, and add up to 7 people.',
+'إنت چبير العائلة، وتضيف أهلك لحد 7 أشخاص.':'You are the head of the family, and add up to 7 people.',
 'افتح شلة':'Open a friends group',
 'لأصدقائك، لحد 15 شخص، وتگدر تفتح أكثر من شلة.':'For your friends, up to 15 people. You can open more than one.',
 'عندي رمز دعوة':'I have an invite code',
@@ -4168,10 +4169,10 @@ const EN = {
 'بعدين':'Later',
 'اسم العائلة':'Family name',
 'اسم الشلة':'Group name',
-'اسمك الثلاثي (إنت رب الأسرة)':'Your full three-part name (head of family)',
+'اسمك الثلاثي (إنت چبير العائلة)':'Your full three-part name (head of family)',
 'نطابق أسماء أفراد العائلة ويا اسمك حتى توافق عليهم بثقة.':'We match family names with yours so you can approve them with confidence.',
 'اكتب الرمز اللي وصلك من أهلك أو أصدقائك.':'Type the code your family or friends sent you.',
-'إنت رب الأسرة. تضيف أهلك وتوافق عليهم بالاسم.':'You are the head. You add your family and approve them by name.',
+'إنت چبير العائلة. تضيف أهلك وتوافق عليهم بالاسم.':'You are the head. You add your family and approve them by name.',
 'تدعو أصدقاءك برمز، وتگدر تفتح أكثر من شلة.':'Invite friends with a code. You can open more than one group.',
 'افتح شلتك':'Open your friends group',
 'عندي رمز':'I have a code',
