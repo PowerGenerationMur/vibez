@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="b2d701c94ae8";</script>
+<script>window.VZ_VERSION="c068fe8c42e2";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -634,6 +634,8 @@ header .hset{width:40px;height:40px;border-radius:14px}
 .fxlay{position:fixed;inset:0;pointer-events:none;z-index:9998}.fxlay i{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,0) 70%);filter:blur(4px);opacity:0}
 .fxghost{position:fixed!important;margin:0!important;z-index:9999;pointer-events:none;box-shadow:0 18px 40px rgba(0,0,0,.35);transform-origin:center}
 nav button.bump svg{animation:navbump .55s cubic-bezier(.3,1.6,.5,1)}@keyframes navbump{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
+img{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none}.av,.avs .p{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.popface input{width:100%;margin:8px 0}.popface .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.popface .row{margin-top:10px}
 .hap{position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
 .swbg{position:absolute;z-index:0;display:flex;direction:ltr;align-items:center;padding:0 22px;background:var(--soft);pointer-events:none;overflow:hidden}
 .swbg.l{justify-content:flex-end;background:var(--red2)}.swbg.r{justify-content:flex-start;background:var(--soft)}
@@ -944,6 +946,7 @@ nav button.bump svg{animation:navbump .55s cubic-bezier(.3,1.6,.5,1)}@keyframes 
   </div>
 </div></div>
 <div class="popask popwhen" id="popWhen" hidden></div>
+<div class="popask popface" id="popFace" hidden></div>
 <div class="popask" id="popAsk" hidden><b id="popT"></b><div class="row"><button class="btn danger" id="popYes"></button><button class="btn ghost" id="popNo">لا</button></div></div>
 <div class="modal" id="mAsk"><div class="sheet ask"><div class="askic" id="askIc"></div><b id="askT"></b><div class="mut" id="askS"></div><div class="row"><button class="btn" id="askYes"></button><button class="btn ghost" data-close="mAsk">لا</button></div></div></div>
 <div class="modal" id="mAv"><div class="sheet"><div class="sbar"><button class="sback" data-close="mAv">رجوع</button><div class="stt"><b>اختار أفتار</b></div><span class="sact"></span></div><div class="avgrid" id="avGrid"></div></div></div>
@@ -3463,21 +3466,62 @@ function renderOffers() {
   $('offLoc').innerHTML = myLoc ? '' : '<div class="locbar"><div class="t"><b>شوف كل مكان شگد بعيد عنك</b></div><button class="btn" style="min-height:44px;padding:0 12px" data-act="locate">موقعي</button></div>';
   $('offList').innerHTML = shown.length ? shown.map(v => venueCard(v)).join('') : '<div class="empty mut">ما لقينا نتيجة، جرب كلمة ثانية.</div>';
 }
-function hands(o) { const ms = MEM || []; return {yes: ms.filter(m => m.hands && m.hands[o.id] === 'y'), no: ms.filter(m => m.hands && m.hands[o.id] === 'n')}; }
+const outMem = o => (MEM || []).filter(m => !(o && o.x && o.x[m.id]));
+const canManOut = o => !!(FAM && o && (FAM.owner === ME || (!FAM.ex && o.by === ME)));
+function hands(o) { const ms = outMem(o); return {yes: ms.filter(m => m.hands && m.hands[o.id] === 'y'), no: ms.filter(m => m.hands && m.hands[o.id] === 'n')}; }
 const relTxt = r => r === 'رب الأسرة' ? 'چبير العائلة' : (r || '');
 const EMOS = ['😎','🧕','👨','👩','👦','👧','👴','👵','🧔','👶','🐱','⚽','😀','😂','🥰','😇','🤓','🥳','😴','🤠','👳','👸','🤴','👩‍🦱','👨‍🦱','👱‍♀️','👱','🧑‍🎓','👩‍🍳','👨‍💻','👩‍⚕️','🧑‍🚀','🦸','🧙','🐶','🐼','🦁','🐯','🐨','🐸','🦊','🐰','🦄','🐝','🌸','🌙','⭐','🔥','🎮','🏀','🎾','🎨','🎧','☕','🍕','🍩','🚗','✈️'];
 const okEmo = e => EMOS.includes(e);
 const okPhoto = ph => typeof ph === 'string' && ph.length < 40000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(ph);
 const avatar = (m, sm, st, extra) => { m = m || {}; const c = 'av'+(sm ? ' sm' : '');
-  if (okPhoto(m.photo)) return '<div class="'+c+'" style="'+(st || '')+'"><img src="'+m.photo+'" alt="">'+(extra || '')+'</div>';
+  if (okPhoto(m.photo)) return '<div class="'+c+'" style="'+(st || '')+'"><img src="'+m.photo+'" alt="" draggable="false">'+(extra || '')+'</div>';
   if (okEmo(m.av)) return '<div class="'+c+' emo" style="'+(st || '')+'">'+m.av+(extra || '')+'</div>';
   return '<div class="'+c+'" style="background:'+esc(okColor(m.color))+';'+(st || '')+'">'+esc(String(m.name||'؟').trim().charAt(0))+(extra || '')+'</div>'; };
 function facesRow(o, sm) {
-  /* on an Explore outing its captain taps a face to take that person out, and the + to bring someone in */
-  const cap = !!(FAM && FAM.ex && FAM.owner === ME), ms = FAM && FAM.ex ? approved() : (MEM || []);
-  return '<div class="avs">'+ms.map(m => { const hv = m.hands && m.hands[o.id], y = hv === 'y', tap = cap && m.id !== ME;
-    return '<div class="p'+(tap ? ' tapm' : '')+'"'+(tap ? ' data-mout="'+esc(m.id)+'" role="button"' : '')+'>'+avatar(m, sm, 'opacity:'+(hv === 'n' ? .45 : (y ? 1 : .7)), y ? '<span class="hand">'+handSvg+'</span>' : '')+esc(m.name)+'</div>'; }).join('')+
-    (cap ? '<div class="p tapm" data-act="group" role="button" aria-label="أضف أحد"><div class="av'+(sm ? ' sm' : '')+' addav">+</div>أضف</div>' : '')+'</div>';
+  /* tap a face for a small box: edit (name you see), and remove from this outing for whoever runs it; + brings someone in or back */
+  const cap = !!(FAM && FAM.ex && FAM.owner === ME), ms = FAM && FAM.ex ? approved() : outMem(o);
+  const back = !FAM || FAM.ex ? [] : (MEM || []).filter(m => o.x && o.x[m.id]);
+  return '<div class="avs">'+ms.map(m => { const hv = m.hands && m.hands[o.id], y = hv === 'y', tap = m.id !== ME;
+    return '<div class="p'+(tap ? ' tapm' : '')+'"'+(tap ? ' data-face="'+esc(m.id)+'" data-o="'+esc(o.id)+'" role="button"' : '')+'>'+avatar(m, sm, 'opacity:'+(hv === 'n' ? .45 : (y ? 1 : .7)), y ? '<span class="hand">'+handSvg+'</span>' : '')+esc(m.name)+'</div>'; }).join('')+
+    (cap ? '<div class="p tapm" data-act="group" role="button" aria-label="أضف أحد"><div class="av'+(sm ? ' sm' : '')+' addav">+</div>أضف</div>' : '')+
+    (back.length && canManOut(o) ? '<div class="p tapm" data-fadd="'+esc(o.id)+'" role="button" aria-label="رجّع أحد"><div class="av'+(sm ? ' sm' : '')+' addav">+</div>رجّع</div>' : '')+'</div>';
+}
+function popMenu(anchor, html) {
+  const p = $('popFace'), r = anchor.getBoundingClientRect(); p.innerHTML = html; p.hidden = false;
+  const w = Math.min(240, window.innerWidth - 24); p.style.width = w + 'px'; p.style.top = (r.bottom + 8) + 'px';
+  p.style.left = Math.max(12, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 12)) + 'px';
+  requestAnimationFrame(() => p.classList.add('on'));
+  const close = () => { p.classList.remove('on'); setTimeout(() => { p.hidden = true; }, 160); document.removeEventListener('pointerdown', out, true); };
+  const out = ev => { if (!p.contains(ev.target)) close(); };
+  setTimeout(() => document.addEventListener('pointerdown', out, true), 0);
+  return close;
+}
+async function setOutX(oid, uid, on) {
+  const o = (OUT || []).find(x => x.id === oid); if (!o || !canManOut(o) || !DB || !S.fam) return;
+  const x = Object.assign({}, o.x || {}); if (on) x[uid] = 1; else delete x[uid];
+  const d = Object.assign({}, o, {x}); delete d.id; o.x = x; render();
+  try { await DB.doc('fams/'+S.fam.code+'/o/'+oid).set(d); } catch (e) { toast('ما انحفظ، حاول مرة ثانية.'); }
+}
+function faceMenu(el) {
+  const uid = el.dataset.face, oid = el.dataset.o, m = (MEM || []).find(x => x.id === uid), o = (OUT || []).find(x => x.id === oid); if (!m) return;
+  const canDel = FAM && FAM.ex ? FAM.owner === ME : canManOut(o);
+  const close = popMenu(el, '<b>'+esc(m.name)+'</b><div class="row"><button class="btn ghost" data-fx="edit">تعديل</button>'+(canDel ? '<button class="btn danger" data-fx="del">حذف</button>' : '')+'</div>');
+  const p = $('popFace');
+  p.onclick = ev => { const b = ev.target.closest('[data-fx]'); if (!b) return; ev.stopPropagation(); const k = b.dataset.fx;
+    if (k === 'edit') { if (FAM.owner === ME) { close(); return openEdm(uid); }
+      p.innerHTML = '<b>اسمه عندك</b><input id="faceNick" maxlength="40" value="'+esc(m.name)+'"><div class="row"><button class="btn" data-fx="save">احفظ</button><button class="btn ghost" data-fx="no">لا</button></div>'; setTimeout(() => { const i = $('faceNick'); if (i) i.focus(); }, 30); }
+    else if (k === 'save') { const nm = ($('faceNick').value || '').trim().slice(0, 40), raw = MEMRAW[uid]; if (!nm || !raw) return close();
+      const nk = Object.assign({}, S.nicks || {}); if (nm === raw.name) delete nk[uid]; else nk[uid] = nm; S.nicks = nk; save();
+      MEM = (MEM || []).map(x => x.id === uid ? memFrom(uid, MEMRAW[uid]) : x); close(); buzz('ok'); render(); toast('انحفظ عندك بس.'); }
+    else if (k === 'del') { p.innerHTML = '<b>تشيل '+esc(m.name)+' من الطلعة؟</b><div class="row"><button class="btn danger" data-fx="yes">شيله</button><button class="btn ghost" data-fx="no">لا</button></div>'; }
+    else if (k === 'yes') { close(); buzz('warn'); if (FAM.ex) removeMember(uid); else setOutX(oid, uid, true); toast('انشال '+m.name+' من الطلعة.'); }
+    else close(); };
+}
+function faceBack(el) {
+  const oid = el.dataset.fadd, o = (OUT || []).find(x => x.id === oid); if (!o) return;
+  const back = (MEM || []).filter(m => o.x && o.x[m.id]); if (!back.length) return;
+  const close = popMenu(el, '<b>رجّع للطلعة</b><div class="chips">'+back.map(m => '<button class="chip" data-fb="'+esc(m.id)+'">'+esc(m.name)+'</button>').join('')+'</div>');
+  $('popFace').onclick = ev => { const b = ev.target.closest('[data-fb]'); if (!b) return; ev.stopPropagation(); close(); buzz('ok'); setOutX(oid, b.dataset.fb, false); };
 }
 function outingCard(o, compact) {
   const {yes, no} = hands(o), mine = myMem && myMem.hands ? myMem.hands[o.id] : null, v = o.venue ? vById(o.venue) : null;
@@ -3551,7 +3595,7 @@ function renderFam() {
   if ((MEM || []).length < 2) h += '<div class="card" style="margin-top:14px"><b>'+(FAM.kind === 'friends' ? 'ادعو أصدقاءك' : 'ادعو أهلك')+'</b><button class="btn w" style="margin-top:10px" data-act="invite">ادعو</button></div>';
   b.innerHTML = h;
 }
-function voteLine(o) { const {yes} = hands(o), all = (MEM || []).length; return yes.length ? yes.length+' من '+all+' رافعين إيدهم' : 'محد رفع إيده بعد'; }
+function voteLine(o) { const {yes} = hands(o), all = outMem(o).length; return yes.length ? yes.length+' من '+all+' رافعين إيدهم' : 'محد رفع إيده بعد'; }
 const openRows = new Set(); // later outings open in place when tapped
 function nextCard(o) {
   const mine = myMem && myMem.hands ? myMem.hands[o.id] : null, v = o.venue ? vById(o.venue) : null, {yes} = hands(o), n = outUnread(o.id);
@@ -3874,8 +3918,8 @@ $('onbGo').onclick = () => { const n = $('oName').value.trim(); if (!n) { $('oNa
 /* ---------- events ---------- */
 document.querySelector('nav').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (v) show(v); };
 document.addEventListener('click', e => {
-  const op = e.target.closest('[data-open]'); if (op && !e.target.closest('button:not([data-open]),[data-mout],.p[data-act]')) { const id = op.dataset.open; if (op.closest('#famBody')) { openRows.has(id) ? openRows.delete(id) : openRows.add(id); renderFam(); } else openOutDet(id); return; }
-  const t = e.target.closest('button,[data-v],.mem[data-edm],[data-mout],.p[data-act]'); if (!t) return;
+  const op = e.target.closest('[data-open]'); if (op && !e.target.closest('button:not([data-open]),[data-face],[data-fadd],.p[data-act],#popFace')) { const id = op.dataset.open; if (op.closest('#famBody')) { openRows.has(id) ? openRows.delete(id) : openRows.add(id); renderFam(); } else openOutDet(id); return; }
+  const t = e.target.closest('button,[data-v],.mem[data-edm],[data-face],[data-fadd],.p[data-act]'); if (!t) return;
   if (t.matches('.v[data-v]')) return openVenue(t.dataset.v);
   if (t.dataset.c && t.closest('#offCats')) { cat = t.dataset.c; renderOffers(); return; }
   if (t.dataset.k && t.closest('#newKind')) { const n = $('famName')?.value || '', f = $('famFull')?.value || ''; newKind = t.dataset.k; renderFam(); if ($('famName')) $('famName').value = n; if ($('famFull')) $('famFull').value = f || (S.profile?.full || ''); return; }
@@ -3883,8 +3927,8 @@ document.addEventListener('click', e => {
   if (t.dataset.star) return rate(+t.dataset.star);
   if (t.dataset.edwhen) return editWhen(t, t.dataset.edwhen);
   if (t.dataset.delask) return popAsk(t, 'تلغي الطلعة؟', 'إلغاء الطلعة', () => { const id = t.dataset.delask; closeOD(); delGo(id, t); });
-  if (t.dataset.mout) { e.stopPropagation(); const m = (MEM || []).find(x => x.id === t.dataset.mout); if (!m || !FAM || FAM.owner !== ME) return;
-    return ask('', 'تشيل '+m.name+' من الطلعة؟', '', 'شيله', () => { removeMember(m.id); toast('انشال '+m.name+' من الطلعة.'); }, true); }
+  if (t.dataset.face) { e.stopPropagation(); return faceMenu(t); }
+  if (t.dataset.fadd) { e.stopPropagation(); return faceBack(t); }
   if (t.dataset.vote) { if (t.dataset.vote === 'n') { tipAt(t, 'إذا غيّرت رأيك ارفع إيدك مرة ثانية، تلگاها بـ<button class="tlink" data-go="mine">ماي ڤايبز</button>'); closeOD(); flyToMine(cardOf(t, t.dataset.o)); } return vote(t.dataset.o, t.dataset.vote); }
   if (t.dataset.go) { hideTip(); return show(t.dataset.go); }
   if (t.dataset.hintOk) return coachDone(t.dataset.hintOk);
@@ -4039,6 +4083,8 @@ function buzz(k) {
   if (!IOS) return; const n = BZ_IOS[k] || 1; iosTap(); for (let i = 1; i < n; i++) setTimeout(iosTap, i * 110);
 }
 window.vzBuzz = buzz;
+document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('img,.av,.avs .p')) e.preventDefault(); });
+document.addEventListener('dragstart', e => { if (e.target.tagName === 'IMG') e.preventDefault(); });
 /* a light tick for any tap on a control, unless the action already gave its own */
 let bzTap = 0;
 document.addEventListener('click', e => { if (!inHap) bzTap = bzAt; }, true);
@@ -4141,8 +4187,8 @@ document.addEventListener('click', e => { if (Date.now() < swQuiet) { e.stopProp
     const t = e.touches && e.touches[0]; clear(); el = null; tab = false; live = false; if (!t || e.touches.length > 1) return;
     const w = window.innerWidth; if (IOS && (t.clientX < 26 || t.clientX > w - 26)) return;
     sx = t.clientX; sy = t.clientY; st = Date.now();
-    el = e.target.closest('[data-swl],[data-swr],[data-hold]');
-    if (el && el.hasAttribute('data-hold')) hold = setTimeout(() => { hold = null; if (!live && el) { const n = el; el = null; swQuiet = Date.now() + 700; buzz('hold'); n.classList.add('held'); setTimeout(() => n.classList.remove('held'), 250); swDo(n.getAttribute('data-hold'), n); } }, 560);
+    el = e.target.closest('[data-swl],[data-swr],[data-hold]'); const onFace = e.target.closest('.avs .p,#popFace');
+    if (el && !onFace && el.hasAttribute('data-hold')) hold = setTimeout(() => { hold = null; if (!live && el) { const n = el; el = null; swQuiet = Date.now() + 700; buzz('hold'); n.classList.add('held'); setTimeout(() => n.classList.remove('held'), 250); swDo(n.getAttribute('data-hold'), n); } }, 560);
     if (!el && !document.querySelector('.modal.on') && e.target.closest('main') && !e.target.closest('input,textarea,select,.msgs') && !scrollsX(e.target)) tab = true;
   }, {passive: true});
   document.addEventListener('touchmove', e => {
@@ -4214,7 +4260,7 @@ $('fPhoneOn').onclick = () => { if (!S.profile) return; if (!phoneOk(S.profile.p
 
 /* ---------- outings: what shows on home ---------- */
 const ENDMS = 3*3600000;
-const visibleOut = o => o && o.when > Date.now() - ENDMS && !(myMem && myMem.hands && myMem.hands[o.id] === 'n');
+const visibleOut = o => o && o.when > Date.now() - ENDMS && !(o.x && o.x[ME]) && !(myMem && myMem.hands && myMem.hands[o.id] === 'n');
 const outDone = o => (RED || []).some(r => r.o === o.id) || (S.used || []).some(u => u.o === o.id);
 function canQR(o) { const v = o && o.venue ? vById(o.venue) : null; if (!v || !access().ok) return false;
   if (access().type === 'family' && (RED || []).some(r => r.o === o.id)) return true;

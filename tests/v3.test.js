@@ -168,6 +168,8 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
     else ok(false, 'a card for the effects');
     N.w.matchMedia = () => ({ matches: true }); let q = false; N.w.vapor(nx6, () => { q = true; }); ok(q, 'reduced motion: no effect, removed at once');
     delete N.w.matchMedia; EP.animate = ga; EP.getBoundingClientRect = gb; }
+  {
+    const av = qs(N, '#famBody .next .avs .p'); const ev = new N.w.Event('contextmenu', {bubbles: true, cancelable: true}); av.dispatchEvent(ev); ok(ev.defaultPrevented, 'no save-image menu on a face'); }
   // haptics: each action vibrates by its weight, and the setting turns it off
   { const vib = []; N.w.navigator.vibrate = p => { vib.push(p); return true; };
     const nx7 = qs(N, '#famBody .next'); const yb = nx7 && qs(N, '#famBody .next [data-vote="y"]');

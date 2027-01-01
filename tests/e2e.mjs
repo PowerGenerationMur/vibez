@@ -215,9 +215,11 @@ ok(/no-cache/.test(hr.headers.get('cache-control') || ''), 'the page is always c
   ok(S.d.getElementById('mChat').classList.contains('on') && /بادل الجمعة/.test(S.d.getElementById('chTitle').textContent), 'and the chat opens');
   S.click(S.d.querySelector('[data-act="chatClose"]'));
   H.click(H.d.querySelector('[data-act="home"]') || H.d.querySelector('nav button[data-v="home"]')); await sleep(300);
-  const face = H.d.querySelector('#famBody [data-mout="' + sid + '"]');
-  ok(!!face && !!H.d.querySelector('#famBody .avs [data-act="group"] .addav') && !S.d.querySelector('#famBody [data-mout]'), 'on an Explore outing the captain can tap a face or the + ; members cannot');
-  if (face) { H.click(face); ok(H.d.getElementById('mAsk').classList.contains('on') && /من الطلعة/.test(H.d.getElementById('mAsk').textContent), 'tapping a face asks before taking them out'); H.d.getElementById('mAsk').classList.remove('on'); }
+  const face = H.d.querySelector('#famBody [data-face="' + sid + '"]');
+  ok(!!face && !!H.d.querySelector('#famBody .avs [data-act="group"] .addav') && !S.d.querySelector('#famBody .avs [data-act="group"]'), 'on an Explore outing the captain can tap a face or the + ; members get no +');
+  if (face) { H.click(face); const pf = H.d.getElementById('popFace'); ok(!pf.hidden && !!pf.querySelector('[data-fx="edit"]') && !!pf.querySelector('[data-fx="del"]') && !H.d.getElementById('mAsk').classList.contains('on'), 'one tap on a face: a small box with edit and remove');
+    H.click(pf.querySelector('[data-fx="del"]')); ok(/من الطلعة/.test(pf.textContent) && !!pf.querySelector('[data-fx="yes"]'), 'remove asks in the same box'); H.click(pf.querySelector('[data-fx="no"]')); }
+  { const sf = S.d.querySelector('#famBody [data-face]'); if (sf) { S.click(sf); const pf = S.d.getElementById('popFace'); ok(!pf.hidden && !!pf.querySelector('[data-fx="edit"]') && !pf.querySelector('[data-fx="del"]'), 'a member gets edit only, no remove'); S.click(pf.querySelector('[data-fx="edit"]')); ok(!!S.d.getElementById('faceNick'), 'edit: the name you see for them'); S.click(pf.querySelector('[data-fx="no"]')); } else ok(false, 'member sees tappable faces'); }
   // the limit counts accepted people
   const put = async (k, id) => call(k, 'PUT', 'fams/' + ex.code + '/m/' + id, JSON.stringify({ name: 'x', hands: {}, t: Date.now() }));
   const k3 = 'd'.repeat(64), k4 = 'e'.repeat(64), k5 = 'f'.repeat(64), i3 = await idOf(k3), i4 = await idOf(k4), i5 = await idOf(k5);

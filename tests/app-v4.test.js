@@ -269,6 +269,16 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   nav(H, 'offers'); const sel = H.d.getElementById('areaSel'); sel.value = 'الكرادة'; sel.dispatchEvent(new H.w.Event('change', {bubbles: true})); await sleep(50);
   ok(/منك/.test(T(H, 'offList')) && /لمّة كافيه|شاشة الكرادة/.test(qs(H, '#offList .v').textContent), 'offers sorted by distance from chosen area');
   click(H.w, qs(H, '[data-dmax="1"]')); ok(H.d.querySelectorAll('#offList .v').length < 16, '1 km filter');
+  // faces in the outing card: one tap gives edit and remove; removed people come back with +
+  nav(H, 'home'); await sleep(50);
+  { const f = qs(H, '#famBody .next .avs [data-face]');
+    if (f) { const uid = f.dataset.face, C = '#famBody [data-card="'+f.dataset.o+'"] '; click(H.w, f); const pf = H.d.getElementById('popFace');
+      ok(!pf.hidden && !!qs(H, '#popFace [data-fx="edit"]') && !!qs(H, '#popFace [data-fx="del"]') && !H.d.getElementById('mAsk').classList.contains('on'), 'face tap: a small box with edit and remove, the outing is not touched');
+      click(H.w, qs(H, '#popFace [data-fx="del"]')); ok(/من الطلعة/.test(pf.textContent), 'remove asks in the same box'); click(H.w, qs(H, '#popFace [data-fx="yes"]')); await sleep(300);
+      ok(!qs(H, C+'[data-face="'+uid+'"]') && !!qs(H, C+'[data-fadd]'), 'removed from this outing only, and a + to bring them back'); 
+      click(H.w, qs(H, C+'[data-fadd]')); click(H.w, qs(H, '#popFace [data-fb="'+uid+'"]')); await sleep(300);
+      ok(!!qs(H, C+'[data-face="'+uid+'"]'), 'brought back with one tap'); }
+    else ok(false, 'faces to tap in the card'); }
   // QR for agreed outing
   nav(H, 'home'); await sleep(50);
   det(H, /شواية/); click(H.w, qs(H, '#famBody [data-vote="y"]')); await sleep(200);
