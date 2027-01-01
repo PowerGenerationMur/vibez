@@ -136,14 +136,14 @@ ok(/no-cache/.test(hr.headers.get('cache-control') || ''), 'the page is always c
   ok(H.d.getElementById('mEdm').classList.contains('on'), 'head opens the member');
   H.d.getElementById('edmName').value = 'علاوي'; H.d.getElementById('edmRel').value = 'ابني الچبير'; H.click(H.d.querySelector('[data-act="edmSave"]')); await sleep(600);
   const sm = () => JSON.parse(sq.prepare('SELECT data FROM docs WHERE path = ?').get('fams/' + code + '/m/' + sId).data);
-  ok(sm().nick === 'علاوي' && sm().rel === 'ابني الچبير' && sm().name === 'علي', 'head renamed the member and set the relation on the server');
+  ok(!('nick' in sm()) && sm().rel === 'ابني الچبير' && sm().name === 'علي', 'head named the member on their own phone only, and set the relation on the server');
   const mine = sm(); delete mine.nick; mine.rel = 'ابن'; mine.rel = 'غير';
-  ok(await call(kS, 'PUT', 'fams/' + code + '/m/' + sId, JSON.stringify(mine)) === 200 && sm().nick === 'علاوي' && sm().rel === 'ابني الچبير', 'the member saving their own record keeps the head\'s name and relation');
+  ok(await call(kS, 'PUT', 'fams/' + code + '/m/' + sId, JSON.stringify(mine)) === 200 && sm().rel === 'ابني الچبير', 'the member saving their own record keeps the head\'s relation');
   const hm = JSON.parse(sq.prepare('SELECT data FROM docs WHERE path = ?').get('fams/' + code + '/m/' + meId).data);
   ok(await call(kS, 'PUT', 'fams/' + code + '/m/' + meId, JSON.stringify(Object.assign({}, hm, { nick: 'x' }))) === 403, 'a member cannot rename the head');
   ok(await call(kH, 'PUT', 'fams/' + code + '/m/' + sId, JSON.stringify(Object.assign({}, sm(), { phoneV: true, plan: 'friends' }))) === 403, 'the head can only change the name and relation');
   await sleep(4600);
-  ok(/علاوي/.test(S.d.body.textContent + H.d.getElementById('grBody').textContent), 'the new name shows');
+  ok(/علاوي/.test(H.d.getElementById('grBody').textContent) && !/علاوي/.test(S.d.body.textContent), 'the new name shows on the head\'s phone only');
   H.click(H.d.querySelector('[data-act="grClose"]')); H.click(H.d.querySelector('#homeTop [data-act="group"]')); await sleep(50);
   H.click(H.d.querySelector('#grBody [data-edm="' + sId + '"]'));
   H.click(H.d.querySelector('#edmBody [data-rm="' + sId + '"]')); await sleep(300);
@@ -172,7 +172,7 @@ ok(/no-cache/.test(hr.headers.get('cache-control') || ''), 'the page is always c
   H.click(H.d.querySelector('nav button[data-v="explore"]')); await sleep(300);
   ok(H.d.getElementById('v-explore').classList.contains('on') && /ماكو طلعات/.test(H.d.getElementById('exList').textContent), 'explore tab opens, empty at first');
   H.click(H.d.querySelector('#v-explore [data-act="exNew"]')); await sleep(200);
-  ok(H.d.getElementById('mEx').classList.contains('on') && H.d.querySelectorAll('#exType button').length === 4 && !/إيفنت|غيرها/.test(H.d.getElementById('exType').textContent), 'propose sheet: four kinds, no event or other');
+  ok(H.d.getElementById('mEx').classList.contains('on') && H.d.querySelectorAll('#exType button').length === 4 && /غيرها/.test(H.d.getElementById('exType').textContent) && !/إيفنت|تجمع/.test(H.d.getElementById('exType').textContent), 'propose sheet: four kinds with other, no family gathering');
   ok(H.d.getElementById('exPlaceSel').tagName === 'SELECT' && H.d.querySelectorAll('#exPlaceSel option').length > 3 && H.d.getElementById('exDate').type === 'date', 'place is a list, day is a date field');
   ok([...H.d.querySelectorAll('#exHr option')].map(o => o.value).join(',') === '1,2,3,4,5,6,7,8,9,10,11,12', 'hours run 1 to 12');
   const sel = H.d.getElementById('exPlaceSel'); sel.value = '__new'; sel.dispatchEvent(new H.w.Event('change', { bubbles: true }));

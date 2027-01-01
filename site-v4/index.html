@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="a026b53a0ce8";</script>
+<script>window.VZ_VERSION="a0c689ccc4fc";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -637,6 +637,9 @@ header .hset{width:40px;height:40px;border-radius:14px}
 .swbg.r span{color:var(--ink)}
 .swbg.go.l{background:var(--red)}.swbg.go.l span{color:#fff}.swbg.go.r{background:var(--ink)}.swbg.go.r span{color:var(--bg)}
 .swfront{z-index:1}
+
+#exType{flex-wrap:nowrap;gap:6px}
+#exType button{flex:1 1 auto;min-width:0;padding:0 8px;white-space:nowrap;font-size:calc(12px * var(--fs,1))}
 </style>
 </head>
 <body>
@@ -2528,8 +2531,9 @@ const pad = n => String(n).padStart(2,'0');
 const fmtN = n => Math.round(n).toLocaleString('en-US');
 const monthKey = (d = new Date()) => d.getFullYear()+'-'+pad(d.getMonth()+1);
 const DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-const fmtWhen = ms => { const d = new Date(ms), now = new Date(); const t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()); const diff = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - t0)/86400000);
+const fmtWhen = ms => { const mid = (x => x.getHours() === 0 && x.getMinutes() === 0)(new Date(ms)); if (mid) ms -= 1; /* midnight reads as 12 at night of the day before */ const d = new Date(ms), now = new Date(); const t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()); const diff = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - t0)/86400000);
   const day = diff === 0 ? 'اليوم' : diff === 1 ? 'باچر' : DAYS[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1);
+  if (mid) return day+' 12:00 بالليل';
   let h = d.getHours(), m = d.getMinutes(), ap = h < 12 ? 'ص' : 'م'; h = h % 12 || 12; return day+' '+h+':'+pad(m)+' '+ap; };
 const DAY = 86400000;
 
@@ -2639,7 +2643,14 @@ function saveGC() {
   } catch(e) {} }, 400);
 }
 function dropGC(code) { try { localStorage.removeItem(gcKey(code)); } catch(e) {} }
-function memFrom(id, data) { const x = Object.assign({id}, data); if (x.nick) { x.own = x.name; x.name = x.nick; } return x; }
+/* a name you give someone is yours alone: it lives on your phone and never changes how they or anyone else see them */
+function memFrom(id, data) {
+  const x = Object.assign({id}, data), nk = S.nicks || {};
+  if (x.nick && !(id in nk) && FAM && FAM.owner === ME) { S.nicks = Object.assign({}, nk, {[id]: String(x.nick).slice(0, 40)}); save(); } // a name given before this change stays with whoever gave it
+  delete x.nick;
+  const mine = (S.nicks || {})[id]; if (mine && id !== ME) { x.own = x.name; x.name = mine; }
+  return x;
+}
 function loadGC(code) {
   try {
     const c = JSON.parse(localStorage.getItem(gcKey(code)) || 'null'); if (!c || !c.fam || !Array.isArray(c.mem)) return false;
@@ -3099,7 +3110,7 @@ function openEdm(uid) {
   const m = (MEM || []).find(x => x.id === uid); if (!m || !FAM || FAM.owner !== ME) return;
   edmId = uid; const fam = FAM.kind !== 'friends';
   $('edmBody').innerHTML = '<div class="sbar"><button class="sback" data-act="edmClose">رجوع</button><div class="stt"><b>'+esc(m.name)+'</b><small>'+(m.own ? 'اسمه عنده: '+esc(m.own) : (fam ? 'فرد بالعائلة' : 'بالشلة'))+'</small></div><span class="sact"></span></div>'+
-    '<div class="card" style="margin-top:10px"><label>الاسم اللي يطلع للكل</label><input id="edmName" maxlength="40" value="'+esc(m.name)+'">'+
+    '<div class="card" style="margin-top:10px"><label>اسمه عندك</label><div class="mut" style="margin:-2px 0 6px">بس إنت تشوف هذا الاسم. هو والبقية يشوفون اسمه مثل ما كتبه.</div><input id="edmName" maxlength="40" value="'+esc(m.name)+'">'+
     (fam ? '<label style="margin-top:10px">صلته بالعائلة</label><input id="edmRel" maxlength="40" value="'+esc(m.rel || '')+'" placeholder="مثلاً: ابني، أختي">' : '')+
     '<button class="btn w" style="margin-top:12px" data-act="edmSave">احفظ</button></div>'+
     '<div class="card"><button class="btn ghost w" data-own="'+esc(uid)+'">اجعله '+(fam ? 'چبير العائلة' : 'چبير الشلة')+'</button><button class="btn ghost w sdanger2" style="margin-top:8px" data-rm="'+esc(uid)+'">شيل '+esc(m.name)+' من '+(fam ? 'العائلة' : 'الشلة')+'</button></div>';
@@ -3109,10 +3120,11 @@ async function saveEdm() {
   const uid = edmId, raw = MEMRAW[uid]; if (!raw || !FAM || FAM.owner !== ME) return;
   const nm = ($('edmName').value || '').trim().slice(0, 40), rel = $('edmRel') ? ($('edmRel').value || '').trim().slice(0, 40) : null;
   if (!nm) return toast('اكتب اسم.');
-  const d = Object.assign({}, raw);
-  if (nm === raw.name) delete d.nick; else d.nick = nm;
+  const nk = Object.assign({}, S.nicks || {}); if (nm === raw.name) delete nk[uid]; else nk[uid] = nm; S.nicks = nk; save();
+  const d = Object.assign({}, raw); const hadNick = 'nick' in d; delete d.nick;
   if (rel !== null && rel !== (raw.rel || '')) { d.rel = rel; d.relH = true; }
-  try { await DB.doc('fams/'+S.fam.code+'/m/'+uid).set(d); $('mEdm').classList.remove('on'); edmId = null; toast('انحفظ.'); }
+  else if (!hadNick) { $('mEdm').classList.remove('on'); edmId = null; MEM = (MEM || []).map(m => m.id === uid ? memFrom(uid, MEMRAW[uid]) : m); render(); return toast('انحفظ عندك بس.'); }
+  try { await DB.doc('fams/'+S.fam.code+'/m/'+uid).set(d); $('mEdm').classList.remove('on'); edmId = null; MEM = (MEM || []).map(m => m.id === uid ? memFrom(uid, MEMRAW[uid]) : m); render(); toast('انحفظ.'); }
   catch(e) { toast('ما انحفظ، حاول مرة ثانية.'); }
 }
 function removeMember(uid) {
@@ -3147,7 +3159,8 @@ function cancelPlan(type) {
 }
 
 /* ---------- Explore: outings open to anyone; joining makes a shilla named after the outing ---------- */
-const EXT = [['padel','بادل','🎾'],['football','طوبة','⚽'],['escape','Escape Room','🔐'],['family','تجمع عائلي','👨‍👩‍👧']];
+const EXT = [['padel','بادل','🎾'],['football','طوبة','⚽'],['other','غيرها','✨'],['escape','Escape Room','🔐']];
+const exKind = t => EXT.some(x => x[0] === t) ? t : 'other'; // older outings (تجمع عائلي) count as غيرها
 const exT = k => EXT.find(x => x[0] === k) || [k, 'طلعة', '✨'];
 let EXP = [];
 const exPlaces = () => { const seen = new Set(), out = []; [...EXP, ...(EX || []).map(x => x.place), ...V.map(v => v.n)].forEach(n => { n = norm(n); if (n && !seen.has(n)) { seen.add(n); out.push(n); } }); return out; };
@@ -3170,7 +3183,7 @@ function renderExplore() {
   $('exCats').innerHTML = '<button data-exc="all" class="'+(exCat === 'all' ? 'on' : '')+'">الكل</button>'+EXT.map(([k, n, e]) => '<button data-exc="'+k+'" class="'+(exCat === k ? 'on' : '')+'">'+e+' '+n+'</button>').join('');
   if (!DB) { $('exList').innerHTML = '<div class="card empty2"><h3>اكتشف يحتاج النسخة الكاملة</h3><div class="mut">افتح ڤايبز من الرابط حتى تشوف طلعات الناس.</div></div>'; return; }
   if (EX === null) { $('exList').innerHTML = '<div class="card mut">جاري التحميل…</div>'; return; }
-  const list = EX.filter(x => exCat === 'all' || x.type === exCat);
+  const list = EX.filter(x => exCat === 'all' || exKind(x.type) === exCat);
   $('exList').innerHTML = list.length ? list.map(exCard).join('') : '<div class="card empty2"><h3>ماكو طلعات هنا بعد</h3><div class="mut">اقترح وحدة، وخلّي الناس ينضمون.</div><button class="btn w" style="margin-top:10px" data-act="exNew">اقترح طلعة</button></div>';
 }
 function exCard(x) {
@@ -3228,7 +3241,7 @@ $('exGo').onclick = async () => {
   if (!place) { if (isNew) $('exPlace').focus(); return toast(isNew ? 'اكتب اسم المكان.' : 'اختار المكان.'); }
   const h = +$('exHr').value, m = +$('exMn').value, pm = $('exAP').querySelector('.on')?.dataset.xap === 'pm';
   const dv = ($('exDate').value || isoDay(new Date())).split('-').map(Number);
-  const d = new Date(dv[0], dv[1] - 1, dv[2], (h % 12) + (pm ? 12 : 0), m, 0, 0);
+  const d = new Date(dv[0], dv[1] - 1, dv[2], hr24(h, pm), m, 0, 0);
   if (d.getTime() < Date.now() - 60000) return toast('هذا الوقت فات، اختار وقت جاي.');
   exBusy = true;
   const why = await exCheck({title, note, place, when: d.getTime()});
@@ -3656,7 +3669,9 @@ function drawTime(v) {
   [...$('oAP').children].forEach(b => b.classList.toggle('on', (b.dataset.ap === 'pm') === pm));
   $('oTime').value = String(hh).padStart(2, '0')+':'+String(mm).padStart(2, '0');
 }
-function syncTime() { const h = +$('oHr').value, m = +$('oMn').value, pm = $('oAP').querySelector('.on')?.dataset.ap === 'pm'; const hh = (h % 12) + (pm ? 12 : 0); $('oTime').value = String(hh).padStart(2, '0')+':'+String(m).padStart(2, '0'); }
+/* as people say it in Iraq: 12 بالليل is midnight at the end of the chosen day, 12 الصبح/الظهر is noon */
+const hr24 = (h, pm) => h === 12 ? (pm ? 24 : 12) : h + (pm ? 12 : 0);
+function syncTime() { const h = +$('oHr').value, m = +$('oMn').value, pm = $('oAP').querySelector('.on')?.dataset.ap === 'pm'; const hh = hr24(h, pm); $('oTime').value = String(hh).padStart(2, '0')+':'+String(m).padStart(2, '0'); }
 $('oHr').onchange = syncTime; $('oMn').onchange = syncTime;
 $('oAP').onclick = e => { const b = e.target.closest('button'); if (!b) return; [...$('oAP').children].forEach(x => x.classList.toggle('on', x === b)); syncTime(); };
 function openNewOut(venueId) {
@@ -5100,9 +5115,13 @@ const EN = {
 'بس اللي اقترحها أو الچبير يگدر يحذفها.':'Only whoever posted it or the captain can delete it.',
 'رفعت إيدك لـ':'You\'re in for ',
 'ترفض ':'Decline ',
-'✋ رافع إيدي':'✋ I\'m in'
+'✋ رافع إيدي':'✋ I\'m in',
+'غيرها':'Other',
+'اسمه عندك':'Name on your phone',
+'بس إنت تشوف هذا الاسم. هو والبقية يشوفون اسمه مثل ما كتبه.':'Only you see this name. They and everyone else see the name they set.',
+'انحفظ عندك بس.':'Saved on your phone only.'
 };
-const EN_EXACT = new Set(['رقمك','موقعك','الخصوصية','الإشعارات','شنو نحفظ','تمسح حسابك','الإعدادات','الاسم','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت','كافيه','بعدها','الرئيسية','العروض','الدردشة','التفاصيل','المنطقة','المجموعة','مجموعة','الشلة','العائلة','اكتشف','مطعم','صديقة','مغادرة','تعديل','مدينة ألعاب','حدّث','تأكيد','أهلك','شلتك','ناسك','جديد','اتصال','العرض','الدعوة','البداية',' د','سينما','مسبح','وكالة','متنزه','احذفها','هسه','قريباً','عائلة','شلة','بعدها','رجوع','افتح','انضم','ادعو','بعدين','صوّت','رافع إيدي','عندي رمز','الإعدادات','اسم العائلة','اسم الشلة']);
+const EN_EXACT = new Set(['غيرها','رقمك','موقعك','الخصوصية','الإشعارات','شنو نحفظ','تمسح حسابك','الإعدادات','الاسم','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت','كافيه','بعدها','الرئيسية','العروض','الدردشة','التفاصيل','المنطقة','المجموعة','مجموعة','الشلة','العائلة','اكتشف','مطعم','صديقة','مغادرة','تعديل','مدينة ألعاب','حدّث','تأكيد','أهلك','شلتك','ناسك','جديد','اتصال','العرض','الدعوة','البداية',' د','سينما','مسبح','وكالة','متنزه','احذفها','هسه','قريباً','عائلة','شلة','بعدها','رجوع','افتح','انضم','ادعو','بعدين','صوّت','رافع إيدي','عندي رمز','الإعدادات','اسم العائلة','اسم الشلة']);
 const ENP = Object.keys(EN).filter(k => k.length >= 5 && !EN_EXACT.has(k)).sort((a, b) => b.length - a.length);
 const orig = new WeakMap(), origAttr = new WeakMap();
 const ENDAY = {'الأحد':'Sun','الاثنين':'Mon','الثلاثاء':'Tue','الأربعاء':'Wed','الخميس':'Thu','الجمعة':'Fri','السبت':'Sat','اليوم':'Today','باچر':'Tomorrow'};
@@ -5111,7 +5130,7 @@ function trText(t) {
   let r = t;
   if (EN[k]) r = t.replace(k, EN[k]); else ENP.forEach(p => { if (r.includes(p)) r = r.split(p).join(EN[p]); });
   // times, distances and the odd short word that sits inside a longer line
-  r = r.replace(/(\d{1,2}:\d{2}(?::\d{2})?) ?ص(?![\u0600-\u06FF])/g, '$1 AM').replace(/(\d{1,2}:\d{2}(?::\d{2})?) ?م(?![\u0600-\u06FF])/g, '$1 PM')
+  r = r.replace(/(\d{1,2}:\d{2}) بالليل/g, '$1 AM').replace(/(\d{1,2}:\d{2}(?::\d{2})?) ?ص(?![\u0600-\u06FF])/g, '$1 AM').replace(/(\d{1,2}:\d{2}(?::\d{2})?) ?م(?![\u0600-\u06FF])/g, '$1 PM')
        .replace(/(\d[\d.,]*) كم(?![\u0600-\u06FF])/g, '$1 km').replace(/(\d[\d.,]*) م(?![\u0600-\u06FF])/g, '$1 m')
        .replace(/ منك(?![\u0600-\u06FF])/g, ' from you').replace(/\(من /g, '(from ')
        .replace(/(^|\s)(الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت|اليوم|باچر)(?= \d)/g, (x, a, d) => a + ENDAY[d])
