@@ -1,0 +1,13 @@
+{
+  "name": "ڤايبز Vibezzz",
+  "short_name": "ڤايبز",
+  "description": "رتّبوا طلعاتكم سوا، ووفّروا بالمكان",
+  "lang": "ar", "dir": "rtl",
+  "start_url": "/", "scope": "/", "display": "standalone",
+  "background_color": "#fbf4f1", "theme_color": "#a1464f",
+  "icons": [
+    {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

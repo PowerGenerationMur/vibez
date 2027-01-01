@@ -1,6 +1,6 @@
 // Puts the folder site on Cloudflare Pages, and makes the project and the database the first time. Used by .github/workflows/site.yml.
 import { execFileSync } from 'node:child_process';
-const { CLOUDFLARE_API_TOKEN: token, NAME = 'vibez' } = process.env;
+const { CLOUDFLARE_API_TOKEN: token, NAME = 'vibez', DIR = 'site', BRANCH = 'main' } = process.env; /* DIR site-v4 with BRANCH v4 puts a preview next to the live app */
 if (!token) { console.log('::notice::The secret CLOUDFLARE_API_TOKEN is missing, so there is nothing to do yet.'); process.exit(); }
 const api = async (path, body, method = body ? 'POST' : 'GET') => {
   const r = await fetch('https://api.cloudflare.com/client/v4/' + path, { method, headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(30000) }), x = await r.json();
@@ -20,8 +20,8 @@ if (!env_vars) console.log('::notice::WhatsApp codes are off: add the secrets WH
 const settings = { compatibility_date: '2026-12-01', d1_databases: { DATA: { id: db.uuid } }, ...(env_vars && { env_vars }) }, deployment_configs = { production: settings, preview: settings };
 const there = await api(at + 'pages/projects/' + NAME).catch(e => { if (e.status !== 404) throw e; return null; });
 const project = there ? await api(at + 'pages/projects/' + NAME, { deployment_configs }, 'PATCH') : await api(at + 'pages/projects', { name: NAME, production_branch: 'main', deployment_configs });
-execFileSync('npx', ['--yes', 'wrangler@4.177.0', 'pages', 'deploy', 'site', '--project-name=' + NAME, '--branch=main', '--commit-dirty=true'], { stdio: 'inherit', env: { ...process.env, CLOUDFLARE_ACCOUNT_ID: accounts[0].id } });
-const base = `https://${project.subdomain}/`; console.log('::notice::The app is at ' + base);
+execFileSync('npx', ['--yes', 'wrangler@4.177.0', 'pages', 'deploy', DIR, '--project-name=' + NAME, '--branch=' + BRANCH, '--commit-dirty=true'], { stdio: 'inherit', env: { ...process.env, CLOUDFLARE_ACCOUNT_ID: accounts[0].id } });
+const base = BRANCH === 'main' ? `https://${project.subdomain}/` : `https://${BRANCH}.${project.subdomain}/`; console.log('::notice::The app is at ' + base);
 // The page and the data answer.
 let bad = 0;
 for (const [path, want] of [['', 200], ['manifest.webmanifest', 200], ['icon-512.png', 200], ['api/me', 401], ['api/otp/status', 401]]) {

@@ -3,7 +3,7 @@ name: Put Vibez on Cloudflare
 # It needs the repository secret CLOUDFLARE_API_TOKEN with "Cloudflare Pages: Edit" and "D1: Edit".
 # Phone codes on WhatsApp turn on with the secrets WHATSAPP_TOKEN and WHATSAPP_PHONE_ID (and WHATSAPP_TEMPLATE if the template is not named vibez_code).
 on:
-  push: { branches: [main], paths: [site/**, tools/site.mjs, .github/workflows/site.yml] }
+  push: { branches: [main], paths: [site/**, site-v4/**, tools/site.mjs, .github/workflows/site.yml] }
   workflow_dispatch:
 permissions: { contents: read }
 concurrency: { group: site, cancel-in-progress: false }
@@ -17,3 +17,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
       - run: node tools/site.mjs
+      # V4 preview at v4.<project>.pages.dev, same data, live link untouched
+      - if: hashFiles('site-v4/index.html') != ''
+        run: node tools/site.mjs
+        env: { DIR: site-v4, BRANCH: v4 }

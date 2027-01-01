@@ -2,7 +2,10 @@
   "name": "vibez-tests",
   "private": true,
   "scripts": {
-    "test": "node app.test.js ../site/index.html && node v3.test.js ../site/index.html && node buttons.test.js ../site/index.html && node e2e.mjs"
+    "test": "node app.test.js ../site/index.html && node v3.test.js ../site/index.html && node buttons.test.js ../site/index.html && node e2e.mjs",
+    "test:v4": "node app-v4.test.js ../site-v4/index.html && node v4.test.js ../site-v4/index.html && node buttons.test.js ../site-v4/index.html && node e2e-v4.mjs"
   },
-  "devDependencies": { "jsdom": "^26.0.0" }
+  "devDependencies": {
+    "jsdom": "^26.0.0"
+  }
 }
