@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="eb24c741a47c";</script>
+<script>window.VZ_VERSION="8de125bc3586";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -2722,6 +2722,7 @@ function renderPeople() {
   const b = $('people'); if (!b) return;
   if (!S.fam || !MEM) { b.innerHTML = ''; return; }
   const ms = MEM.filter(m => m.id !== ME);
+  if (!ms.length) { b.innerHTML = ''; return; } // the invite card on home already asks them to bring people in
   let h = '<div class="sec">'+(isFamily() ? 'أهلك' : 'شلتك')+'</div><div class="card plist">';
   h += ms.length ? ms.map(m => '<div class="prow">'+avatar(m, true)+'<div class="n"><b>'+esc(m.name)+'</b><small>'+esc(m.id === FAM?.owner ? (isFamily() ? 'چبير العائلة' : 'چبير الشلة') : (m.rel || ''))+'</small></div><button class="ib" data-dm="'+esc(m.id)+'" aria-label="محادثة">'+chatSvg+'</button>'+(phoneOk(m.phone) ? '<button class="ib" data-call="'+esc(m.id)+'" aria-label="اتصال">'+phoneSvg+'</button>' : '')+'</div>').join('')
     : '<div class="mut">بعد محد انضم. ادعوهم بالرمز '+esc(S.fam.code)+'.</div>';
@@ -3222,7 +3223,8 @@ function distLine(v, near) {
   const parts = [];
   if (myLoc) parts.push(fmtD(dist(myLoc, v))+' منك'+(myLoc.gps ? '' : ' (من '+myLoc.n+')'));
   if (near != null) parts.push(near < 60 ? 'بنفس مكان الطلعة' : fmtD(near)+' عن مكان الطلعة');
-  return '<div class="dl'+(parts.length ? '' : ' none')+'">'+pinSvg+'<span>'+(parts.length ? esc(parts.join(' · ')) : 'حدد موقعك حتى تشوف المسافة')+'</span></div>';
+  // with no location yet the list header already offers "موقعي", so each card stays quiet instead of repeating the same ask
+  return parts.length ? '<div class="dl">'+pinSvg+'<span>'+esc(parts.join(' · '))+'</span></div>' : '';
 }
 const venueCard = (v, near) => { const a = access(); const left = a.ok ? usesLeft(v.id) : null;
   return '<button class="v" data-v="'+v.id+'" style="--ph:'+esc(vPhoto(v))+'"><div class="art">'+(a.ok ? (left != null && left <= 0 ? '<span class="lock used">استخدمته هذا الشهر</span>' : '') : '<span class="lock">'+lockSvg+' للمشتركين</span>')+'<span class="tag">'+esc(v.o)+'</span><div class="ov"><div class="n">'+esc(v.n)+'</div>'+distLine(v, near)+'<div class="m">'+esc(v.a)+' · توفّر '+fmtN(v.s)+' دينار</div></div></div></button>'; };
