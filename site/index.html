@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="1826ef561df5";</script>
+<script>window.VZ_VERSION="a026b53a0ce8";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -661,7 +661,7 @@ header .hset{width:40px;height:40px;border-radius:14px}
 </section>
 
 <section id="v-explore">
-  <div class="exhead"><div><b>اكتشف</b><small>طلعات مفتوحة للكل: بادل، طوبة، Escape Room وتجمعات. اطلب تنضم للي تعجبك، أو اقترح وحدة.</small></div><button class="btn" data-act="exNew">اقترح طلعة</button></div>
+  <div class="exhead"><div><b>اكتشف</b></div><button class="btn" data-act="exNew">اقترح طلعة</button></div>
   <div class="cats" id="exCats"></div>
   <div id="exList"></div>
   <div class="note">الطلعات هنا يقترحها ناس من ڤايبز. التقوا بمكان عام، ومشاركة موقعك تظل بإيدك.</div>
@@ -3338,7 +3338,7 @@ function renderHome() {
   const hi = (h < 12 ? 'صباح الخير' : 'مساء الخير') + (S.profile && S.profile.name ? (en ? ', ' : ' يا ') + S.profile.name : '');
   $('famChip').textContent = S.fam ? S.fam.name : (en ? 'No group' : 'بدون مجموعة');
   const t = $('homeTop'); if (!t) return;
-  if (!S.fam) { t.innerHTML = '<div class="hello">'+esc(hi)+'<small>'+(S.mode === 'friends' ? 'شلتك هنا، ترتبون طلعاتكم وتوفّرون سوا.' : 'عائلتك هنا، ترتبون طلعاتكم وتوفّرون سوا.')+'</small></div>'; return; }
+  if (!S.fam) { t.innerHTML = '<div class="hello">'+esc(hi)+'</div>'; return; }
   const ms = (MEM || []), shown = ms.slice(0, 4), n = dmUnread();
   t.innerHTML = '<div class="gbar"><div class="gt"><small>'+esc(hi)+'</small><b'+(String(S.fam.name).length > 16 ? ' class="lg"' : '')+'>'+esc(S.fam.name)+'</b></div>'+
     '<button class="stack" data-act="group" aria-label="'+(isFamily() ? 'أفراد العائلة' : 'أفراد الشلة')+'">'+shown.map(m => avatar(m, true)).join('')+(ms.length > 4 ? '<span class="more">+'+(ms.length - 4)+'</span>' : '')+'<span class="more add">+</span></button>'+
@@ -3414,7 +3414,7 @@ function liveCard(o) {
 function renderFam() {
   const b = $('famBody'), frMode = S.mode === 'friends';
   if (!S.fam) {
-    b.innerHTML = '<div class="card empty2"><h3>'+(frMode ? 'افتح شلتك' : 'افتح حساب العائلة')+'</h3><div class="mut">'+(frMode ? 'تجمع أصدقاءك برمز واحد، تقترحون طلعة، وكل واحد يرفع إيده.' : 'حساب واحد يجمع أهلك لحد 7 أشخاص. تقترحون طلعة، وكل واحد يرفع إيده.')+'</div>'+
+    b.innerHTML = '<div class="card empty2"><h3>'+(frMode ? 'افتح شلتك' : 'افتح حساب العائلة')+'</h3>'+
       '<div class="row"><button class="btn" data-act="mkNew">'+(frMode ? 'افتح شلة' : 'افتح حساب العائلة')+'</button><button class="btn ghost" data-act="haveCode">عندي رمز</button></div></div>'+
       (joinNote ? '<div class="card" style="border-color:var(--red)!important"><b>ما گدرت تنضم</b><div class="mut" style="margin-top:4px">'+esc(joinNote)+'</div></div>' : '');
     return;
@@ -3430,7 +3430,7 @@ function renderFam() {
   if (up.length) {
     h += '<div class="sec">الطلعة الجاية</div>' + nextCard(up[0]);
     if (up.length > 1) h += '<div class="sec">بعدها</div>' + up.slice(1).map(rowCard).join('');
-  } else h += '<div class="card empty2"><h3>ماكو طلعة جاية</h3><div class="mut">اقترح طلعة، وخلّي الكل يرفع إيده.</div></div>';
+  } else h += '<div class="card empty2"><h3>ماكو طلعة جاية</h3></div>';
   h += '<button class="btn w" data-act="newOut" style="margin-top:12px">اقترح طلعة</button>';
   if ((MEM || []).length < 2) h += '<div class="card" style="margin-top:14px"><b>'+(FAM.kind === 'friends' ? 'ادعو أصدقاءك' : 'ادعو أهلك')+'</b><div class="mut" style="margin:4px 0 10px">الطلعة تحلى بجماعتك. دزلهم الرمز '+esc(S.fam.code)+' أو الرابط.</div><button class="btn w" data-act="invite">ادعو</button></div>';
   if (later) h += '<div class="note">'+later+' طلعة خليتها للمرة الجاية، تلگاها بماي ڤايبز.</div>';
@@ -4033,7 +4033,7 @@ function renderNear() {
   const b = $('nearBox'); if (!b) return;
   const ups = (OUT || []).filter(visibleOut).sort((a, c) => a.when - c.when);
   const o = ups.find(x => placeOf(x)) || ups[0];
-  if (!o) { b.innerHTML = '<div class="card row"><div style="flex:1"><b>عروض مكان طلعتكم</b><div class="mut">لما تقترحون طلعة، تطلع هنا عروض المكان وكل اللي حواليه لحد 500 متر.</div></div><button class="btn ghost" data-act="toOffers">كل العروض</button></div>'; return; }
+  if (!o) { b.innerHTML = '<div class="card row"><div style="flex:1"><b>عروض مكان طلعتكم</b></div><button class="btn ghost" data-act="toOffers">كل العروض</button></div>'; return; }
   const at = placeOf(o);
   if (!at) { b.innerHTML = '<div class="card"><b>عروض قريبة من '+esc(o.place)+'</b><div class="mut">ما نعرف موقع هذا المكان بالضبط. اختاروا المكان من القائمة لما تقترحون الطلعة حتى تطلع عروضه.</div></div>'; return; }
   const near = V.map(v => ({v, d: dist(at, v)})).filter(x => x.d <= 500).sort((x, y) => x.d - y.d);
@@ -4065,7 +4065,7 @@ function renderMine() {
   const later = ids.filter(id => log[id].w > now - ENDMS && log[id].g === S.fam?.code && myMem && myMem.hands && myMem.hands[id] === 'n');
   const saveAll = (S.used || []).reduce((a, u) => a + (u.s || 0), 0);
   const spent = Object.values(S.spent || {}).reduce((a, n) => a + n, 0);
-  let h = '<div class="mvh">ماي ڤايبز</div><div class="mut">كل طلعاتك وعروضك وتوفيرك بمكان واحد.</div>';
+  let h = '<div class="mvh">ماي ڤايبز</div>';
   h += '<div class="stats"><div class="stat"><b>'+fmtN(savedMonth())+'</b><span>'+(S.fam && isFamily() ? 'دينار وفّرتوها كعائلة هالشهر' : 'دينار وفّرتها هالشهر')+'</span></div><div class="stat"><b>'+fmtN(saveAll)+'</b><span>دينار وفّرتها من البداية</span></div><div class="stat"><b>'+fmtN(spent)+'</b><span>دينار صرفتها بالطلعات</span></div><div class="stat"><b>'+past.length+'</b><span>طلعة سابقة</span></div></div>';
   if (later.length) h += '<div class="card"><h3>خليتها للمرة الجاية</h3>'+later.map(id => '<div class="past"><div class="n"><b>'+esc(log[id].p)+'</b><small>'+esc(fmtWhen(log[id].w))+' · '+esc(log[id].gn)+'</small></div><button class="btn ghost" style="min-height:44px;padding:0 12px" data-again="'+esc(id)+'">غيّرت رأيي</button></div>').join('')+'</div>';
   h += '<div class="note">التوفير هنا تقريبي. بالنسخة الكاملة ينحسب من الفاتورة الفعلية عند المحل.</div>';

@@ -121,7 +121,7 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
   ok(N.d.documentElement.getAttribute('dir') === 'rtl' && N.w.getComputedStyle(N.d.querySelector('main')).direction !== 'ltr', 'English keeps the app right to left');
   ok(/Explore/.test(qs(N, 'nav').textContent) && /All deals are free/.test(N.d.body.textContent), 'English covers Explore and the free deals line');
   ok(!/[\u0600-\u06FF]/.test(qs(N, 'nav').textContent) && !/[\u0600-\u06FF]/.test(qs(N, '#modeTabs').textContent), 'nav and fam/squad tabs fully English');
-  ok(/Next outing|Suggest an outing/.test(RAW(N, 'famBody')) && /شلة الجمعة/.test(T(N, 'homeTop')), 'English covers the new home, group names untouched');
+  ok(/Next outing|Post an outing|No outing coming up/.test(RAW(N, 'famBody')) && /شلة الجمعة/.test(T(N, 'homeTop')), 'English covers the new home, group names untouched');
   // v4: header, settings, developer page, avatar tile, swipes, intro
   click(N.w, qs(N, '#fLang [data-lang="ar"]')); await sleep(50);
   ok(/ڤايبز/.test(qs(N, 'header .hname').textContent) && !!qs(N, 'header [data-act="settings"]'), 'app name beside the logo and a settings button in the header');
