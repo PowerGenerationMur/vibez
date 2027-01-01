@@ -144,6 +144,23 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
     N.w.vzSwipe(qs(N, '[data-open="'+oid+'"][data-hold]')|| nx4, 'h'); ok(N.d.getElementById('mAsk').classList.contains('on') && /تحذف الطلعة/.test(T(N, 'mAsk')), 'long press asks before deleting');
     N.d.getElementById('mAsk').classList.remove('on');
   } else ok(false, 'a next outing to swipe');
+  // explore: the family / squad switch follows the tap
+  nav(N, 'explore'); await sleep(80); click(N.w, qs(N, '#modeTabs button[data-m="friends"]')); await sleep(50);
+  ok(qs(N, '#modeTabs button[data-m="friends"]').classList.contains('on') && !qs(N, '#modeTabs button[data-m="family"]').classList.contains('on') && N.d.body.dataset.mode === 'friends', 'explore: tapping the squad tab switches the highlight and colours too');
+  click(N.w, qs(N, '#modeTabs button[data-m="family"]')); await sleep(50); nav(N, 'home'); await sleep(80);
+  // status buttons answer at once
+  { const nxs = qs(N, '#famBody .next'); if (nxs) { N.w.openOutDet(nxs.dataset.open); await sleep(50); const b = qs(N, '#odBody [data-st="way"]') || qs(N, '#odBody [data-st]');
+      if (b) { const k = b.dataset.st; click(N.w, b); ok(qs(N, '#odBody [data-st="'+k+'"]').classList.contains('on'), 'status turns on the moment you tap it'); } else ok(false, 'status buttons in the outing');
+      N.w.closeOD(); } }
+  // review suggestions: hints leave by themselves after two seconds; next outing before the invite card
+  { const NT = await open('t2s', 'تجربة'); nav(NT, 'home'); NT.d.getElementById('famName').value = 'عائلة ت'; click(NT.w, qs(NT, '[data-act="mkFam"]')); await sleep(1500);
+    const gb2 = NT.w.Element.prototype.getBoundingClientRect; NT.w.Element.prototype.getBoundingClientRect = () => ({top: 200, bottom: 240, left: 20, right: 300, width: 280, height: 40});
+    NT.d.querySelectorAll('.modal.on').forEach(m => m.classList.remove('on')); NT.w.maybeCoach(); await sleep(1100);
+    const tp = NT.d.getElementById('tip'); const shown = !tp.hidden, txt = tp.textContent; await sleep(2300);
+    const hs2 = JSON.parse(NT.w.localStorage.getItem('vibez.v1') || '{}').hints || {};
+    ok(shown && /العائلة لأهلك/.test(txt) && hs2.tabs && (tp.hidden || tp.textContent !== txt), 'a hint shows, then leaves by itself after two seconds and is remembered');
+    NT.w.Element.prototype.getBoundingClientRect = gb2;
+    const fb = NT.d.getElementById('famBody').innerHTML; ok(fb.indexOf('data-act="invite"') > fb.indexOf('data-act="newOut"'), 'outing first, invite card after'); }
   const all = [N.errors].flat(); ok(all.length === 0, 'no script errors ' + all.join(' | '));
   console.log(fails ? 'FAILED ' + fails : 'ALL PASSED'); process.exit(fails ? 1 : 0);
 })().catch(e => { console.log('CRASH', e); process.exit(1); });

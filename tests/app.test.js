@@ -230,7 +230,7 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   await join(VW, gcode); await sleep(100);
   ok(/Editor/.test(T(VW, 'toast')) && /ما گدرت تنضم/.test(T(VW, 'famBody')) && !((JSON.parse(VW.w.localStorage.getItem('vibez.v1') || '{}').groups) || []).length, 'viewer gets a clear message and is not half-joined');
   // business sign-up
-  nav(H, 'me'); ok(/عندك محل؟ مطعم؟ متنزه؟ مدينة ألعاب؟/.test(T(H, 'v-me')) && /سجّل معلوماتك هسة!/.test(T(H, 'v-me')), 'merchant card text');
+  nav(H, 'offers'); ok(/عندك محل؟ مطعم؟ متنزه؟ مدينة ألعاب؟/.test(T(H, 'v-offers')) && /سجّل معلوماتك هسة!/.test(T(H, 'v-offers')) && !/عندك محل/.test(T(H, 'v-me')), 'merchant card at the end of offers, not in account');
   click(H.w, qs(H, '[data-act="biz"]')); ok(H.d.getElementById('mBiz').classList.contains('on'), 'business form opens');
   H.d.getElementById('bName').value = 'مطعم الضيعة'; H.d.getElementById('bArea').value = 'المنصور'; H.d.getElementById('bPhone').value = '0790';
   click(H.w, H.d.getElementById('bGo')); ok(/رقم هاتف/.test(T(H, 'toast')), 'phone validated');
