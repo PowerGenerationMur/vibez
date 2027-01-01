@@ -15,21 +15,39 @@ async function isMember(db, code, uid) { return !!(await row(db, `fams/${code}/m
 const inPair = (pair, uid) => { const p = String(pair).split('_'); return p.length === 2 && p[0] < p[1] && p.includes(uid); };
 function canRead(s, uid) { if (s[0] === 'dm') return inPair(s[1], uid); return s[0] !== 'data' || s[2] === uid; }
 function canList(s, uid) { if (s[0] === 'dm') return s.length === 1 || (s.length === 3 && s[2] === 'c' && inPair(s[1], uid)); return s.length === 3 && s[0] === 'fams' && ['m', 'o', 'u', 'c'].includes(s[2]); }
+/* chat messages: the sender may edit or delete their own message for 15 minutes after it reached the server */
+const EDIT_MS = 15 * 60 * 1000, HEAD_EDIT = new Set(['nick', 'rel', 'relH']);
+function msgOk(cur, data, uid, del) {
+  if (!cur) return !del && !!data && data.by === uid && typeof data.text === 'string' && data.text.length > 0 && data.text.length <= 500;
+  if (cur.by !== uid || !cur.st || Date.now() - cur.st > EDIT_MS) return false;
+  if (del) return true;
+  return data.by === uid && typeof data.text === 'string' && data.text.trim().length > 0 && data.text.length <= 500 && data.o === cur.o;
+}
+const isMsg = s => s.length === 4 && s[2] === 'c' && (s[0] === 'dm' || s[0] === 'fams');
 async function canWrite(db, s, uid, data, del) {
   const [a, b, c, d] = s;
   if (a === 'data') return s.length >= 3 && b === 'users' && c === uid;
   if (a === 'invites') return s.length === 2 && !del;
-  if (a === 'dm') { if (del || !inPair(b, uid)) return false; if (s.length === 2) return true; if (s.length === 4 && c === 'c') return data.by === uid && !(await row(db, s.join('/'))); return false; }
+  if (a === 'dm') { if (!inPair(b, uid)) return false; if (s.length === 2) return !del; if (s.length === 4 && c === 'c') return msgOk(await row(db, s.join('/')), data, uid, del); return false; }
   if (a !== 'fams') return false;
   const fam = await row(db, `fams/${b}`);
   if (s.length === 2) return fam ? fam.owner === uid && (del || (data && typeof data.owner === 'string')) : !del && data && data.owner === uid;
   if (s.length !== 4 || !fam) return false;
   const owner = fam.owner === uid;
-  if (c === 'm') return d === uid || (del && owner);
+  if (c === 'm') {
+    if (d === uid || (del && owner)) return true;
+    if (!owner || del) return false;
+    const cur = await row(db, s.join('/')); if (!cur) return false;
+    /* the head may rename a member or change their relation, and nothing else */
+    const keys = new Set(Object.keys(cur).concat(Object.keys(data)));
+    for (const k of keys) if (!HEAD_EDIT.has(k) && JSON.stringify(cur[k]) !== JSON.stringify(data[k])) return false;
+    return (data.nick === undefined || (typeof data.nick === 'string' && data.nick.length <= 40)) && (data.rel === undefined || (typeof data.rel === 'string' && data.rel.length <= 40));
+  }
   if (!(await isMember(db, b, uid))) return false;
   const cur = await row(db, s.join('/'));
   if (c === 'o') return del ? !!cur && (cur.by === uid || owner) : (!cur ? data.by === uid : (cur.by === uid || owner));
-  if (c === 'c' || c === 'u') return !del && !cur;
+  if (c === 'c') return msgOk(cur, data, uid, del);
+  if (c === 'u') return !del && !cur;
   return false;
 }
 /* ---------- phone check by a one-time code on WhatsApp ----------
@@ -102,7 +120,9 @@ export default {
         let data; try { data = JSON.parse(txt); } catch { return no('bad json', 400); }
         if (!data || typeof data !== 'object' || Array.isArray(data)) return no('bad data', 400);
         if (!(await canWrite(db, s, uid, data, false))) return no('not allowed');
-        if (s[0] === 'fams' && s[2] === 'm' && data.phoneV) { if (!data.phone || (await verifiedPhone(db, uid)) !== String(data.phone).replace(/[^0-9]/g, '').replace(/^9647/, '07')) { data.phoneV = false; } }
+        if (isMsg(s)) { const cur = await row(db, path); if (cur) { data.st = cur.st; data.t = cur.t; data.name = cur.name; data.color = cur.color; data.ed = Date.now(); } else { data.st = Date.now(); delete data.ed; } }
+        if (s[0] === 'fams' && s[2] === 'm' && s[3] === uid) { const cur = await row(db, path); delete data.own; if (cur && cur.nick) data.nick = cur.nick; else delete data.nick; if (cur && cur.relH) { data.rel = cur.rel; data.relH = true; } else delete data.relH; }
+        if (s[0] === 'fams' && s[2] === 'm' && s[3] === uid && data.phoneV) { if (!data.phone || (await verifiedPhone(db, uid)) !== String(data.phone).replace(/[^0-9]/g, '').replace(/^9647/, '07')) { data.phoneV = false; } }
         await db.prepare('INSERT INTO docs (path, parent, data, t) VALUES (?, ?, ?, ?) ON CONFLICT(path) DO UPDATE SET data = excluded.data, t = excluded.t').bind(path, parentOf(s), JSON.stringify(data), Date.now()).run();
         return json({ ok: true });
       }

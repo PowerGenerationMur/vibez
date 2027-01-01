@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="d6351fa8acbd";</script>
+<script>window.VZ_VERSION="b57cbbe235d9";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -125,6 +125,13 @@ body[data-mode=friends] .mtabs .pill{inset-inline-start:50%}
 .msg .w{font-size:calc(10px * var(--fs,1));font-weight:600;opacity:.8;margin-bottom:1px}
 .msg .tm{font-size:calc(10px * var(--fs,1));opacity:.65;margin-top:2px;text-align:end}
 .msg p{margin:0;white-space:pre-wrap;word-break:break-word}
+.msg.ed{cursor:pointer}
+.mact{display:flex;gap:6px;margin-top:6px}
+.mact button{flex:1;min-height:32px;border-radius:10px;background:rgba(255,255,255,.22);color:inherit;font-weight:600;font-size:calc(11px * var(--fs,1))}
+.sdanger2{color:var(--red)!important;border-color:var(--red)!important}
+.chedit{display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--soft);border-top:1px solid var(--line);font-size:calc(11px * var(--fs,1))}
+.chedit span{flex:1;font-weight:600;color:var(--red)}
+.chedit button{background:none;color:var(--mut);font-weight:600;min-height:30px;padding:0 8px}
 .chpin{display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--soft);border:1px solid var(--line);font-size:calc(10px * var(--fs,1))}
 .chpin span{flex:1}
 .chpin button{min-height:28px;width:28px;border-radius:50%;background:var(--card);font-size:calc(13.5px * var(--fs,1));line-height:1}
@@ -420,7 +427,9 @@ body:not([data-mode=friends]) #famSw{display:none}
 .next{cursor:pointer}
 .next .st{display:inline-flex;gap:6px;align-items:center;margin-top:8px;font-weight:600}
 .next .ochip{display:inline-block;margin-top:8px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.18);font-size:calc(10.5px * var(--fs,1))}
-.next .more2{display:block;margin-top:8px;font-size:calc(10.5px * var(--fs,1));opacity:.85}
+.next .nfoot{display:flex;gap:8px;margin-top:12px}
+.next .nfoot button{flex:1;min-height:40px;border-radius:14px;background:rgba(255,255,255,.16);color:#fff;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid rgba(255,255,255,.25)}
+.next .nfoot svg{width:17px;height:17px}
 .orow{display:flex;align-items:center;gap:10px;padding:12px;border-radius:18px;background:var(--card);border:1.5px solid var(--edge);margin-top:8px;width:100%;text-align:start}
 .orow .n{flex:1;min-width:0}.orow small{display:block;color:var(--mut)}
 .orow .ok2{font-size:calc(10.5px * var(--fs,1));font-weight:600;color:var(--palm)}
@@ -638,6 +647,7 @@ html.lock body{position:fixed;left:0;right:0;width:100%}
   <div class="sbar"><button class="sback" data-act="chatClose">رجوع</button><div class="stt"><b id="chTitle">الدردشة</b><small id="chSub"></small></div><span class="sact"></span></div>
   <div class="chpin" id="chPin" hidden></div>
   <div class="msgs" id="chList"></div>
+  <div class="chedit" id="chEdit" hidden><span>تعدّل رسالتك</span><button data-act="editCancel">إلغاء</button></div>
   <div class="chatbar"><input id="chIn" maxlength="500" placeholder="اكتب رسالة…" autocomplete="off"><button class="btn" id="chSend" aria-label="إرسال"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4L3 11l7 2 2 7z"/><path d="M10 13l10-9"/></svg></button></div>
 </div></div>
 <div class="modal" id="mCallO"><div class="sheet">
@@ -716,6 +726,7 @@ html.lock body{position:fixed;left:0;right:0;width:100%}
   <button class="btn ghost w" style="margin-top:8px" data-act="otpAgain" id="otpAgain">ارسل الرمز مرة ثانية</button>
 </div></div>
 <div class="modal" id="mDM"><div class="sheet"><div class="sbar"><button class="sback" data-act="dmClose">رجوع</button><div class="stt"><b>محادثاتك</b><small>خاصة بينك وبين كل شخص</small></div><span class="sact"></span></div><div id="dmList"></div></div></div>
+<div class="modal" id="mEdm"><div class="sheet"><div id="edmBody"></div></div></div>
 <div class="modal" id="mOutDet"><div class="sheet"><div id="odBody"></div></div></div>
 <input type="file" id="photoIn" accept="image/*" hidden>
 <div class="banner" id="banner" role="status"><div style="flex:1"><b id="bnT"></b><span id="bnB"></span></div></div>
@@ -2446,6 +2457,7 @@ function save() {
 }
 
 /* ---------- group (family or friends), shared ---------- */
+let MEMRAW = {}, edmId = null;
 let FAM = null, MEM = null, OUT = null, RED = null, CHAT = null, unsubs = [];
 let seenMe = '', busy = {}, noteSince = Date.now(), outSeen = null, qrOn = false, myLoc = null, dMax = 0, invChecked = '', myInv = null, draftPic = {};
 const CODE_CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -2472,12 +2484,12 @@ function outUnread(oid) { if (!CHAT) return 0; const seen = (S.seen || {})[seenK
 function unreadCount() { return dmUnread(); }
 function outTools(o) {
   const n = outUnread(o.id);
-  return '<div class="otools"><button data-chat="'+esc(o.id)+'">'+chatSvg+'دردشة الطلعة'+(n ? ' <span class="unread">'+n+'</span>' : '')+'</button><button data-callo="'+esc(o.id)+'">'+phoneSvg+'اتصال</button></div>';
+  return '<div class="otools"><button data-chat="'+esc(o.id)+'">'+chatSvg+'دردشة الطلعة'+(n ? ' <span class="unread">'+n+'</span>' : '')+'</button></div>';
 }
 function openChat(o) {
   if (!S.fam) return toast('افتح عائلة أو شلة أول.');
   const out = (OUT || []).find(x => x.id === o); if (!out) return toast('هذي الطلعة ما موجودة.');
-  closeDMSub(); chatDM = null; chatO = o;
+  closeDMSub(); chatDM = null; chatO = o; msgMenu = null; editing = null; $('chEdit').hidden = true;
   $('chTitle').textContent = 'دردشة طلعة ' + out.place;
   $('chSub').textContent = 'للي بالطلعة كلهم · ' + fmtWhen(out.when);
   $('chPin').hidden = true;
@@ -2485,7 +2497,7 @@ function openChat(o) {
 }
 function openDM(uid) {
   if (!uid || uid === ME) return; if (!DB || !ME) return toast('المحادثات تشتغل بالنسخة الكاملة.');
-  const p = personOf(uid); closeDMSub(); chatO = null; chatDM = pairOf(ME, uid); DMMSG = null;
+  const p = personOf(uid); closeDMSub(); chatO = null; chatDM = pairOf(ME, uid); DMMSG = null; msgMenu = null; editing = null; $('chEdit').hidden = true;
   $('chTitle').textContent = (p && p.name) || 'محادثة';
   $('chSub').textContent = 'محادثة خاصة، بس إنتم الاثنين تشوفوها';
   $('chPin').hidden = true; $('mDM').classList.remove('on');
@@ -2501,14 +2513,57 @@ function drawChat() {
   if (chatO === null && chatDM === null) return;
   const list = chatDM ? (DMMSG || []) : (CHAT || []).filter(m => m.o === chatO);
   $('chList').innerHTML = list.length ? list.map(m => { const me = m.by === ME, d = new Date(m.t || 0);
-    return '<div class="msg'+(me ? ' me' : '')+'">'+(me || chatDM ? '' : '<div class="w" style="color:'+esc(okColor(m.color))+'">'+esc(m.name || '')+'</div>')+'<p>'+esc(m.text)+'</p><div class="tm">'+t12(d)+'</div></div>'; }).join('')
+    const can = me && canEditMsg(m);
+    return '<div class="msg'+(me ? ' me' : '')+(can ? ' ed' : '')+'"'+(can ? ' data-mid="'+esc(m.id)+'"' : '')+'>'+(me || chatDM ? '' : '<div class="w" style="color:'+esc(okColor(m.color))+'">'+esc(m.name || '')+'</div>')+'<p>'+esc(m.text)+'</p><div class="tm">'+(m.ed ? 'معدّلة · ' : '')+t12(d)+'</div>'+
+      (can && msgMenu === m.id ? '<div class="mact"><button data-medit="'+esc(m.id)+'">تعديل</button><button data-mdel="'+esc(m.id)+'">مسح</button></div>' : '')+'</div>'; }).join('')
     : '<div class="mut" style="text-align:center;margin:auto">'+(chatDM === null || DMMSG ? 'ماكو رسائل بعد. ابدأ السالفة.' : 'جاري التحميل…')+'</div>';
   $('chList').scrollTop = $('chList').scrollHeight;
   S.seen = Object.assign({}, S.seen || {}); S.seen[chatDM ? 'dm:'+chatDM : seenKey('o:'+chatO)] = Date.now(); save();
 }
+/* the sender can edit or delete a message for 15 minutes; the server checks the same window */
+const EDIT_MS = 15 * 60 * 1000;
+let msgMenu = null, editing = null;
+const chatList = () => chatDM ? (DMMSG || []) : (CHAT || []);
+const canEditMsg = m => !!m && m.by === ME && Date.now() - (m.st || m.t || 0) < EDIT_MS - 5000;
+const msgPath = id => chatDM ? 'dm/'+chatDM+'/c/'+id : 'fams/'+S.fam.code+'/c/'+id;
+const msgBody = m => { const x = Object.assign({}, m); delete x.id; return x; };
+function setEditing(m) {
+  editing = m ? m.id : null; msgMenu = null;
+  $('chEdit').hidden = !m; $('chIn').value = m ? m.text : ''; drawChat(); focusChat();
+}
+async function dmLast() {
+  if (!chatDM) return;
+  const pr = chatDM, other = pr.split('_').find(x => x !== ME), op = personOf(other) || {}, l = (DMMSG || []).slice(-1)[0];
+  try { await DB.doc('dm/'+pr).set({u: pr.split('_'), n: {[ME]: S.profile?.name || '', [other]: op.name || ''}, last: l ? {t: l.t, by: l.by, x: String(l.text).slice(0, 80)} : null}); } catch(e) {}
+}
+async function saveEdit(text) {
+  const list = chatList(), m = list.find(x => x.id === editing); setEditing(null);
+  if (!m) return; if (!canEditMsg(m)) return toast('خلصت مدة التعديل، 15 دقيقة بعد الإرسال.');
+  if (text === m.text) return;
+  const old = m.text; m.text = text.slice(0, 500); m.ed = Date.now(); drawChat();
+  try { await DB.doc(msgPath(m.id)).set(msgBody(m)); if (chatDM && list[list.length - 1] === m) await dmLast(); }
+  catch(e) { m.text = old; delete m.ed; drawChat(); toast('ما انحفظ التعديل. يمكن خلصت مدة الـ 15 دقيقة.'); }
+}
+async function deleteMsg(id) {
+  msgMenu = null; if (editing === id) setEditing(null);
+  const list = chatList(), m = list.find(x => x.id === id); if (!m) return;
+  if (!canEditMsg(m)) { drawChat(); return toast('خلصت مدة المسح، 15 دقيقة بعد الإرسال.'); }
+  if (chatDM) DMMSG = DMMSG.filter(x => x.id !== id); else CHAT = CHAT.filter(x => x.id !== id);
+  drawChat();
+  try { await DB.doc(msgPath(id)).delete(); await dmLast(); }
+  catch(e) { if (chatDM) DMMSG = (DMMSG || []).concat([m]).sort((a, b) => a.t - b.t); else CHAT = (CHAT || []).concat([m]).sort((a, b) => a.t - b.t); drawChat(); toast('ما انمسحت. يمكن خلصت مدة الـ 15 دقيقة.'); }
+}
+$('chList').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b && b.dataset.medit) { const m = chatList().find(x => x.id === b.dataset.medit); if (m && canEditMsg(m)) setEditing(m); return; }
+  if (b && b.dataset.mdel) return deleteMsg(b.dataset.mdel);
+  const bub = e.target.closest('.msg[data-mid]');
+  msgMenu = bub && msgMenu !== bub.dataset.mid ? bub.dataset.mid : null; drawChat();
+});
 async function sendChat() {
   const text = $('chIn').value.trim(); if (!text) { focusChat(); return; }
   if (!DB || !ME) return toast('الدردشة تشتغل بالنسخة الكاملة.');
+  if (editing) { focusChat(); return saveEdit(text); }
   const id = newId(), msg = {by: ME, name: S.profile?.name || '', color: S.profile?.color || COLORS[0], text: text.slice(0, 500), t: Date.now()};
   $('chIn').value = ''; focusChat();
   if (chatDM) {
@@ -2697,6 +2752,7 @@ function writeMe(patch) {
   if (seenMe === S.fam.code && MEM && !MEM.some(m => m.id === ME)) return Promise.resolve(); // removed: never write yourself back in
   const cur = (MEM || []).find(m => m.id === ME);
   myMem = Object.assign(memBase(), cur ? stripId(cur) : {}, myMem || {}, patch, {name: S.profile?.name || 'فرد', role: S.profile?.role || '', color: S.profile?.color || COLORS[0], phone: (S.profile?.phoneOn && S.profile?.phone) || '', phoneV: !!(S.profile?.phoneOn && S.profile?.phone && S.profile.phoneV === S.profile.phone), photo: okPhoto(S.profile?.photo) ? S.profile.photo : '', av: okEmo(S.profile?.av) ? S.profile.av : '', t: Date.now()});
+  delete myMem.own; delete myMem.nick; delete myMem.relH;
   return DB.doc('fams/'+S.fam.code+'/m/'+ME).set(myMem).catch(() => toast('ما تم الحفظ، حاول مرة ثانية.'));
 }
 function writeFam(patch) {
@@ -2713,7 +2769,7 @@ function watchFam() {
   const onFam = s => { if (s.exists && S.fam && S.fam.code === code) { FAM = s.data(); S.fam.kind = FAM.kind === 'friends' ? 'friends' : 'family'; } render(); };
   if (typeof famRef.onSnapshot === 'function') unsubs.push(famRef.onSnapshot(onFam, () => {}));
   else { famRef.get().then(onFam).catch(() => {}); const iv = setInterval(() => famRef.get().then(onFam).catch(() => {}), 15000); unsubs.push(() => clearInterval(iv)); }
-  unsubs.push(DB.collection(base+'/m').onSnapshot(s => { clearTimeout(t); MEM = s.docs.map(d => Object.assign({id: d.id}, d.data())); const me = MEM.find(m => m.id === ME); if (me) seenMe = code; else if (seenMe === code && S.fam && S.fam.code === code) return kicked(code); if (me && !myMem) myMem = stripId(me); if (me && FAM && FAM.kind === 'friends' && S.plan?.type === 'friends' && me.plan !== 'friends') writeMe({plan: 'friends'}); else if (me && me.plan === 'friends' && S.plan?.type !== 'friends') writeMe({plan: null}); else if (me && ((me.phone || '') !== ((S.profile?.phoneOn && S.profile?.phone) || '') || (me.photo || '') !== (okPhoto(S.profile?.photo) ? S.profile.photo : '') || (me.av || '') !== (okEmo(S.profile?.av) ? S.profile.av : ''))) writeMe({}); render(); }, () => { MEM = []; render(); }));
+  unsubs.push(DB.collection(base+'/m').onSnapshot(s => { clearTimeout(t); MEMRAW = {}; MEM = s.docs.map(d => { const x = Object.assign({id: d.id}, d.data()); MEMRAW[d.id] = d.data(); if (x.nick) { x.own = x.name; x.name = x.nick; } return x; }); const me = MEM.find(m => m.id === ME); if (me) seenMe = code; else if (seenMe === code && S.fam && S.fam.code === code) return kicked(code); if (me && !myMem) myMem = stripId(me); if (me && FAM && FAM.kind === 'friends' && S.plan?.type === 'friends' && me.plan !== 'friends') writeMe({plan: 'friends'}); else if (me && me.plan === 'friends' && S.plan?.type !== 'friends') writeMe({plan: null}); else if (me && ((me.phone || '') !== ((S.profile?.phoneOn && S.profile?.phone) || '') || (me.photo || '') !== (okPhoto(S.profile?.photo) ? S.profile.photo : '') || (me.av || '') !== (okEmo(S.profile?.av) ? S.profile.av : ''))) writeMe({}); render(); }, () => { MEM = []; render(); }));
   unsubs.push(DB.collection(base+'/o').onSnapshot(s => { OUT = s.docs.map(d => Object.assign({id: d.id}, d.data())).sort((a,b) => a.when - b.when); logOuts(); outNotes(OUT); render(); }, () => { OUT = []; render(); }));
   unsubs.push(DB.collection(base+'/c').onSnapshot(s => { CHAT = s.docs.map(d => Object.assign({id: d.id}, d.data())).filter(m => m && m.text).sort((a,b) => (a.t||0) - (b.t||0)).slice(-300); chatNotes(CHAT); render(); if (chatO !== null) drawChat(); }, () => { CHAT = []; }));
   unsubs.push(DB.collection(base+'/u').onSnapshot(s => { RED = s.docs.map(d => Object.assign({id: d.id}, d.data())); render(); }, () => { RED = []; render(); }));
@@ -2781,10 +2837,11 @@ function kicked(code) {
   S.groups = (S.groups || []).filter(x => x.code !== code); S.fam = null; FAM = MEM = OUT = RED = CHAT = null; myMem = null; seenMe = '';
   if (watchId !== null) { try { navigator.geolocation.clearWatch(watchId); } catch(e) {} watchId = null; shareUntil = 0; }
   syncActive(); save(); if (S.fam) watchFam(); render();
-  toast('انشالت عضويتك من '+(g ? g.name : 'المجموعة')+'.');
+  notify('ڤايبز', (g && g.kind === 'friends' ? 'صاحب الشلة' : 'رب الأسرة')+' شال عضويتك من '+(g ? g.name : 'المجموعة')+'.');
 }
 function transferOwner(uid) {
   if (!FAM || FAM.owner !== ME) return;
+  $('mEdm').classList.remove('on'); edmId = null;
   const m = (MEM || []).find(x => x.id === uid); if (!m) return;
   writeFam({owner: uid, ok: Object.assign({}, FAM.ok || {}, {[ME]: Date.now()})}).then(() => toast(m.name+' صار '+(isFamily() ? 'رب الأسرة' : 'صاحب الشلة')+'.'));
 }
@@ -2817,7 +2874,29 @@ function canApprove() {
   return '';
 }
 function approve(uid) { const why = canApprove(); if (why) return toast(why); const ok = Object.assign({}, FAM.ok || {}); ok[uid] = Date.now(); writeFam({ok}); toast('تمت الموافقة، وصار يقدر يستخدم عروض العائلة.'); }
+function openEdm(uid) {
+  const m = (MEM || []).find(x => x.id === uid); if (!m || !FAM || FAM.owner !== ME) return;
+  edmId = uid; const fam = FAM.kind !== 'friends';
+  $('edmBody').innerHTML = '<div class="sbar"><button class="sback" data-act="edmClose">رجوع</button><div class="stt"><b>'+esc(m.name)+'</b><small>'+(m.own ? 'اسمه عنده: '+esc(m.own) : (fam ? 'فرد بالعائلة' : 'بالشلة'))+'</small></div><span class="sact"></span></div>'+
+    '<div class="card" style="margin-top:10px"><label>الاسم اللي يطلع للكل</label><input id="edmName" maxlength="40" value="'+esc(m.name)+'">'+
+    (fam ? '<label style="margin-top:10px">صلته بالعائلة</label><input id="edmRel" maxlength="40" value="'+esc(m.rel || '')+'" placeholder="مثلاً: ابني، أختي">' : '')+
+    '<button class="btn w" style="margin-top:12px" data-act="edmSave">احفظ</button></div>'+
+    '<div class="card"><button class="btn ghost w" data-own="'+esc(uid)+'">اجعله '+(fam ? 'رب الأسرة' : 'صاحب الشلة')+'</button><button class="btn ghost w sdanger2" style="margin-top:8px" data-rm="'+esc(uid)+'">شيل '+esc(m.name)+' من '+(fam ? 'العائلة' : 'الشلة')+'</button></div>';
+  $('mEdm').classList.add('on');
+}
+async function saveEdm() {
+  const uid = edmId, raw = MEMRAW[uid]; if (!raw || !FAM || FAM.owner !== ME) return;
+  const nm = ($('edmName').value || '').trim().slice(0, 40), rel = $('edmRel') ? ($('edmRel').value || '').trim().slice(0, 40) : null;
+  if (!nm) return toast('اكتب اسم.');
+  const d = Object.assign({}, raw);
+  if (nm === raw.name) delete d.nick; else d.nick = nm;
+  if (rel !== null && rel !== (raw.rel || '')) { d.rel = rel; d.relH = true; }
+  try { await DB.doc('fams/'+S.fam.code+'/m/'+uid).set(d); $('mEdm').classList.remove('on'); edmId = null; toast('انحفظ.'); }
+  catch(e) { toast('ما انحفظ، حاول مرة ثانية.'); }
+}
 function removeMember(uid) {
+  if (FAM.owner !== ME) return;
+  $('mEdm').classList.remove('on'); edmId = null;
   const ok = Object.assign({}, FAM.ok || {}); delete ok[uid];
   writeFam({ok});
   if (DB && S.fam) DB.doc('fams/'+S.fam.code+'/m/'+uid).delete().catch(() => {});
@@ -2943,13 +3022,16 @@ const avatar = (m, sm, st, extra) => { m = m || {}; const c = 'av'+(sm ? ' sm' :
   if (okPhoto(m.photo)) return '<div class="'+c+'" style="'+(st || '')+'"><img src="'+m.photo+'" alt="">'+(extra || '')+'</div>';
   if (okEmo(m.av)) return '<div class="'+c+' emo" style="'+(st || '')+'">'+m.av+(extra || '')+'</div>';
   return '<div class="'+c+'" style="background:'+esc(okColor(m.color))+';'+(st || '')+'">'+esc(String(m.name||'؟').trim().charAt(0))+(extra || '')+'</div>'; };
+function facesRow(o, sm) {
+  return '<div class="avs">'+(MEM || []).map(m => { const hv = m.hands && m.hands[o.id], y = hv === 'y'; return '<div class="p">'+avatar(m, sm, 'opacity:'+(hv === 'n' ? .45 : (y ? 1 : .7)), y ? '<span class="hand">'+handSvg+'</span>' : '')+esc(m.name)+'</div>'; }).join('')+'</div>';
+}
 function outingCard(o, compact) {
   const {yes, no} = hands(o), mine = myMem && myMem.hands ? myMem.hands[o.id] : null, v = o.venue ? vById(o.venue) : null;
   const all = MEM || [];
-  let h = '<div class="out"><div class="mut">'+esc(o.byName || '')+' يقترح</div><h3>'+esc(o.place)+'</h3><div class="mut">'+esc(fmtWhen(o.when))+(v ? ' · '+esc(v.o) : '')+'</div>';
-  h += '<div class="avs">'+all.map(m => { const y = m.hands && m.hands[o.id] === 'y'; return '<div class="p">'+avatar(m, false, 'opacity:'+(y || !(m.hands && m.hands[o.id]) ? 1 : .45), y ? '<span class="hand">'+handSvg+'</span>' : '')+esc(m.name)+'</div>'; }).join('')+'</div>';
-  h += '<div class="mut" style="margin-top:6px">'+(yes.length ? yes.length+' رفعوا إيدهم' : 'محد رفع إيده بعد')+(no.length ? ' · '+no.length+' المرة الجاية' : '')+'</div>';
-  h += '<div class="vote"><button class="yes '+(mine === 'y' ? 'on' : '')+'" data-vote="y" data-o="'+esc(o.id)+'">'+(mine === 'y' ? 'رافع إيدي' : 'أرفع إيدي')+'</button><button class="no '+(mine === 'n' ? 'on' : '')+'" data-vote="n" data-o="'+esc(o.id)+'">المرة الجاية</button></div>';
+  let h = '<div class="out"><div class="mut">'+esc(o.byName || '')+' يقترح'+(v ? ' · عرض المكان: '+esc(v.o) : '')+'</div>';
+  h += facesRow(o, false);
+  h += '<div class="mut" style="margin-top:6px">'+esc(voteLine(o))+(no.length ? ' · '+no.length+' المرة الجاية' : '')+'</div>';
+  h += '<div class="vote"><button class="yes '+(mine === 'y' ? 'on' : '')+'" data-vote="y" data-o="'+esc(o.id)+'" aria-pressed="'+(mine === 'y')+'">'+(mine === 'y' ? '✓ رافع إيدي' : 'أرفع إيدي')+'</button><button class="no '+(mine === 'n' ? 'on' : '')+'" data-vote="n" data-o="'+esc(o.id)+'" aria-pressed="'+(mine === 'n')+'">'+(mine === 'n' ? '✓ المرة الجاية' : 'المرة الجاية')+'</button></div>';
   if (o.meet) {
     const ll = o.meet.lat ? '<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(o.meet.lat+','+o.meet.lng)+'" target="_blank" rel="noopener">الخريطة</a>' : '';
     h += '<div class="meet"><span>نلتقي:</span><b>'+esc(o.meet.n)+'</b>'+ll+'</div>';
@@ -2976,7 +3058,7 @@ function liveCard(o) {
   going.forEach(m => {
     const s = m.st && m.st[o.id], sl = STATUS.find(x => x[0] === s);
     const d = meet && sharing(m) ? fmtD(dist(m.loc, meet))+' عن مكان اللقاء' : (sl ? sl[1] : 'ما حدد حالته');
-    h += '<div class="mem">'+avatar(m)+'<div class="n">'+esc(m.name)+(m.id === ME ? ' (إنت)' : '')+'<small>'+esc(m.rel || m.role || '')+'</small></div><span class="chip">'+esc(d)+'</span>'+callBtn(m)+'</div>';
+    h += '<div class="mem">'+avatar(m)+'<div class="n">'+esc(m.name)+(m.id === ME ? ' (إنت)' : '')+'<small>'+esc(m.rel || m.role || '')+'</small></div><span class="chip">'+esc(d)+'</span></div>';
   });
   if (myMem && myMem.hands && myMem.hands[o.id] === 'y') {
     h += '<div class="mut" style="margin-top:10px">حالتي</div><div class="st">'+STATUS.map(([k,n]) => '<button data-st="'+k+'" data-o="'+esc(o.id)+'" class="'+(mySt === k ? 'on' : '')+'">'+n+'</button>').join('')+'</div>';
@@ -3011,16 +3093,14 @@ function renderFam() {
 }
 function voteLine(o) { const {yes} = hands(o), all = (MEM || []).length; return yes.length ? yes.length+' من '+all+' رافعين إيدهم' : 'محد رفع إيده بعد'; }
 function nextCard(o) {
-  const mine = myMem && myMem.hands ? myMem.hands[o.id] : null, v = o.venue ? vById(o.venue) : null, {yes} = hands(o);
-  let h = '<div class="out next" data-open="'+esc(o.id)+'"><div class="mut">'+esc(o.byName || '')+' يقترح · '+esc(fmtWhen(o.when))+'</div><h3>'+esc(o.place)+'</h3>';
-  if (o.meet) h += '<div class="mut">نلتقي: '+esc(o.meet.n)+'</div>';
-  h += '<div class="avs">'+yes.slice(0, 6).map(m => '<div class="p">'+avatar(m, true, '', '<span class="hand">'+handSvg+'</span>')+esc(m.name)+'</div>').join('')+'</div>';
+  const mine = myMem && myMem.hands ? myMem.hands[o.id] : null, v = o.venue ? vById(o.venue) : null, {yes} = hands(o), n = outUnread(o.id);
+  let h = '<div class="out next" data-open="'+esc(o.id)+'"><h3>'+esc(o.place)+'</h3><div class="mut">'+esc(fmtWhen(o.when))+(o.meet ? ' · نلتقي: '+esc(o.meet.n) : '')+'</div>';
+  h += facesRow(o, true);
   h += '<div class="st">'+esc(voteLine(o))+'</div>';
-  if (o.when - Date.now() < 3*3600000) { const arr = yes.filter(m => m.st && m.st[o.id] === 'here').length; h += '<div><span class="ochip">'+(o.when > Date.now() ? 'قريباً' : 'هسه')+' · وين صرنا؟ '+(arr ? arr+' وصلوا' : 'اضغط وشوف منو بالطريق')+'</span></div>'; }
-  if (v) h += '<div><span class="ochip">عرض المكان: '+esc(v.o)+(access().ok ? '' : ' · بالاشتراك')+'</span></div>';
   if (!mine) h += '<div class="vote"><button class="yes" data-vote="y" data-o="'+esc(o.id)+'">أرفع إيدي</button><button class="no" data-vote="n" data-o="'+esc(o.id)+'">المرة الجاية</button></div>';
   else if (mine === 'y' && v && access().ok && canQR(o)) h += '<button class="btn w qrbtn" style="margin-top:10px;background:#fff;color:var(--red)" data-qr="'+esc(o.id)+'">كود الخصم QR</button>';
-  h += '<span class="more2">'+(mine === 'y' ? 'رافع إيدك · ' : '')+'اضغط للتفاصيل: وين صرنا، الدردشة، والاتصال</span></div>';
+  const soon = o.when - Date.now() < 3*3600000, arr = yes.filter(m => m.st && m.st[o.id] === 'here').length;
+  h += '<div class="nfoot"><button class="nchat" data-chat="'+esc(o.id)+'">'+chatSvg+'الدردشة'+(n ? ' <span class="unread">'+n+'</span>' : '')+'</button><button class="nwhere" data-open="'+esc(o.id)+'">'+(soon ? 'وين صرنا؟'+(arr ? ' '+arr+' وصلوا' : '') : 'التفاصيل')+'</button></div></div>';
   return h;
 }
 function rowCard(o) {
@@ -3045,20 +3125,20 @@ function drawGroup() {
   if (fam) {
     const ap = approved(), pe = pending();
     h += '<div class="card"><div class="row"><h3 style="flex:1;margin:0">أفراد العائلة</h3><span class="badge'+(FAM.plan ? '' : ' wait')+'">'+(FAM.plan ? 'الباقة شغالة' : 'بدون باقة')+'</span></div><div class="mut" style="margin:6px 0">'+ap.length+' من 7 معتمدين.</div>';
-    ap.forEach(m => { h += '<div class="mem">'+avatar(m)+'<div class="n">'+esc(m.name)+(m.id === ME ? ' (إنت)' : '')+'<small>'+esc(m.id === FAM.owner ? 'رب الأسرة' : (m.rel || ''))+'</small></div>'+callBtn(m)+(head && m.id !== ME ? '<button class="btn ghost" style="min-height:38px;padding:0 10px;font-size:calc(11px * var(--fs,1))" data-own="'+esc(m.id)+'">اجعله رب الأسرة</button><button class="btn ghost" style="min-height:38px;padding:0 12px" data-rm="'+esc(m.id)+'">إزالة</button>' : '')+'</div>'; });
+    ap.forEach(m => { h += '<div class="mem">'+avatar(m)+'<div class="n">'+esc(m.name)+(m.id === ME ? ' (إنت)' : '')+'<small>'+esc(m.id === FAM.owner ? 'رب الأسرة' : (m.rel || ''))+'</small></div>'+callBtn(m)+(head && m.id !== ME ? '<button class="btn ghost" style="min-height:38px;padding:0 12px" data-edm="'+esc(m.id)+'">تعديل</button>' : '')+'</div>'; });
     if (pe.length) {
       h += '<div class="mut" style="margin-top:10px">بانتظار موافقة رب الأسرة</div>';
       pe.forEach(m => { const c = '';
         const hint = m.phoneV ? 'رقمه مؤكد: '+esc(m.phone || '') : 'تأكد منه قبل الموافقة';
         h += '<div class="mem">'+avatar(m)+'<div class="n">'+esc(m.name)+'<small>يگول إنه '+esc(m.rel || 'من العائلة')+'<br><span class="'+(m.phoneV ? 'ok' : '')+'">'+hint+'</span></small></div>'+
-          (head ? '<button class="btn palm" style="min-height:38px;padding:0 12px" data-ap="'+esc(m.id)+'">موافقة</button><button class="btn ghost" style="min-height:38px;padding:0 10px" data-rm="'+esc(m.id)+'">رفض</button>' : '<span class="badge wait">بالانتظار</span>')+'</div>'; });
+          (head ? '<button class="btn palm" style="min-height:38px;padding:0 12px" data-ap="'+esc(m.id)+'">موافقة</button><button class="btn ghost" style="min-height:38px;padding:0 10px" data-edm="'+esc(m.id)+'">تعديل</button><button class="btn ghost" style="min-height:38px;padding:0 10px" data-rm="'+esc(m.id)+'">رفض</button>' : '<span class="badge wait">بالانتظار</span>')+'</div>'; });
     }
     h += '</div>';
   } else {
     const subs = MEM.filter(m => m.plan === 'friends');
     h += '<div class="card"><div class="row"><h3 style="flex:1;margin:0">أفراد الشلة</h3><span class="badge'+(subs.length >= 3 ? '' : ' wait')+'">'+subs.length+' من 3 على الأقل</span></div>'+
       '<div class="mut" style="margin-top:6px">العروض تتفعل لما يشترك 3 من الشلة، وكل واحد يدفع اشتراكه.</div>'+
-      MEM.map(m => '<div class="mem">'+avatar(m, true)+'<div class="n">'+esc(m.name)+(m.id === ME ? ' (إنت)' : '')+'</div>'+callBtn(m)+(head && m.id !== ME ? '<button class="btn ghost" style="min-height:36px;padding:0 10px;font-size:calc(11px * var(--fs,1))" data-own="'+esc(m.id)+'">اجعله صاحب الشلة</button>' : '')+'<span class="badge'+(m.plan === 'friends' ? '' : ' wait')+'">'+(m.plan === 'friends' ? 'مشترك' : 'مجاني')+'</span></div>').join('')+'</div>';
+      MEM.map(m => '<div class="mem">'+avatar(m, true)+'<div class="n">'+esc(m.name)+(m.id === ME ? ' (إنت)' : '')+'</div>'+callBtn(m)+(head && m.id !== ME ? '<button class="btn ghost" style="min-height:36px;padding:0 12px" data-edm="'+esc(m.id)+'">تعديل</button>' : '')+'<span class="badge'+(m.plan === 'friends' ? '' : ' wait')+'">'+(m.plan === 'friends' ? 'مشترك' : 'مجاني')+'</span></div>').join('')+'</div>';
   }
   $('grBody').innerHTML = h;
   $('grFoot').innerHTML = '<button class="btn ghost w" style="margin-top:10px" data-act="leave">مغادرة '+(fam ? 'حساب العائلة' : 'الشلة')+'</button>';
@@ -3312,6 +3392,7 @@ document.addEventListener('click', e => {
   if (t.dataset.st) return setStatus(t.dataset.o, t.dataset.st);
   if (t.dataset.ap) return approve(t.dataset.ap);
   if (t.dataset.own) { if (t.dataset.sure) transferOwner(t.dataset.own); else { t.dataset.sure = 1; t.textContent = 'للتأكيد اضغط مرة ثانية'; } return; }
+  if (t.dataset.edm) return openEdm(t.dataset.edm);
   if (t.dataset.rm) { if (t.dataset.sure) removeMember(t.dataset.rm); else { t.dataset.sure = 1; t.textContent = 'للتأكيد اضغط مرة ثانية'; } return; }
   if (t.dataset.qr) { $('mOutDet').classList.remove('on'); return openRedeem(t.dataset.qr); }
   if (t.dataset.start) { $('mStart').classList.remove('on'); if (t.dataset.start === 'code') openCode(); else openNew(t.dataset.start); return; }
@@ -3322,7 +3403,7 @@ document.addEventListener('click', e => {
   if (t.dataset.emo && t.closest('.emos')) { setPic({av: t.dataset.emo, photo: ''}); return; }
   if (t.dataset.lang) { S.lang = t.dataset.lang; save(); applyLang(); render(); return; }
   if (t.dataset.call) { $('mCallO').classList.remove('on'); return openCall(t.dataset.call); }
-  if (t.dataset.chat && t.closest('.otools')) { $('mOutDet').classList.remove('on'); return openChat(t.dataset.chat); }
+  if (t.dataset.chat && (t.closest('.otools') || t.closest('.next'))) { $('mOutDet').classList.remove('on'); return openChat(t.dataset.chat); }
   if (t.dataset.dm) { $('mOutDet').classList.remove('on'); $('mGroup').classList.remove('on'); return openDM(t.dataset.dm); }
   if (t.dataset.callo) { $('mOutDet').classList.remove('on'); return openCallOuting(t.dataset.callo); }
   if (t.dataset.th && t.closest('#fTheme')) { S.theme = t.dataset.th; save(); render(); return; }
@@ -3344,7 +3425,10 @@ document.addEventListener('click', e => {
   else if (a === 'newOut') openNewOut();
   else if (a === 'biz') openBiz();
   else if (a === 'unpin') { chatO = ''; drawPin(); }
-  else if (a === 'chatClose') { $('mChat').classList.remove('on'); const wasDM = chatDM; chatO = null; chatDM = null; closeDMSub(); $('chIn').blur(); render(); if (wasDM) openDMs(); }
+  else if (a === 'edmSave') saveEdm();
+  else if (a === 'edmClose') { $('mEdm').classList.remove('on'); edmId = null; }
+  else if (a === 'editCancel') { setEditing(null); }
+  else if (a === 'chatClose') { msgMenu = null; editing = null; $('chEdit').hidden = true; $('chIn').value = ''; $('mChat').classList.remove('on'); const wasDM = chatDM; chatO = null; chatDM = null; closeDMSub(); $('chIn').blur(); render(); if (wasDM) openDMs(); }
   else if (a === 'dms') openDMs();
   else if (a === 'otpStart') otpStart();
   else if (a === 'doUpdate') applyUpdate();
@@ -3825,7 +3909,7 @@ const EN = {
 'صوّت':'Vote',
 'محد رفع إيده بعد':'No hands raised yet',
 'رافعين إيدهم':'hands raised',
-'اضغط للتفاصيل: وين صرنا، الدردشة، والاتصال':'Tap for details: where we are, chat and call',
+'الدردشة':'Chat','التفاصيل':'Details','✓ رافع إيدي':'✓ I\'m in','✓ المرة الجاية':'✓ Next time',
 'رافع إيدك · ':'You are coming · ',
 'عرض المكان: ':'Offer here: ',
 ' · بالاشتراك':' · with a plan',

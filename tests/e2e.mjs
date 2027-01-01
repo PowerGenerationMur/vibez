@@ -72,6 +72,36 @@ const pid = pairRow.path.split('/')[1];
 ok(await call(evil, 'GET', 'dm/' + pid) === 403 && (await worker.fetch(new Request('https://x/api/col?c=' + encodeURIComponent('dm/' + pid + '/c'), { headers: { 'x-vz-key': evil } }), env)).status === 403, 'a stranger cannot read a private chat');
 const lst = await (await worker.fetch(new Request('https://x/api/col?c=dm', { headers: { 'x-vz-key': evil } }), env)).json();
 ok(Array.isArray(lst.docs) && lst.docs.length === 0, 'a stranger\'s inbox is empty');
+// edit and delete own messages (15 minutes, checked by the server)
+{
+  const kH = H.w.localStorage.getItem('vibez.key'), kS = S.w.localStorage.getItem('vibez.key');
+  const meId0 = (await (await worker.fetch(new Request('https://x/api/me', { headers: { 'x-vz-key': kH } }), env)).json()).id;
+  const mrow = () => sq.prepare(`SELECT path, data FROM docs WHERE parent='${pairRow.path}/c'`).all().filter(r => JSON.parse(r.data).by === meId0);
+  const first = mrow()[0], mp = first.path, md = JSON.parse(first.data);
+  ok(typeof md.st === 'number' && Math.abs(md.st - Date.now()) < 60000, 'server stamps when the message arrived');
+  H.click(H.d.querySelector('#chList .msg.me p')); H.click(H.d.querySelector('#chList [data-medit]'));
+  H.d.getElementById('chIn').value = 'هلا ابني شلونك'; H.click(H.d.getElementById('chSend')); await sleep(600);
+  const ed = JSON.parse(sq.prepare('SELECT data FROM docs WHERE path = ?').get(mp).data);
+  ok(ed.text === 'هلا ابني شلونك' && ed.ed && ed.st === md.st && ed.t === md.t, 'head edits the message on the server, time kept');
+  ok(await call(kS, 'PUT', mp, JSON.stringify(Object.assign({}, ed, { by: S.w.__id, text: 'x' }))) === 403 && await call(kS, 'DELETE', mp) === 403, 'the other person cannot edit or delete it');
+  await sleep(4600);
+  ok(/هلا ابني شلونك/.test(S.d.getElementById('chList').textContent) && /معدّلة/.test(S.d.getElementById('chList').textContent) && ![...S.d.querySelectorAll('#chList .msg[data-mid]')].some(x => /شلونك/.test(x.textContent)), 'second phone sees the edit, marked edited, with no edit buttons');
+  H.d.getElementById('chIn').value = 'غلط'; H.click(H.d.getElementById('chSend')); await sleep(600);
+  ok(mrow().length === 2, 'second message saved');
+  const bubbles = [...H.d.querySelectorAll('#chList .msg.me')]; H.click(bubbles[1].querySelector('p')); H.click(H.d.querySelector('#chList [data-mdel]')); await sleep(600);
+  ok(mrow().length === 1, 'delete removes it from the server');
+  await sleep(4600);
+  ok(!/غلط/.test(S.d.getElementById('chList').textContent) && S.d.querySelectorAll('#chList .msg').length === 2, 'gone from the other phone too, with no trace');
+  const meta = JSON.parse(sq.prepare('SELECT data FROM docs WHERE path = ?').get(pairRow.path).data);
+  ok(meta.last && meta.last.x !== 'غلط', 'inbox preview drops the deleted message');
+  // the window
+  const old = Object.assign({}, ed); old.st = Date.now() - 16 * 60 * 1000; sq.prepare('UPDATE docs SET data = ? WHERE path = ?').run(JSON.stringify(old), mp);
+  ok(await call(kH, 'PUT', mp, JSON.stringify(Object.assign({}, old, { text: 'late edit' }))) === 403 && await call(kH, 'DELETE', mp) === 403, 'after 15 minutes the server refuses edit and delete');
+  const meId = (await (await worker.fetch(new Request('https://x/api/me', { headers: { 'x-vz-key': kH } }), env)).json()).id;
+  ok(await call(kH, 'PUT', 'dm/' + pid + '/c/forged1', JSON.stringify({ by: 'someoneelse', text: 'hi', t: Date.now() })) === 403, 'nobody can send as someone else');
+  const fp = 'fams/' + code + '/c/e2emsg1';
+  ok(await call(kH, 'PUT', fp, JSON.stringify({ by: meId, text: 'نطلع 7', t: Date.now(), o: 'x' })) === 200 && await call(kH, 'PUT', fp, JSON.stringify({ by: meId, text: 'نطلع 8', t: Date.now(), o: 'x' })) === 200 && await call(kS, 'DELETE', fp) === 403 && await call(kH, 'DELETE', fp) === 200, 'outing chat: sender edits and deletes, others cannot');
+}
 // phone code on WhatsApp (the WhatsApp call is faked here)
 {
   let sentTo = '', sentCode = ''; const realFetch = globalThis.fetch;
@@ -94,5 +124,33 @@ const vr = await worker.fetch(new Request('https://x/version.json'), env);
 ok(vr.headers.get('cache-control') === 'no-store', 'version file is never cached');
 const hr = await worker.fetch(new Request('https://x/'), env);
 ok(/no-cache/.test(hr.headers.get('cache-control') || ''), 'the page is always checked for a newer copy');
+{
+  const kH = H.w.localStorage.getItem('vibez.key'), kS = S.w.localStorage.getItem('vibez.key');
+  const meId = (await (await worker.fetch(new Request('https://x/api/me', { headers: { 'x-vz-key': kH } }), env)).json()).id;
+  H.click(H.d.querySelector('[data-act="chatClose"]')); H.d.getElementById('mDM').classList.remove('on');
+  // the head renames a member, changes their relation, and removes them
+  const sId = (await (await worker.fetch(new Request('https://x/api/me', { headers: { 'x-vz-key': kS } }), env)).json()).id;
+  H.click(H.d.querySelector('#homeTop [data-act="group"]')); await sleep(100);
+  H.click(H.d.querySelector('#grBody [data-edm="' + sId + '"]'));
+  ok(H.d.getElementById('mEdm').classList.contains('on'), 'head opens the member');
+  H.d.getElementById('edmName').value = 'علاوي'; H.d.getElementById('edmRel').value = 'ابني الچبير'; H.click(H.d.querySelector('[data-act="edmSave"]')); await sleep(600);
+  const sm = () => JSON.parse(sq.prepare('SELECT data FROM docs WHERE path = ?').get('fams/' + code + '/m/' + sId).data);
+  ok(sm().nick === 'علاوي' && sm().rel === 'ابني الچبير' && sm().name === 'علي', 'head renamed the member and set the relation on the server');
+  const mine = sm(); delete mine.nick; mine.rel = 'ابن'; mine.rel = 'غير';
+  ok(await call(kS, 'PUT', 'fams/' + code + '/m/' + sId, JSON.stringify(mine)) === 200 && sm().nick === 'علاوي' && sm().rel === 'ابني الچبير', 'the member saving their own record keeps the head\'s name and relation');
+  const hm = JSON.parse(sq.prepare('SELECT data FROM docs WHERE path = ?').get('fams/' + code + '/m/' + meId).data);
+  ok(await call(kS, 'PUT', 'fams/' + code + '/m/' + meId, JSON.stringify(Object.assign({}, hm, { nick: 'x' }))) === 403, 'a member cannot rename the head');
+  ok(await call(kH, 'PUT', 'fams/' + code + '/m/' + sId, JSON.stringify(Object.assign({}, sm(), { phoneV: true, plan: 'friends' }))) === 403, 'the head can only change the name and relation');
+  await sleep(4600);
+  ok(/علاوي/.test(S.d.body.textContent + H.d.getElementById('grBody').textContent), 'the new name shows');
+  H.click(H.d.querySelector('[data-act="grClose"]')); H.click(H.d.querySelector('#homeTop [data-act="group"]')); await sleep(50);
+  H.click(H.d.querySelector('#grBody [data-edm="' + sId + '"]'));
+  H.click(H.d.querySelector('#edmBody [data-rm="' + sId + '"]')); await sleep(300);
+  ok(!!sq.prepare('SELECT 1 FROM docs WHERE path = ?').get('fams/' + code + '/m/' + sId), 'removal waits for a second tap');
+  H.click(H.d.querySelector('#edmBody [data-rm="' + sId + '"]')); await sleep(600);
+  ok(!sq.prepare('SELECT 1 FROM docs WHERE path = ?').get('fams/' + code + '/m/' + sId), 'head removed the member on the server');
+  await sleep(4600);
+  ok(/شال عضويتك/.test(S.d.getElementById('banner').textContent), 'the removed member gets told with a notification');
+}
 ok(H.errors.length === 0 && S.errors.length === 0, 'no script errors ' + H.errors.concat(S.errors).join('|'));
 console.log(fails ? 'FAILED ' + fails : 'ALL PASSED'); process.exit(fails ? 1 : 0);

@@ -57,8 +57,10 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
   click(N.w, qs(N, '#oSug button[data-i="0"]')); click(N.w, qs(N, '#oDay button[data-d="1"]')); click(N.w, N.d.getElementById('oGo')); await sleep(300);
   const nx = qs(N, '#famBody .next');
   ok(!!nx && /الطلعة الجاية/.test(RAW(N, 'famBody')) && /شواية/.test(nx.textContent), 'next outing is the big card');
-  ok(!qs(N, '#famBody .next .otools') && /رافع إيدك/.test(RAW(N, 'famBody')) && /1 من 1/.test(RAW(N, 'famBody')), 'next card: who is coming, tools moved to details (creator counted as coming)');
-  click(N.w, qs(N, '#famBody .next')); ok(N.d.getElementById('mOutDet').classList.contains('on') && !!qs(N, '#odBody .otools [data-chat]') && !!qs(N, '#odBody .sbar [data-del]') && !!qs(N, '#odBody .sbar .sback'), 'tapping the card opens details: back and cancel in the top bar, chat and call inside');
+  ok(!qs(N, '#famBody .next [data-callo]') && !!qs(N, '#famBody .next .nfoot [data-chat]') && /1 من 1/.test(RAW(N, 'famBody')) && !/الاتصال/.test(nx.textContent), 'next card: short, who is coming, chat shortcut, no call');
+  ok(N.d.querySelectorAll('#famBody .next .avs .p').length === 1, 'next card shows every member face');
+  click(N.w, qs(N, '#famBody .next')); ok(N.d.getElementById('mOutDet').classList.contains('on') && !!qs(N, '#odBody .otools [data-chat]') && !!qs(N, '#odBody .sbar [data-del]') && !!qs(N, '#odBody .sbar .sback'), 'tapping the card opens details: back and cancel in the top bar, chat no call, title not repeated');
+  ok(!qs(N, '#odBody .out h3') && !qs(N, '#odBody [data-callo]') && /✓ رافع إيدي/.test(T(N, 'odBody')), 'details: no repeated name, raised hand button shows a tick');
   await new Promise(r => setTimeout(r, 30)); ok(N.d.documentElement.classList.contains('lock'), 'page behind is frozen while a sheet is open');
   click(N.w, qs(N, '[data-act="odClose"]')); ok(!N.d.getElementById('mOutDet').classList.contains('on'), 'details close');
   await new Promise(r => setTimeout(r, 30)); ok(!N.d.documentElement.classList.contains('lock'), 'page unfrozen after closing');
@@ -72,9 +74,9 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
   ok(N.d.getElementById('mGroup').classList.contains('on') && /أفراد العائلة/.test(T(N, 'grBody')) && /1 من 7/.test(T(N, 'grBody')) && !!qs(N, '#grBody [data-act="invite"]') && !!qs(N, '#grBody .sbar .sback'), 'group sheet: back button on top, members, limit, invite');
   click(N.w, qs(N, '[data-act="grClose"]'));
   // chat entry: one on home
-  ok(!N.d.querySelector('#v-home [data-chat]') && !!qs(N, '#homeTop [data-act="dms"]') && !!qs(N, '#v-home #contacts .card') && N.d.getElementById('contacts').compareDocumentPosition(N.d.getElementById('nearBox')) & 4, 'home: private chats icon, contacts list before the offers');
+  ok(![...N.d.querySelectorAll('#v-home [data-chat]')].some(b => !b.closest('.next')) && !!qs(N, '#homeTop [data-act="dms"]') && !!qs(N, '#v-home #contacts .card') && N.d.getElementById('contacts').compareDocumentPosition(N.d.getElementById('nearBox')) & 4, 'home: private chats icon, contacts list before the offers');
   click(N.w, qs(N, '#famBody [data-act="newOut"]')); ok(N.d.querySelectorAll('#oHr option').length === 12 && !!qs(N, '#oAP [data-ap="pm"].on') && N.d.getElementById('oTime').value === '19:00', 'outing time picker is 12-hour (7 PM)'); click(N.w, qs(N, '#oAP [data-ap="am"]')); ok(N.d.getElementById('oTime').value === '07:00', 'AM switch works'); N.d.getElementById('mOut').classList.remove('on');
-  ok([...N.d.querySelectorAll('.modal')].filter(m => m.id !== 'mOnb' && m.id !== 'mOutDet' && m.id !== 'mGroup' && m.id !== 'mVenue').every(m => m.querySelector('.sbar .sback')), 'every sheet has a back button at the top');
+  ok([...N.d.querySelectorAll('.modal')].filter(m => m.id !== 'mOnb' && m.id !== 'mOutDet' && m.id !== 'mGroup' && m.id !== 'mVenue' && m.id !== 'mEdm').every(m => m.querySelector('.sbar .sback')), 'every sheet has a back button at the top');
   // offers page shows plan state
   nav(N, 'offers'); ok(/مجاني · العروض تنفتح بالاشتراك/.test(T(N, 'planPill')), 'offers page says the plan state');
   click(N.w, N.d.getElementById('planPill')); await sleep(50); ok(N.d.getElementById('v-me').classList.contains('on'), 'plan line goes to plans');

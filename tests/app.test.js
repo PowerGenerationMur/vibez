@@ -110,7 +110,9 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   nav(H, 'fam'); await sleep(50);
   let rb = qs(H, '[data-rm="fake"]'); click(H.w, rb); click(H.w, qs(H, '[data-rm="fake"]')); await sleep(300);
   ok(!/سامر/.test(T(H, 'famBody')), 'fake rejected');
-  click(H.w, qs(H, '[data-rm="wife"]')); click(H.w, qs(H, '[data-rm="wife"]')); await sleep(300);
+  click(H.w, qs(H, '[data-edm="wife"]')); ok(H.d.getElementById('mEdm').classList.contains('on') && !!qs(H, '#edmBody [data-rm="wife"]'), 'head opens a member to edit or remove');
+  click(H.w, qs(H, '#edmBody [data-rm="wife"]')); ok([...store.keys()].some(k => k === 'fams/' + fcode + '/m/wife'), 'remove asks to confirm first');
+  click(H.w, qs(H, '#edmBody [data-rm="wife"]')); await sleep(300);
   const N = await open('niece', 'نور', 'بنت'); await join(N, fcode, 'نور مرتضى علي', 'بنت');
   nav(H, 'fam'); await sleep(50); click(H.w, qs(H, '[data-ap="niece"]')); await sleep(100);
   await sleep(200); ok(/3 من 7 معتمدين/.test(T(H, 'famBody')), 'no swap lock: new member approved right after a removal');
@@ -196,7 +198,7 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   click(H.w, qs(H, '#fTheme button[data-th="auto"]')); ok(['on','off'].includes(H.d.body.dataset.dark), 'auto mode set');
   // in-app chat and calling from an outing
   nav(H, 'fam'); await sleep(100); det(H);
-  const oc = qs(H, '#odBody .otools [data-chat]'); ok(!!oc && !!qs(H, '#odBody .otools [data-callo]'), 'outing details have chat and call buttons');
+  const oc = qs(H, '#odBody .otools [data-chat]'); ok(!!oc && !qs(H, '#odBody [data-callo]') && !qs(H, '#odBody .callb, #odBody [data-call]'), 'outing details: chat only, no call buttons');
   const oid = oc.dataset.chat;
   click(H.w, oc); ok(H.d.getElementById('mChat').classList.contains('on') && /دردشة طلعة/.test(T(H, 'chTitle')), 'outing button opens that outing\'s own chat');
   H.d.getElementById('chIn').value = 'نطلع الساعة 7 لو 8؟'; click(H.w, H.d.getElementById('chSend')); await sleep(200);
@@ -216,16 +218,22 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   ok(H.d.getElementById('mChat').classList.contains('on') && /خاصة/.test(T(H, 'chSub')), 'opens a private chat');
   H.d.getElementById('chIn').value = 'هلا ابني'; H.d.getElementById('chSend').dispatchEvent(new H.w.Event('touchend', {bubbles: true, cancelable: true})); H.d.getElementById('chSend').dispatchEvent(new H.w.MouseEvent('click', {bubbles: true})); await sleep(250);
   ok(H.d.querySelectorAll('#chList .msg.me').length === 1 && /هلا ابني/.test(T(H, 'chList')) && H.d.getElementById('chIn').value === '', 'tap send on a phone: message shows at once, sent once, box cleared');
+  // edit and delete your own message
+  click(H.w, qs(H, '#chList .msg.me p')); ok(!!qs(H, '#chList .mact [data-medit]') && !!qs(H, '#chList .mact [data-mdel]'), 'tap own message: edit and delete');
+  click(H.w, qs(H, '#chList [data-medit]')); ok(!H.d.getElementById('chEdit').hidden && H.d.getElementById('chIn').value === 'هلا ابني', 'edit puts the text back in the box');
+  await sleep(850); H.d.getElementById('chIn').value = 'هلا ابني شلونك'; click(H.w, H.d.getElementById('chSend')); await sleep(200);
+  ok(/هلا ابني شلونك/.test(T(H, 'chList')) && /معدّلة/.test(T(H, 'chList')) && H.d.querySelectorAll('#chList .msg.me').length === 1 && H.d.getElementById('chEdit').hidden, 'edit saved in place, marked edited');
+  H.d.getElementById('chIn').value = 'غلط'; click(H.w, H.d.getElementById('chSend')); await sleep(200);
+  const mids = [...H.d.querySelectorAll('#chList .msg.me')]; click(H.w, mids[1].querySelector('p')); click(H.w, qs(H, '#chList [data-mdel]')); await sleep(200);
+  ok(H.d.querySelectorAll('#chList .msg.me').length === 1 && !/غلط/.test(T(H, 'chList')) && !/انمسحت|محذوفة/.test(T(H, 'chList')), 'delete removes it with no trace');
   click(H.w, qs(H, '[data-act="chatClose"]')); H.d.getElementById('mDM').classList.remove('on');
   ok([...store.keys()].filter(k => /^dm\/[^/]+\/c\//.test(k)).length === 1 && [...store.keys()].some(k => /^dm\/[^/]+$/.test(k)), 'private message stored in its own conversation');
   await sleep(100); nav(SON, 'home'); await sleep(50);
     ok(/1/.test(T(SON, 'homeTop')), 'the other person sees an unread private chat');
-  click(SON.w, qs(SON, '#homeTop .gchat')); ok(/هلا ابني/.test(T(SON, 'dmList')), 'inbox shows the last message');
-  click(SON.w, qs(SON, '#dmList [data-dm]')); await sleep(80); ok(/هلا ابني/.test(T(SON, 'chList')) && !/نطلع الساعة/.test(T(SON, 'chList')), 'private chat shows only private messages');
+  click(SON.w, qs(SON, '#homeTop .gchat')); ok(/هلا ابني شلونك/.test(T(SON, 'dmList')), 'inbox shows the last message (edited)');
+  click(SON.w, qs(SON, '#dmList [data-dm]')); await sleep(80); ok(/هلا ابني شلونك/.test(T(SON, 'chList')) && !/غلط/.test(T(SON, 'chList')) && !/نطلع الساعة/.test(T(SON, 'chList')) && !qs(SON, '#chList [data-mid]'), 'other side sees the edit, not the deleted one, and cannot edit it');
   click(SON.w, qs(SON, '[data-act="chatClose"]')); SON.d.getElementById('mDM').classList.remove('on');
   ok([...store.keys()].filter(k => k.startsWith('fams/' + fcode + '/c/')).length === 2, 'outing messages stored in the group');
-  det(H); click(H.w, qs(H, '#odBody .otools [data-callo]')); ok(H.d.getElementById('mCallO').classList.contains('on') && H.d.querySelectorAll('#coList .mem').length >= 1, 'outing call list opens');
-  H.d.getElementById('mCallO').classList.remove('on');
   // top tabs: family / shilla
   ok(!!qs(H, '#modeTabs button[data-m="family"].on') && !qs(H, '#fMode'), 'tabs at top, family active, no switch in settings');
   click(H.w, H.d.getElementById('famSw')); ok(!/شلة جديدة/.test(T(H, 'swList')), 'family side hides shilla items in switcher'); H.d.getElementById('mSw').classList.remove('on');
@@ -309,8 +317,8 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   click(H.w, qs(H, '[data-act="leave"]')); click(H.w, qs(H, '[data-act="leave"]')); await sleep(100);
   ok(/حوّل رب الأسرة/.test(T(H, 'toast')) && /عائلة أبو علي/.test(T(H, 'famBody')), 'head cannot leave a family with members');
   // removed member is dropped locally and cannot write themselves back
-  click(H.w, qs(H, '[data-rm="niece"]')); click(H.w, qs(H, '[data-rm="niece"]')); await sleep(300);
-  ok(/انشالت عضويتك/.test(T(N, 'toast')) && !store.has('fams/' + fcode + '/m/niece'), 'removed member is told and not re-added');
+  click(H.w, qs(H, '[data-edm="niece"]')); click(H.w, qs(H, '#edmBody [data-rm="niece"]')); click(H.w, qs(H, '#edmBody [data-rm="niece"]')); await sleep(300);
+  ok(/شال عضويتك/.test(N.d.body.textContent) && !store.has('fams/' + fcode + '/m/niece'), 'removed member is told and not re-added');
   ok(!((JSON.parse(N.w.localStorage.getItem('vibez.v1') || '{}').groups) || []).some(g => g.code === fcode), 'removed member no longer lists the family');
   // double tap on create makes one group
   const DT = await open('dtap', 'مستخدم', null, 'friends'); nav(DT, 'home'); await sleep(50);
