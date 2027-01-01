@@ -239,7 +239,7 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
 
   // ===== new batch =====
   // logo: only the word dots move
-  ok(H.d.querySelectorAll('header .bx .bd').length === 7 && H.d.querySelectorAll('header .bx .bt').length === 1 && H.d.querySelectorAll('header .en.vz .z').length === 3 && !H.d.querySelector('header .wmk'), 'header logo: ڤايبز + tagline inside the box, dots animated, Vibezzz with 3 moving z');
+  ok(H.d.querySelectorAll('header .vx .vd').length === 7 && H.d.querySelectorAll('header .vwm .vd').length === 7 && /جوّي وأجوائي/.test(H.d.querySelector('header .vtg').textContent) && H.d.querySelector('header .en.vz').textContent === 'VibezzZ' && H.d.querySelectorAll('header .en.vz .z').length === 3, 'header logo: purple mark and peach wordmark with 7 moving dots each, tagline, VibezzZ with 3 rising z');
   // onboarding: name, phone, photo, save only
   const NB = await open('newbie'); 
   ok(!NB.d.getElementById('oMode') && !NB.d.getElementById('oRole') && !!NB.d.getElementById('oPhone') && /احفظ/.test(T(NB, 'onbGo')) && !!qs(NB, '#mOnb [data-act="pickAv"]'), 'onboarding: photo, avatar button, name, phone, save');

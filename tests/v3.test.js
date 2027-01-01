@@ -124,7 +124,7 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
   ok(/Next outing|Post an outing|No outing coming up/.test(RAW(N, 'famBody')) && /شلة الجمعة/.test(T(N, 'homeTop')), 'English covers the new home, group names untouched');
   // v4: header, settings, developer page, avatar tile, swipes, intro
   click(N.w, qs(N, '#fLang [data-lang="ar"]')); await sleep(50);
-  ok(/ڤايبز/.test(qs(N, 'header .hname').textContent) && !!qs(N, 'header [data-act="settings"]'), 'app name beside the logo and a settings button in the header');
+  ok(!!qs(N, 'header .hname .vwm') && /VibezzZ/.test(qs(N, 'header .hname').textContent) && !!qs(N, 'header [data-act="settings"]'), 'app name beside the logo and a settings button in the header');
   click(N.w, qs(N, 'header [data-act="settings"]')); ok(N.d.getElementById('mSet').classList.contains('on') && /تفعيل الإشعارات/.test(T(N, 'mSet')) && /تفعيل صوت النغمة للتطبيق/.test(T(N, 'mSet')) && /إظهار رقم هاتفي/.test(T(N, 'mSet')), 'settings page with the new names');
   click(N.w, qs(N, '#mSet [data-act="dev"]')); ok(N.d.getElementById('mDev').classList.contains('on') && N.d.querySelectorAll('#stars button').length === 5, 'developer page with five stars');
   click(N.w, qs(N, '#stars [data-star="4"]')); await sleep(50); ok(N.d.querySelectorAll('#stars button.on').length === 4 && /شكراً/.test(T(N, 'rateNote')), 'rating fills four stars and thanks');
