@@ -79,7 +79,8 @@ ok(Array.isArray(lst.docs) && lst.docs.length === 0, 'a stranger\'s inbox is emp
   const mrow = () => sq.prepare(`SELECT path, data FROM docs WHERE parent='${pairRow.path}/c'`).all().filter(r => JSON.parse(r.data).by === meId0);
   const first = mrow()[0], mp = first.path, md = JSON.parse(first.data);
   ok(typeof md.st === 'number' && Math.abs(md.st - Date.now()) < 60000, 'server stamps when the message arrived');
-  H.click(H.d.querySelector('#chList .msg.me p')); H.click(H.d.querySelector('#chList [data-medit]'));
+  const hold = async el => { el.dispatchEvent(new H.w.MouseEvent('mousedown', { bubbles: true, clientX: 5, clientY: 5 })); await sleep(700); el.dispatchEvent(new H.w.MouseEvent('mouseup', { bubbles: true })); };
+  await hold(H.d.querySelector('#chList .msg.me p')); H.click(H.d.querySelector('#msgPop [data-medit]')); await sleep(100);
   H.d.getElementById('chIn').value = 'هلا ابني شلونك'; H.click(H.d.getElementById('chSend')); await sleep(600);
   const ed = JSON.parse(sq.prepare('SELECT data FROM docs WHERE path = ?').get(mp).data);
   ok(ed.text === 'هلا ابني شلونك' && ed.ed && ed.st === md.st && ed.t === md.t, 'head edits the message on the server, time kept');
@@ -88,7 +89,7 @@ ok(Array.isArray(lst.docs) && lst.docs.length === 0, 'a stranger\'s inbox is emp
   ok(/هلا ابني شلونك/.test(S.d.getElementById('chList').textContent) && /معدّلة/.test(S.d.getElementById('chList').textContent) && ![...S.d.querySelectorAll('#chList .msg[data-mid]')].some(x => /شلونك/.test(x.textContent)), 'second phone sees the edit, marked edited, with no edit buttons');
   H.d.getElementById('chIn').value = 'غلط'; H.click(H.d.getElementById('chSend')); await sleep(600);
   ok(mrow().length === 2, 'second message saved');
-  const bubbles = [...H.d.querySelectorAll('#chList .msg.me')]; H.click(bubbles[1].querySelector('p')); H.click(H.d.querySelector('#chList [data-mdel]')); await sleep(600);
+  const bubbles = [...H.d.querySelectorAll('#chList .msg.me')]; await hold(bubbles[1].querySelector('p')); H.click(H.d.querySelector('#msgPop [data-mdel]')); await sleep(600);
   ok(mrow().length === 1, 'delete removes it from the server');
   await sleep(4600);
   ok(!/غلط/.test(S.d.getElementById('chList').textContent) && S.d.querySelectorAll('#chList .msg').length === 2, 'gone from the other phone too, with no trace');

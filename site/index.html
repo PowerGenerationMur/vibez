@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="3a97d71d9982";</script>
+<script>window.VZ_VERSION="b3578dc8d62f";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -126,8 +126,15 @@ body[data-mode=friends] .mtabs .pill{inset-inline-start:50%}
 .msg .tm{font-size:calc(10px * var(--fs,1));opacity:.65;margin-top:2px;text-align:end}
 .msg p{margin:0;white-space:pre-wrap;word-break:break-word}
 .msg.ed{cursor:pointer}
-.mact{display:flex;gap:6px;margin-top:6px}
-.mact button{flex:1;min-height:32px;border-radius:10px;background:rgba(255,255,255,.22);color:inherit;font-weight:600;font-size:calc(11px * var(--fs,1))}
+.msg.ed{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.msg.ed p{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.msg.held{opacity:.6}
+.msgpop{position:fixed;z-index:40;display:flex;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px;animation:popIn .14s ease-out}
+.msgpop[hidden]{display:none}
+.msgpop button{min-height:38px;padding:0 16px;border-radius:10px;background:none;color:var(--tx1,inherit);font-weight:600;font-size:calc(12px * var(--fs,1))}
+.msgpop button.del{color:var(--red)}
+.msgpop button:active{background:var(--soft)}
+@keyframes popIn{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
 .sdanger2{color:var(--red)!important;border-color:var(--red)!important}
 .chedit{display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--soft);border-top:1px solid var(--line);font-size:calc(11px * var(--fs,1))}
 .chedit span{flex:1;font-weight:600;color:var(--red)}
@@ -662,7 +669,6 @@ html.lock body{position:fixed;left:0;right:0;width:100%}
   <div class="sbar"><button class="sback" data-act="chatClose">رجوع</button><div class="stt"><b id="chTitle">الدردشة</b><small id="chSub"></small></div><span class="sact"></span></div>
   <div class="chpin" id="chPin" hidden></div>
   <div class="msgs" id="chList"></div>
-  <div class="chedit" id="chEdit" hidden><span>تعدّل رسالتك</span><button data-act="editCancel">إلغاء</button></div>
   <div class="chatbar"><input id="chIn" maxlength="500" placeholder="اكتب رسالة…" autocomplete="off"><button class="btn" id="chSend" aria-label="إرسال"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4L3 11l7 2 2 7z"/><path d="M10 13l10-9"/></svg></button></div>
 </div></div>
 <div class="modal" id="mCallO"><div class="sheet">
@@ -741,6 +747,7 @@ html.lock body{position:fixed;left:0;right:0;width:100%}
   <button class="btn ghost w" style="margin-top:8px" data-act="otpAgain" id="otpAgain">ارسل الرمز مرة ثانية</button>
 </div></div>
 <div class="modal" id="mDM"><div class="sheet"><div class="sbar"><button class="sback" data-act="dmClose">رجوع</button><div class="stt"><b>محادثاتك</b><small>خاصة بينك وبين كل شخص</small></div><span class="sact"></span></div><div id="dmList"></div></div></div>
+<div class="msgpop" id="msgPop" hidden><button data-medit="">تعديل</button><button class="del" data-mdel="">حذف</button></div>
 <div class="modal" id="mEdm"><div class="sheet"><div id="edmBody"></div></div></div>
 <div class="modal" id="mOutDet"><div class="sheet"><div id="odBody"></div></div></div>
 <input type="file" id="photoIn" accept="image/*" hidden>
@@ -2526,7 +2533,7 @@ function outTools(o) {
 function openChat(o) {
   if (!S.fam) return toast('افتح عائلة أو شلة أول.');
   const out = (OUT || []).find(x => x.id === o); if (!out) return toast('هذي الطلعة ما موجودة.');
-  closeDMSub(); chatDM = null; chatO = o; msgMenu = null; editing = null; $('chEdit').hidden = true;
+  closeDMSub(); chatDM = null; chatO = o; editing = null; closeMsgPop(); $('chIn').placeholder = 'اكتب رسالة…';
   $('chTitle').textContent = 'دردشة طلعة ' + out.place;
   $('chSub').textContent = 'للي بالطلعة كلهم · ' + fmtWhen(out.when);
   $('chPin').hidden = true;
@@ -2534,7 +2541,7 @@ function openChat(o) {
 }
 function openDM(uid) {
   if (!uid || uid === ME) return; if (!DB || !ME) return toast('المحادثات تشتغل بالنسخة الكاملة.');
-  const p = personOf(uid); closeDMSub(); chatO = null; chatDM = pairOf(ME, uid); DMMSG = null; msgMenu = null; editing = null; $('chEdit').hidden = true;
+  const p = personOf(uid); closeDMSub(); chatO = null; chatDM = pairOf(ME, uid); DMMSG = null; editing = null; closeMsgPop(); $('chIn').placeholder = 'اكتب رسالة…';
   $('chTitle').textContent = (p && p.name) || 'محادثة';
   $('chSub').textContent = 'محادثة خاصة، بس إنتم الاثنين تشوفوها';
   $('chPin').hidden = true; $('mDM').classList.remove('on');
@@ -2551,22 +2558,23 @@ function drawChat() {
   const list = chatDM ? (DMMSG || []) : (CHAT || []).filter(m => m.o === chatO);
   $('chList').innerHTML = list.length ? list.map(m => { const me = m.by === ME, d = new Date(m.t || 0);
     const can = me && canEditMsg(m);
-    return '<div class="msg'+(me ? ' me' : '')+(can ? ' ed' : '')+'"'+(can ? ' data-mid="'+esc(m.id)+'"' : '')+'>'+(me || chatDM ? '' : '<div class="w" style="color:'+esc(okColor(m.color))+'">'+esc(m.name || '')+'</div>')+'<p>'+esc(m.text)+'</p><div class="tm">'+(m.ed ? 'معدّلة · ' : '')+t12(d)+'</div>'+
-      (can && msgMenu === m.id ? '<div class="mact"><button data-medit="'+esc(m.id)+'">تعديل</button><button data-mdel="'+esc(m.id)+'">مسح</button></div>' : '')+'</div>'; }).join('')
+    return '<div class="msg'+(me ? ' me' : '')+(can ? ' ed' : '')+(editing === m.id ? ' held' : '')+'"'+(can ? ' data-mid="'+esc(m.id)+'"' : '')+'>'+(me || chatDM ? '' : '<div class="w" style="color:'+esc(okColor(m.color))+'">'+esc(m.name || '')+'</div>')+'<p>'+esc(m.text)+'</p><div class="tm">'+(m.ed ? 'معدّلة · ' : '')+t12(d)+'</div></div>'; }).join('')
     : '<div class="mut" style="text-align:center;margin:auto">'+(chatDM === null || DMMSG ? 'ماكو رسائل بعد. ابدأ السالفة.' : 'جاري التحميل…')+'</div>';
   $('chList').scrollTop = $('chList').scrollHeight;
   S.seen = Object.assign({}, S.seen || {}); S.seen[chatDM ? 'dm:'+chatDM : seenKey('o:'+chatO)] = Date.now(); save();
 }
 /* the sender can edit or delete a message for 15 minutes; the server checks the same window */
 const EDIT_MS = 15 * 60 * 1000;
-let msgMenu = null, editing = null;
+let editing = null, holdT = null, holdXY = null;
 const chatList = () => chatDM ? (DMMSG || []) : (CHAT || []);
 const canEditMsg = m => !!m && m.by === ME && Date.now() - (m.st || m.t || 0) < EDIT_MS - 5000;
 const msgPath = id => chatDM ? 'dm/'+chatDM+'/c/'+id : 'fams/'+S.fam.code+'/c/'+id;
 const msgBody = m => { const x = Object.assign({}, m); delete x.id; return x; };
 function setEditing(m) {
-  editing = m ? m.id : null; msgMenu = null;
-  $('chEdit').hidden = !m; $('chIn').value = m ? m.text : ''; drawChat(); focusChat();
+  editing = m ? m.id : null; closeMsgPop();
+  const inp = $('chIn'); inp.value = m ? m.text : ''; inp.placeholder = m ? 'عدّل رسالتك، وإذا فرّغتها ما تتغير' : 'اكتب رسالة…';
+  drawChat();
+  setTimeout(() => { try { inp.focus({preventScroll: true}); } catch(e) { inp.focus(); } if (m) { if (inp.value !== m.text) inp.value = m.text; try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch(e) {} } }, 60);
 }
 async function dmLast() {
   if (!chatDM) return;
@@ -2582,7 +2590,7 @@ async function saveEdit(text) {
   catch(e) { m.text = old; delete m.ed; drawChat(); toast('ما انحفظ التعديل. يمكن خلصت مدة الـ 15 دقيقة.'); }
 }
 async function deleteMsg(id) {
-  msgMenu = null; if (editing === id) setEditing(null);
+  closeMsgPop(); if (editing === id) setEditing(null);
   const list = chatList(), m = list.find(x => x.id === id); if (!m) return;
   if (!canEditMsg(m)) { drawChat(); return toast('خلصت مدة المسح، 15 دقيقة بعد الإرسال.'); }
   if (chatDM) DMMSG = DMMSG.filter(x => x.id !== id); else CHAT = CHAT.filter(x => x.id !== id);
@@ -2590,15 +2598,38 @@ async function deleteMsg(id) {
   try { await DB.doc(msgPath(id)).delete(); await dmLast(); }
   catch(e) { if (chatDM) DMMSG = (DMMSG || []).concat([m]).sort((a, b) => a.t - b.t); else CHAT = (CHAT || []).concat([m]).sort((a, b) => a.t - b.t); drawChat(); toast('ما انمسحت. يمكن خلصت مدة الـ 15 دقيقة.'); }
 }
-$('chList').addEventListener('click', e => {
-  const b = e.target.closest('button');
-  if (b && b.dataset.medit) { const m = chatList().find(x => x.id === b.dataset.medit); if (m && canEditMsg(m)) setEditing(m); return; }
-  if (b && b.dataset.mdel) return deleteMsg(b.dataset.mdel);
-  const bub = e.target.closest('.msg[data-mid]');
-  msgMenu = bub && msgMenu !== bub.dataset.mid ? bub.dataset.mid : null; drawChat();
+/* hold your own message for a moment: a small popup with edit and delete */
+const HOLD_MS = 600;
+function closeMsgPop() { const p = $('msgPop'); if (p) p.hidden = true; }
+function openMsgPop(bub) {
+  const m = chatList().find(x => x.id === bub.dataset.mid); if (!m || !canEditMsg(m)) return;
+  const p = $('msgPop'); p.querySelector('[data-medit]').dataset.medit = m.id; p.querySelector('[data-mdel]').dataset.mdel = m.id; p.hidden = false;
+  const r = bub.getBoundingClientRect(), pw = p.offsetWidth || 150, ph = p.offsetHeight || 46;
+  let top = r.top - ph - 8; if (top < 70) top = r.bottom + 8;
+  let left = r.left + r.width / 2 - pw / 2; left = Math.max(8, Math.min(left, window.innerWidth - pw - 8));
+  p.style.top = top + 'px'; p.style.left = left + 'px';
+  try { navigator.vibrate && navigator.vibrate(12); } catch(e) {}
+}
+function holdStart(e) {
+  const bub = e.target.closest('.msg[data-mid]'); clearTimeout(holdT); if (!bub) return;
+  const t = e.touches ? e.touches[0] : e; holdXY = [t.clientX, t.clientY];
+  holdT = setTimeout(() => { holdT = null; holdXY = null; openMsgPop(bub); }, HOLD_MS);
+}
+function holdMove(e) { if (!holdT || !holdXY) return; const t = e.touches ? e.touches[0] : e; if (Math.abs(t.clientX - holdXY[0]) > 10 || Math.abs(t.clientY - holdXY[1]) > 10) { clearTimeout(holdT); holdT = null; } }
+function holdEnd() { clearTimeout(holdT); holdT = null; }
+const chl = $('chList');
+chl.addEventListener('touchstart', holdStart, {passive: true}); chl.addEventListener('touchmove', holdMove, {passive: true}); chl.addEventListener('touchend', holdEnd); chl.addEventListener('touchcancel', holdEnd);
+chl.addEventListener('mousedown', holdStart); chl.addEventListener('mousemove', holdMove); chl.addEventListener('mouseup', holdEnd);
+chl.addEventListener('scroll', () => { holdEnd(); closeMsgPop(); }, {passive: true});
+chl.addEventListener('contextmenu', e => { const bub = e.target.closest('.msg[data-mid]'); if (bub) { e.preventDefault(); holdEnd(); openMsgPop(bub); } });
+$('msgPop').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; e.stopPropagation();
+  if (b.dataset.medit) { const m = chatList().find(x => x.id === b.dataset.medit); if (m && canEditMsg(m)) setEditing(m); else { closeMsgPop(); toast('خلصت مدة التعديل، 15 دقيقة بعد الإرسال.'); } }
+  else if (b.dataset.mdel) deleteMsg(b.dataset.mdel);
 });
+document.addEventListener('click', e => { if (!e.target.closest('#msgPop')) closeMsgPop(); }, true);
 async function sendChat() {
-  const text = $('chIn').value.trim(); if (!text) { focusChat(); return; }
+  const text = $('chIn').value.trim(); if (!text) { if (editing) setEditing(null); focusChat(); return; }
   if (!DB || !ME) return toast('الدردشة تشتغل بالنسخة الكاملة.');
   if (editing) { focusChat(); return saveEdit(text); }
   const id = newId(), msg = {by: ME, name: S.profile?.name || '', color: S.profile?.color || COLORS[0], text: text.slice(0, 500), t: Date.now()};
@@ -3466,8 +3497,7 @@ document.addEventListener('click', e => {
   else if (a === 'unpin') { chatO = ''; drawPin(); }
   else if (a === 'edmSave') saveEdm();
   else if (a === 'edmClose') { $('mEdm').classList.remove('on'); edmId = null; }
-  else if (a === 'editCancel') { setEditing(null); }
-  else if (a === 'chatClose') { msgMenu = null; editing = null; $('chEdit').hidden = true; $('chIn').value = ''; $('mChat').classList.remove('on'); const wasDM = chatDM; chatO = null; chatDM = null; closeDMSub(); $('chIn').blur(); render(); if (wasDM) openDMs(); }
+  else if (a === 'chatClose') { editing = null; closeMsgPop(); $('chIn').value = ''; $('chIn').placeholder = 'اكتب رسالة…'; $('mChat').classList.remove('on'); const wasDM = chatDM; chatO = null; chatDM = null; closeDMSub(); $('chIn').blur(); render(); if (wasDM) openDMs(); }
   else if (a === 'dms') openDMs();
   else if (a === 'otpStart') otpStart();
   else if (a === 'doUpdate') applyUpdate();

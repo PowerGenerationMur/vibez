@@ -219,12 +219,14 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   H.d.getElementById('chIn').value = 'هلا ابني'; H.d.getElementById('chSend').dispatchEvent(new H.w.Event('touchend', {bubbles: true, cancelable: true})); H.d.getElementById('chSend').dispatchEvent(new H.w.MouseEvent('click', {bubbles: true})); await sleep(250);
   ok(H.d.querySelectorAll('#chList .msg.me').length === 1 && /هلا ابني/.test(T(H, 'chList')) && H.d.getElementById('chIn').value === '', 'tap send on a phone: message shows at once, sent once, box cleared');
   // edit and delete your own message
-  click(H.w, qs(H, '#chList .msg.me p')); ok(!!qs(H, '#chList .mact [data-medit]') && !!qs(H, '#chList .mact [data-mdel]'), 'tap own message: edit and delete');
-  click(H.w, qs(H, '#chList [data-medit]')); ok(!H.d.getElementById('chEdit').hidden && H.d.getElementById('chIn').value === 'هلا ابني', 'edit puts the text back in the box');
+  const hold = async el => { el.dispatchEvent(new H.w.MouseEvent('mousedown', {bubbles: true, clientX: 10, clientY: 10})); await sleep(700); el.dispatchEvent(new H.w.MouseEvent('mouseup', {bubbles: true})); };
+  click(H.w, qs(H, '#chList .msg.me p')); ok(H.d.getElementById('msgPop').hidden, 'a quick tap does not open the menu');
+  await hold(qs(H, '#chList .msg.me p')); ok(!H.d.getElementById('msgPop').hidden && /تعديل/.test(T(H, 'msgPop')) && /حذف/.test(T(H, 'msgPop')) && !H.d.getElementById('chEdit'), 'holding your message opens a small popup: edit and delete only');
+  click(H.w, qs(H, '#msgPop [data-medit]')); await sleep(100); ok(H.d.getElementById('msgPop').hidden && H.d.getElementById('chIn').value === 'هلا ابني', 'edit puts the text in the box, ready to change');
   await sleep(850); H.d.getElementById('chIn').value = 'هلا ابني شلونك'; click(H.w, H.d.getElementById('chSend')); await sleep(200);
-  ok(/هلا ابني شلونك/.test(T(H, 'chList')) && /معدّلة/.test(T(H, 'chList')) && H.d.querySelectorAll('#chList .msg.me').length === 1 && H.d.getElementById('chEdit').hidden, 'edit saved in place, marked edited');
+  ok(/هلا ابني شلونك/.test(T(H, 'chList')) && /معدّلة/.test(T(H, 'chList')) && H.d.querySelectorAll('#chList .msg.me').length === 1 && H.d.getElementById('chIn').value === '', 'edit saved in place, marked edited');
   H.d.getElementById('chIn').value = 'غلط'; click(H.w, H.d.getElementById('chSend')); await sleep(200);
-  const mids = [...H.d.querySelectorAll('#chList .msg.me')]; click(H.w, mids[1].querySelector('p')); click(H.w, qs(H, '#chList [data-mdel]')); await sleep(200);
+  const mids = [...H.d.querySelectorAll('#chList .msg.me')]; await hold(mids[1].querySelector('p')); click(H.w, qs(H, '#msgPop [data-mdel]')); await sleep(200);
   ok(H.d.querySelectorAll('#chList .msg.me').length === 1 && !/غلط/.test(T(H, 'chList')) && !/انمسحت|محذوفة/.test(T(H, 'chList')), 'delete removes it with no trace');
   click(H.w, qs(H, '[data-act="chatClose"]')); H.d.getElementById('mDM').classList.remove('on');
   ok([...store.keys()].filter(k => /^dm\/[^/]+\/c\//.test(k)).length === 1 && [...store.keys()].some(k => /^dm\/[^/]+$/.test(k)), 'private message stored in its own conversation');
