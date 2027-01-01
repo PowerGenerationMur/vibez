@@ -278,7 +278,13 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
       ok(!qs(H, C+'[data-face="'+uid+'"]') && !!qs(H, C+'[data-fadd]'), 'removed from this outing only, and a + to bring them back'); 
       click(H.w, qs(H, C+'[data-fadd]')); click(H.w, qs(H, '#popFace [data-fb="'+uid+'"]')); await sleep(300);
       ok(!!qs(H, C+'[data-face="'+uid+'"]'), 'brought back with one tap'); }
-    else ok(false, 'faces to tap in the card'); }
+    else ok(false, 'faces to tap in the card');
+    const fs = [...H.d.querySelectorAll('#famBody .avs [data-face]')].filter(x => x.dataset.o === (f && f.dataset.o));
+    if (fs.length > 1) { const pf = H.d.getElementById('popFace'); H.d.body.dispatchEvent(new H.w.Event('pointerdown', {bubbles: true})); await sleep(250);
+      click(H.w, fs[0]); await sleep(20); fs[1].dispatchEvent(new H.w.Event('pointerdown', {bubbles: true})); click(H.w, fs[1]); await sleep(300);
+      const n2 = fs[1].lastChild.textContent.trim(); ok(!pf.hidden && pf.textContent.indexOf(n2) >= 0, 'tap one face then another: the box stays open, for the second person');
+      H.d.body.dispatchEvent(new H.w.Event('pointerdown', {bubbles: true})); await sleep(250); ok(pf.hidden, 'a tap outside closes it'); }
+    else ok(false, 'two faces to tap'); }
   // QR for agreed outing
   nav(H, 'home'); await sleep(50);
   det(H, /شواية/); click(H.w, qs(H, '#famBody [data-vote="y"]')); await sleep(200);

@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="c068fe8c42e2";</script>
+<script>window.VZ_VERSION="37a16a8d4c0e";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -3487,13 +3487,15 @@ function facesRow(o, sm) {
     (back.length && canManOut(o) ? '<div class="p tapm" data-fadd="'+esc(o.id)+'" role="button" aria-label="رجّع أحد"><div class="av'+(sm ? ' sm' : '')+' addav">+</div>رجّع</div>' : '')+'</div>';
 }
 function popMenu(anchor, html) {
-  const p = $('popFace'), r = anchor.getBoundingClientRect(); p.innerHTML = html; p.hidden = false;
+  const p = $('popFace'), r = anchor.getBoundingClientRect(), gen = (p._gen = (p._gen || 0) + 1); if (p._out) { document.removeEventListener('pointerdown', p._out, true); p._out = null; }
+  p.classList.remove('on'); p.innerHTML = html; p.hidden = false;
   const w = Math.min(240, window.innerWidth - 24); p.style.width = w + 'px'; p.style.top = (r.bottom + 8) + 'px';
   p.style.left = Math.max(12, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 12)) + 'px';
   requestAnimationFrame(() => p.classList.add('on'));
-  const close = () => { p.classList.remove('on'); setTimeout(() => { p.hidden = true; }, 160); document.removeEventListener('pointerdown', out, true); };
-  const out = ev => { if (!p.contains(ev.target)) close(); };
-  setTimeout(() => document.addEventListener('pointerdown', out, true), 0);
+  /* a late close from an earlier box must not hide a box opened since */
+  const close = () => { if (p._gen !== gen) return; p.classList.remove('on'); setTimeout(() => { if (p._gen === gen) p.hidden = true; }, 160); document.removeEventListener('pointerdown', out, true); p._out = null; };
+  const out = ev => { if (!p.contains(ev.target) && !(ev.target.closest && ev.target.closest('[data-face],[data-fadd]'))) close(); };
+  setTimeout(() => { if (p._gen === gen) { document.addEventListener('pointerdown', out, true); p._out = out; } }, 0);
   return close;
 }
 async function setOutX(oid, uid, on) {
@@ -4109,9 +4111,10 @@ function editWhen(anchor, id) {
   p.style.width = w + 'px'; p.style.left = Math.max(12, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 12)) + 'px';
   p.style.top = Math.max(12, Math.min(r.bottom + 8, window.innerHeight - 300)) + 'px';
   requestAnimationFrame(() => p.classList.add('on'));
-  const close = () => { p.classList.remove('on'); setTimeout(() => { p.hidden = true; }, 160); document.removeEventListener('pointerdown', out, true); };
+  const gen = (p._gen = (p._gen || 0) + 1); if (p._out) document.removeEventListener('pointerdown', p._out, true);
+  const close = () => { if (p._gen !== gen) return; p.classList.remove('on'); setTimeout(() => { if (p._gen === gen) p.hidden = true; }, 160); document.removeEventListener('pointerdown', out, true); p._out = null; };
   const out = ev => { if (!p.contains(ev.target)) close(); };
-  setTimeout(() => document.addEventListener('pointerdown', out, true), 0);
+  setTimeout(() => { if (p._gen === gen) { document.addEventListener('pointerdown', out, true); p._out = out; } }, 0);
   p.onclick = async ev => { const b = ev.target.closest('button'); if (!b) return; ev.stopPropagation();
     if (b.dataset.wd) { day = b.dataset.wd; draw(); } else if (b.dataset.wh) { h24 = +b.dataset.wh; draw(); } else if (b.dataset.wm) { mm = +b.dataset.wm; draw(); }
     else if (b.dataset.wno) close();
@@ -4127,9 +4130,10 @@ function popAsk(anchor, title, yes, fn) {
   p.hidden = false; const w = Math.min(240, window.innerWidth - 24);
   p.style.width = w + 'px'; p.style.top = (r.bottom + 8) + 'px'; p.style.left = Math.max(12, Math.min(r.left, window.innerWidth - w - 12)) + 'px';
   requestAnimationFrame(() => p.classList.add('on'));
-  const close = () => { p.classList.remove('on'); setTimeout(() => { p.hidden = true; }, 160); document.removeEventListener('pointerdown', out, true); };
+  const gen = (p._gen = (p._gen || 0) + 1); if (p._out) document.removeEventListener('pointerdown', p._out, true);
+  const close = () => { if (p._gen !== gen) return; p.classList.remove('on'); setTimeout(() => { if (p._gen === gen) p.hidden = true; }, 160); document.removeEventListener('pointerdown', out, true); p._out = null; };
   const out = ev => { if (!p.contains(ev.target)) close(); };
-  setTimeout(() => document.addEventListener('pointerdown', out, true), 0);
+  setTimeout(() => { if (p._gen === gen) { document.addEventListener('pointerdown', out, true); p._out = out; } }, 0);
   $('popYes').onclick = () => { close(); fn(); }; $('popNo').onclick = close;
 }
 function ask(ic, title, sub, yes, fn, danger) {
