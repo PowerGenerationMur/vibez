@@ -193,7 +193,7 @@ ok(/no-cache/.test(hr.headers.get('cache-control') || ''), 'the page is always c
   S.click(S.d.querySelector('#modeTabs [data-m="family"]')); await sleep(900);
   ok(/بادل الجمعة/.test(S.d.getElementById('exList').textContent), 'and shows again on the family tab');
   S.click(S.d.querySelector('#exList [data-exj]')); await sleep(1500);
-  ok(!!sq.prepare('SELECT 1 FROM docs WHERE path = ?').get('fams/' + ex.code + '/m/' + sid) && /طلبك وصل/.test(S.d.getElementById('famBody').textContent), 'the request is in, and they are told to wait');
+  ok(!!sq.prepare('SELECT 1 FROM docs WHERE path = ?').get('fams/' + ex.code + '/m/' + sid) && /طلبك ينتظر/.test(S.d.getElementById('famBody').textContent), 'the request is in, and they are told to wait');
   ok((await worker.fetch(new Request('https://x/api/col?c=' + encodeURIComponent('fams/' + ex.code + '/c'), { headers: { 'x-vz-key': kS } }), env)).status === 403 && await call(kS, 'PUT', 'fams/' + ex.code + '/c/x1', JSON.stringify({ by: sid, text: 'هلا', t: Date.now() })) === 403, 'before the yes they cannot read or write the chat');
   const l1 = await (await worker.fetch(new Request('https://x/api/col?c=' + exr.path.split('/')[0], { headers: { 'x-vz-key': kH } }), env)).json();
   ok(l1.docs[0].data.n === 1 && l1.docs[0].data.wait === 1, 'spots count only accepted people; the چبير sees one waiting');

@@ -59,7 +59,7 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   // free outing works without plan
   click(H.w, qs(H, '#famBody [data-act="newOut"]'));
   const sheet = H.d.getElementById('mOut').textContent;
-  ok(/وكل واحد يرفع إيده/.test(sheet) && /شوكت؟/.test(sheet) && /وين نلتقي؟/.test(sheet) && !/يمته|نقطة التجمع|العيلة/.test(sheet), 'outing sheet wording');
+  ok(!/وكل واحد يرفع إيده/.test(sheet) && /شوكت؟/.test(sheet) && /وين نلتقي؟/.test(sheet) && !/يمته|نقطة التجمع|العيلة/.test(sheet), 'outing sheet wording');
   const typeP = t => { H.d.getElementById('oPlace').value = t; H.d.getElementById('oPlace').dispatchEvent(new H.w.Event('input')); };
   typeP('سينما'); ok(H.d.querySelectorAll('#oSug button[data-i]').length > 0, 'typing shows saved venues');
   typeP('بيت جدو بالكاظمية'); ok(/احفظ/.test(T(H, 'oSug')), 'new place offers save');
@@ -75,7 +75,7 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   H.d.getElementById('mOut').classList.remove('on');
   ok(/شواية دجلة/.test(T(H, 'famBody')), 'free outing created');
   det(H, /شواية/); ok(!/بالاشتراك/.test(T(H, 'odBody')), 'no subscription text on outings');
-  ok(/تنفتح قبل الطلعة بساعة/.test(T(H, 'odBody')) && !qs(H, '#odBody [data-act="share"]'), 'location sharing opens only an hour before the outing'); H.d.getElementById('mOutDet').classList.remove('on');
+  ok(!qs(H, '#odBody [data-act="share"]'), 'location sharing opens only an hour before the outing'); H.d.getElementById('mOutDet').classList.remove('on');
   ok(await redeem(H, 'v1') && await redeem(H, 'v1'), 'head redeems v1 twice');
   venue(H, 'v1'); ok(qs(H, '#venueSheet [data-act="redeem"]').disabled, 'third family use blocked');
   click(H.w, qs(H, '#venueSheet [data-act="close"]'));
@@ -279,7 +279,7 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   ok(store.size && [...store.values()].some(r => r.o === qb.dataset.qr && r.v === 'v2'), 'scan records redemption with outing id');
   // next time hides outing
   det(H, /بيت جدو/); click(H.w, qs(H, '#odBody [data-vote="n"]')); await sleep(200);
-  ok(!/بيت جدو/.test(T(H, 'famBody')) && /للمرة الجاية/.test(T(H, 'famBody')), 'next time hides the outing from home');
+  ok(!/بيت جدو/.test(T(H, 'famBody')), 'next time hides the outing from home');
   ok(!H.d.getElementById('tip').hidden && /إذا غيّرت رأيك ارفع إيدك مرة ثانية/.test(T(H, 'tip')) && !!qs(H, '#tip [data-go="mine"]'), 'next time: a small note over the spot, with My Vibez as a link');
   click(H.w, qs(H, '#tip [data-go="mine"]')); ok(qs(H, 'nav button[data-v="mine"]').classList.contains('on'), 'the link opens My Vibez');
   await sleep(300); ok(H.d.getElementById('tip').hidden, 'the note goes away');

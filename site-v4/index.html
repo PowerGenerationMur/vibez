@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="a0c689ccc4fc";</script>
+<script>window.VZ_VERSION="1cfde2945dc3";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -640,6 +640,8 @@ header .hset{width:40px;height:40px;border-radius:14px}
 
 #exType{flex-wrap:nowrap;gap:6px}
 #exType button{flex:1 1 auto;min-width:0;padding:0 8px;white-space:nowrap;font-size:calc(12px * var(--fs,1))}
+
+.pendb{display:inline-block;margin-top:10px;padding:6px 12px;border-radius:999px;background:var(--red2);color:var(--red);font-weight:700;font-size:calc(12px * var(--fs,1))}
 </style>
 </head>
 <body>
@@ -660,14 +662,14 @@ header .hset{width:40px;height:40px;border-radius:14px}
   <div id="inviteBanner"></div>
   <div id="famBody"></div>
   <div id="nearBox"></div>
-  <div class="note">الأماكن والعروض هنا للتجربة فقط.</div>
+  
 </section>
 
 <section id="v-explore">
   <div class="exhead"><div><b>اكتشف</b></div><button class="btn" data-act="exNew">اقترح طلعة</button></div>
   <div class="cats" id="exCats"></div>
   <div id="exList"></div>
-  <div class="note">الطلعات هنا يقترحها ناس من ڤايبز. التقوا بمكان عام، ومشاركة موقعك تظل بإيدك.</div>
+  
 </section>
 
 <section id="v-offers">
@@ -676,8 +678,8 @@ header .hset{width:40px;height:40px;border-radius:14px}
   <div id="offLoc"></div>
   <div class="dchips" id="dChips"></div>
   <div class="list" id="offList"></div>
-  <div class="note">أماكن تجريبية.</div>
-  <div class="card biz"><h3>عندك محل؟ مطعم؟ متنزه؟ مدينة ألعاب؟</h3><div class="mut">ادخل هنا للاشتراك وتسجيل عملك التجاري<br>واربح من خلال كسب الزبائن الجدد يومياً</div><div id="bizDone" class="note" hidden></div><button class="btn w" style="margin-top:12px" data-act="biz">سجّل معلوماتك هسة!</button></div>
+  
+  <div class="card biz"><h3>عندك محل؟ مطعم؟ متنزه؟ مدينة ألعاب؟</h3><div id="bizDone" class="note" hidden></div><button class="btn w" style="margin-top:12px" data-act="biz">سجّل معلوماتك هسة!</button></div>
 </section>
 
 <section id="v-mine"><div id="mineBody"></div></section>
@@ -692,7 +694,7 @@ header .hset{width:40px;height:40px;border-radius:14px}
     <button class="btn w" style="margin-top:12px" data-act="saveMe">احفظ</button>
   </div>
   <div id="plans"></div>
-  <button class="orow" data-act="settings"><div class="n"><b>الإعدادات</b><small>اللغة، المظهر، الإشعارات والخصوصية</small></div><span class="chev">‹</span></button>
+  <button class="orow" data-act="settings"><div class="n"><b>الإعدادات</b></div><span class="chev">‹</span></button>
 </section>
 </main>
 </div>
@@ -708,7 +710,7 @@ header .hset{width:40px;height:40px;border-radius:14px}
 <div class="modal" id="mVenue"><div class="sheet" id="venueSheet"></div></div>
 <div class="modal" id="mOut"><div class="sheet">
   <h3>طلعة جديدة</h3>
-  <div class="mut">اقترحها، وكل واحد يرفع إيده.</div>
+  
   <label for="oPlace">وين نروح؟</label><input id="oPlace" maxlength="40" placeholder="اكتب اسم المكان أو اختاره" autocomplete="off">
   <div class="sug" id="oSug"></div>
   <label>شوكت؟</label>
@@ -721,7 +723,7 @@ header .hset{width:40px;height:40px;border-radius:14px}
 </div></div>
 <div class="modal" id="mEx"><div class="sheet">
   <h3>طلعة مفتوحة للكل</h3>
-  <div class="mut">تنزل بتاب اكتشف، واللي ينضمون يصيرون شلة باسم الطلعة، وإنت چبير الشلة.</div>
+  
   <label>شنو نوعها؟</label><div class="opts" id="exType"></div>
   <label for="exTitle">اسم الطلعة</label><input id="exTitle" maxlength="40" placeholder="مثلاً: بادل الجمعة العصر" autocomplete="off">
   <label for="exPlaceSel">وين؟</label><select id="exPlaceSel"></select>
@@ -738,10 +740,10 @@ header .hset{width:40px;height:40px;border-radius:14px}
   <div class="st1">
   <h3 style="margin-top:6px;text-align:center">رتّبوا طلعاتكم سوا، ووفّروا بالمكان</h3>
   <div class="intro">
-    <div><i>1</i><span><b>اقترح طلعة</b>المكان والوقت، لأهلك أو لشلتك.</span></div>
-    <div><i>2</i><span><b>كل واحد يرفع إيده</b>تعرفون منو جاي، ووين تلتقون.</span></div>
-    <div><i>3</i><span><b>وفّروا بالمكان</b>عروض "واحد والثاني علينا" بكود QR، مجاناً.</span></div>
-    <div><i>4</i><span><b>اكتشف طلعات الناس</b>بادل، طوبة وتجمعات مفتوحة، تطلب تنضم إلها.</span></div>
+    <div><i>1</i><span><b>اقترح طلعة</b></span></div>
+    <div><i>2</i><span><b>كل واحد يرفع إيده</b></span></div>
+    <div><i>3</i><span><b>وفّروا بالمكان</b></span></div>
+    <div><i>4</i><span><b>اكتشف طلعات الناس</b></span></div>
   </div>
   <button class="btn w" data-act="onbNext" style="margin-top:14px">يلا نبدأ</button>
   </div>
@@ -750,7 +752,7 @@ header .hset{width:40px;height:40px;border-radius:14px}
   <div class="mepic" style="justify-content:center"><div id="onbPic"></div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn ghost" style="min-height:44px" data-act="pickPhoto">أضف صورتك</button><button class="btn ghost" style="min-height:44px" data-act="pickAv">اختار أفتار</button></div></div>
   <label for="oName">اسمك</label><input id="oName" maxlength="20" placeholder="مثلاً: أم علي">
   <label for="oPhone">رقم موبايلك</label><input id="oPhone" maxlength="15" inputmode="tel" placeholder="07xxxxxxxxx" style="direction:ltr;text-align:end">
-  <div class="note">رقمك يظهر فقط لأفراد مجموعاتك، وتگدر تخفيه من حسابي.</div>
+  
   <button class="btn w" id="onbGo" style="margin-top:16px">احفظ</button>
   </div>
 </div></div>
@@ -764,7 +766,6 @@ header .hset{width:40px;height:40px;border-radius:14px}
     <div class="code" id="rCode" style="font-size:calc(18.5px * var(--fs,1))"></div>
     <div><span class="pulse"></span><span class="clock" id="rClock"></span></div>
     <div class="mut" style="margin-top:10px" id="rWho"></div>
-    <div class="note">الكود خاص بيك ويتجدد كل 20 ثانية، والساعة تتحرك حتى يتأكد المحل إنها شاشة مباشرة. المحل يمسحه ويطبق الخصم.</div>
   </div>
   <div class="row" style="margin-top:20px;width:min(100%,360px)">
     <button class="btn" style="flex:1;background:#fff;color:var(--red)" id="rDone">المحل مسحه (تجريبي)</button>
@@ -779,7 +780,7 @@ header .hset{width:40px;height:40px;border-radius:14px}
 </div></div>
 <div class="modal" id="mCallO"><div class="sheet">
   <h3 id="coTitle">اتصل بأحد من الطلعة</h3>
-  <div class="mut">اللي رفعوا إيدهم أول القائمة.</div>
+  
   <div class="clist" id="coList"></div>
 </div></div>
 <div class="modal" id="mCall"><div class="sheet">
@@ -787,16 +788,16 @@ header .hset{width:40px;height:40px;border-radius:14px}
   <div class="mut" id="cNum" style="direction:ltr;text-align:end"></div>
   <div class="row" style="margin-top:14px"><a class="btn w callb" id="cTel" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>اتصال عادي</a>
   <a class="btn w" id="cWa" target="_blank" rel="noopener" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;background:#25a35a;background-image:linear-gradient(135deg,#2fbf6a,#1e8f4d)"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.8 4.9-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-2.9.8.8-2.8-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3.9 2.5c.1.2 1.6 2.5 4 3.5 1.5.6 2.1.7 2.8.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>واتساب</a></div>
-  <div class="note">واتساب يفتح المحادثة، ومنها تضغط زر الاتصال.</div>
+  
 </div></div>
 <div class="modal" id="mSw"><div class="sheet">
   <h3 id="swTitle">مجموعاتك</h3>
-  <div class="mut" id="swSub">اختار المجموعة، أو افتح شلة جديدة.</div>
+  <div class="mut" id="swSub" hidden></div>
   <div class="swl" id="swList"></div>
 </div></div>
 <div class="modal" id="mBiz"><div class="sheet">
   <h3>سجّل عملك التجاري</h3>
-  <div class="mut">املأ معلوماتك، وفريق ڤايبز يتواصل وياك.</div>
+  
   <label for="bName">اسم المحل أو المكان</label><input id="bName" maxlength="40" placeholder="مثلاً: مطعم الضيعة">
   <label>نوع العمل</label><div class="opts" id="bType"></div>
   <label for="bArea">المنطقة</label><input id="bArea" maxlength="30" placeholder="مثلاً: المنصور">
@@ -805,13 +806,12 @@ header .hset{width:40px;height:40px;border-radius:14px}
   <label for="bOffer">العرض اللي تحب تقدمه (اختياري)</label><input id="bOffer" maxlength="60" placeholder="مثلاً: وجبة والثانية علينا">
   <label>صورة المحل</label>
   <div id="bPrev"></div>
-  <div class="note">هسه تطلع صورة افتراضية حسب نوع العمل. صورتك الحقيقية ترفعها بعدين من تطبيق ڤايبز بزنس.</div>
   <button class="btn w" id="bGo" style="margin-top:16px">أرسل المعلومات</button>
-  <div class="note">نسخة تجريبية: المعلومات تنحفظ بحسابك فقط.</div>
+  
 </div></div>
 <div class="modal" id="mJoin"><div class="sheet">
   <h3>الانضمام للعائلة</h3>
-  <div class="mut">چبير العائلة يشوف اسمك وصلتك ويوافق عليك، وبعدها تتفعل لك عروض العائلة.</div>
+  
   <label>صلتك بچبير العائلة</label><div class="opts" id="jRel"></div>
   <button class="btn w" id="jGo" style="margin-top:16px">أرسل الطلب</button>
 </div></div>
@@ -820,7 +820,7 @@ header .hset{width:40px;height:40px;border-radius:14px}
 <div class="updbar" id="updBar"><span>تحديث جديد لڤايبز جاهز</span><button data-act="doUpdate">حدّث</button></div>
 <div class="modal" id="mStart"><div class="sheet">
   <h3>شلون تحب تبدأ؟</h3>
-  <div class="mut">تگدر تغيّر أو تضيف بعدين من التابين فوگ.</div>
+  
   <div class="startc">
     <button data-start="family"><b>افتح حساب العائلة</b><span>إنت چبير العائلة، وتضيف أهلك لحد 7 أشخاص.</span></button>
     <button data-start="friends"><b>افتح شلة</b><span>لأصدقائك، لحد 15 شخص، وتگدر تفتح أكثر من شلة.</span></button>
@@ -830,13 +830,13 @@ header .hset{width:40px;height:40px;border-radius:14px}
 </div></div>
 <div class="modal" id="mNew"><div class="sheet">
   <h3 id="newT">افتح حساب العائلة</h3>
-  <div class="mut" id="newSub"></div>
+  <div class="mut" id="newSub" hidden></div>
   <label for="famName" id="famNameL">اسم العائلة</label><input id="famName" maxlength="30">
   <button class="btn w" style="margin-top:14px" data-act="mkFam">افتح</button>
 </div></div>
 <div class="modal" id="mCode"><div class="sheet">
   <h3>عندك رمز دعوة؟</h3>
-  <div class="mut">اكتب الرمز اللي وصلك من أهلك أو أصدقائك.</div>
+  
   <input id="famCode" maxlength="8" placeholder="K7M2QX" style="direction:ltr;text-transform:uppercase;margin-top:12px;text-align:center;letter-spacing:4px">
   <div id="codeNote" class="note" style="color:var(--red)"></div>
   <button class="btn palm w" style="margin-top:12px" data-act="joinFam">انضم</button>
@@ -854,31 +854,30 @@ header .hset{width:40px;height:40px;border-radius:14px}
   <button class="btn w" style="margin-top:10px" data-act="otpGo">تأكيد</button>
   <button class="btn ghost w" style="margin-top:8px" data-act="otpAgain" id="otpAgain">ارسل الرمز مرة ثانية</button>
 </div></div>
-<div class="modal" id="mDM"><div class="sheet"><div class="sbar"><button class="sback" data-act="dmClose">رجوع</button><div class="stt"><b>محادثاتك</b><small>خاصة بينك وبين كل شخص</small></div><span class="sact"></span></div><div id="dmList"></div></div></div>
+<div class="modal" id="mDM"><div class="sheet"><div class="sbar"><button class="sback" data-act="dmClose">رجوع</button><div class="stt"><b>محادثاتك</b></div><span class="sact"></span></div><div id="dmList"></div></div></div>
 <div class="msgpop" id="msgPop" hidden><button data-medit="">تعديل</button><button class="del" data-mdel="">حذف</button></div>
 <div class="modal" id="mSet"><div class="sheet"><div class="sbar"><button class="sback" data-close="mSet">رجوع</button><div class="stt"><b>الإعدادات</b></div><span class="sact"></span></div>
   <div class="card"><h3>اللغة والمظهر</h3>
     <label style="margin-top:0">اللغة · Language</label><div class="opts" id="fLang"><button data-lang="ar">عربي</button><button data-lang="en">English</button></div>
     <label>المظهر</label><div class="opts" id="fTheme"><button data-th="auto">تلقائي</button><button data-th="light">فاتح</button><button data-th="dark">داكن</button></div>
-    <div class="note">التلقائي يتبع إعداد موبايلك، ويصير داكن من 7 المسا لـ 6 الصبح.</div>
+    
   </div>
   <div class="card"><h3>الإشعارات</h3>
-    <div class="share"><div class="n"><b>تفعيل الإشعارات</b><br><span class="mut">رسائل الدردشة وتغيير وقت أو مكان الطلعة، لكل مجموعة</span></div><button class="sw" id="fNotif" aria-label="تفعيل الإشعارات"></button></div>
-    <div class="share" style="margin-top:10px"><div class="n"><b>تفعيل صوت النغمة للتطبيق</b><br><span class="mut">للدعوات والانضمام والرسائل</span></div><button class="chip" data-act="testTone">اسمعها</button><button class="sw" id="fSound" aria-label="تفعيل صوت النغمة للتطبيق"></button></div>
+    <div class="share"><div class="n"><b>تفعيل الإشعارات</b></div><button class="sw" id="fNotif" aria-label="تفعيل الإشعارات"></button></div>
+    <div class="share" style="margin-top:10px"><div class="n"><b>تفعيل صوت النغمة للتطبيق</b></div><button class="chip" data-act="testTone">اسمعها</button><button class="sw" id="fSound" aria-label="تفعيل صوت النغمة للتطبيق"></button></div>
   </div>
   <div class="card"><h3>الخصوصية</h3>
-    <div class="share"><div class="n"><b>إظهار رقم هاتفي</b><br><span class="mut">رقمك يظهر فقط لأفراد مجموعاتك، حتى يتصلون بيك</span></div><button class="sw" id="fPhoneOn" aria-label="إظهار رقم هاتفي"></button></div>
-    <div class="mut" style="margin-top:10px">موقعك خاص. يظهر لجماعة الطلعة بس إذا إنت فعّلته، من ساعة قبل الطلعة، ويتوقف لما توصل أو تخلص الطلعة.</div>
-    <button class="orow" style="margin-top:10px" data-act="policy"><div class="n"><b>سياسة الخصوصية</b><small>شنو نحفظ، وشنو ما نشوفه أبداً</small></div><span class="chev">‹</span></button>
+    <div class="share"><div class="n"><b>إظهار رقم هاتفي</b></div><button class="sw" id="fPhoneOn" aria-label="إظهار رقم هاتفي"></button></div>
+    <button class="orow" style="margin-top:10px" data-act="policy"><div class="n"><b>سياسة الخصوصية</b></div><span class="chev">‹</span></button>
   </div>
-  <button class="orow" data-act="dev"><div class="n"><b>عن ڤايبز والمطوّر</b><small>تواصل ويانا وقيّم التطبيق</small></div><span class="chev">‹</span></button>
+  <button class="orow" data-act="dev"><div class="n"><b>عن ڤايبز والمطوّر</b></div><span class="chev">‹</span></button>
 </div></div>
 <div class="modal" id="mDev"><div class="sheet"><div class="sbar"><button class="sback" data-close="mDev">رجوع</button><div class="stt"><b>عن ڤايبز</b></div><span class="sact"></span></div>
   <div class="devhero"><div class="devav">م</div><b>مرتضى محياوي</b><small>مطوّر ڤايبز</small>
     <div class="row" style="justify-content:center;margin-top:12px;gap:8px"><a class="btn" href="https://wa.me/9647902648709" target="_blank" rel="noopener">واتساب</a><a class="btn ghost" href="mailto:murtada.mihyawi@gmail.com">إيميل</a></div>
   </div>
-  <div class="card rate"><h3>قيّم ڤايبز</h3><div class="mut">رأيك يساعدنا نخلي ڤايبز أحلى.</div><div class="stars" id="stars" role="radiogroup" aria-label="التقييم"></div><div class="note" id="rateNote"></div></div>
-  <button class="orow" data-act="policy"><div class="n"><b>سياسة الخصوصية</b><small>شنو نحفظ، وشنو ما نشوفه أبداً</small></div><span class="chev">‹</span></button>
+  <div class="card rate"><h3>قيّم ڤايبز</h3><div class="stars" id="stars" role="radiogroup" aria-label="التقييم"></div><div class="note" id="rateNote"></div></div>
+  <button class="orow" data-act="policy"><div class="n"><b>سياسة الخصوصية</b></div><span class="chev">‹</span></button>
   <div class="note" style="text-align:center" id="verNote">ڤايبز Vibezzz</div>
 </div></div>
 <div class="modal" id="mPol"><div class="sheet"><div class="sbar"><button class="sback" data-close="mPol">رجوع</button><div class="stt"><b>سياسة الخصوصية</b></div><span class="sact"></span></div>
@@ -892,14 +891,14 @@ header .hset{width:40px;height:40px;border-radius:14px}
   </div>
 </div></div>
 <div class="modal" id="mAsk"><div class="sheet ask"><div class="askic" id="askIc"></div><b id="askT"></b><div class="mut" id="askS"></div><div class="row"><button class="btn" id="askYes"></button><button class="btn ghost" data-close="mAsk">لا</button></div></div></div>
-<div class="modal" id="mAv"><div class="sheet"><div class="sbar"><button class="sback" data-close="mAv">رجوع</button><div class="stt"><b>اختار أفتار</b><small>يطلع بمكان صورتك</small></div><span class="sact"></span></div><div class="avgrid" id="avGrid"></div></div></div>
+<div class="modal" id="mAv"><div class="sheet"><div class="sbar"><button class="sback" data-close="mAv">رجوع</button><div class="stt"><b>اختار أفتار</b></div><span class="sact"></span></div><div class="avgrid" id="avGrid"></div></div></div>
 <div class="modal" id="mEdm"><div class="sheet"><div id="edmBody"></div></div></div>
 <div class="modal" id="mOutDet"><div class="sheet"><div id="odBody"></div></div></div>
 <input type="file" id="photoIn" accept="image/*" hidden>
 <div class="banner" id="banner" role="status"><div style="flex:1"><b id="bnT"></b><span id="bnB"></span></div></div>
 <div class="modal" id="mInvite"><div class="sheet">
   <h3 id="invT">ادعو أهلك</h3>
-  <div class="mut">شارك الدعوة بأي تطبيق، أو انسخ الرمز.</div>
+  
   <div class="bigcode copyable" id="invCode"></div>
   <div class="row"><button class="btn w" style="flex:1" data-act="invShare">شارك الدعوة</button><button class="btn ghost" data-act="invCopy">نسخ الرمز</button></div>
   <div class="shr" id="invLinks"></div>
@@ -2810,7 +2809,7 @@ function drawDM() {
   if (convs.length) h += convs.map(pr => { const o = dmOther(pr), p = personOf(o) || {name: dmName(pr)}, un = pr.last && pr.last.by !== ME && (pr.last.t || 0) > ((S.seen || {})['dm:'+pr.id] || 0);
     return '<button class="dmrow" data-dm="'+esc(o)+'">'+avatar(Object.assign({id: o}, p), true)+'<span class="n"><b>'+esc(p.name || dmName(pr))+'</b><small>'+(pr.last ? (pr.last.by === ME ? 'إنت: ' : '')+esc(pr.last.x || '') : '')+'</small></span><span class="tmx">'+(pr.last ? esc(t12(new Date(pr.last.t))) : '')+(un ? '<span class="unread">جديد</span>' : '')+'</span></button>'; }).join('');
   if (rest.length) h += '<div class="sec">ناسك</div>' + rest.map(p => '<button class="dmrow" data-dm="'+esc(p.id)+'">'+avatar(p, true)+'<span class="n"><b>'+esc(p.name)+'</b><small>ابدأ محادثة</small></span></button>').join('');
-  if (!h) h = '<div class="card empty2"><h3>ماكو محادثات بعد</h3><div class="mut">لما ينضم أهلك أو أصدقاءك، تگدر تحچي ويا كل واحد لحاله.</div></div>';
+  if (!h) h = '<div class="card empty2"><h3>ماكو محادثات بعد</h3></div>';
   $('dmList').innerHTML = h;
 }
 function openDMs() { drawDM(); $('mDM').classList.add('on'); }
@@ -2836,7 +2835,7 @@ function renderPeople() {
   if (!ms.length) { b.innerHTML = ''; return; } // the invite card on home already asks them to bring people in
   let h = '<div class="sec">'+(isFamily() ? 'أهلك' : 'شلتك')+'</div><div class="card plist">';
   h += ms.length ? ms.map(m => '<div class="prow">'+avatar(m, true)+'<div class="n"><b>'+esc(m.name)+'</b><small>'+esc(m.id === FAM?.owner ? (isFamily() ? 'چبير العائلة' : 'چبير الشلة') : (m.rel || ''))+'</small></div><button class="ib" data-dm="'+esc(m.id)+'" aria-label="محادثة">'+chatSvg+'</button>'+(phoneOk(m.phone) ? '<button class="ib" data-call="'+esc(m.id)+'" aria-label="اتصال">'+phoneSvg+'</button>' : '')+'</div>').join('')
-    : '<div class="mut">بعد محد انضم. ادعوهم بالرمز '+esc(S.fam.code)+'.</div>';
+    : '';
   h += '<button class="btn ghost w" style="margin-top:10px" data-act="invite">ادعو '+(isFamily() ? 'أهلك' : 'أصدقاءك')+'</button></div>';
   b.innerHTML = h;
 }
@@ -3110,7 +3109,7 @@ function openEdm(uid) {
   const m = (MEM || []).find(x => x.id === uid); if (!m || !FAM || FAM.owner !== ME) return;
   edmId = uid; const fam = FAM.kind !== 'friends';
   $('edmBody').innerHTML = '<div class="sbar"><button class="sback" data-act="edmClose">رجوع</button><div class="stt"><b>'+esc(m.name)+'</b><small>'+(m.own ? 'اسمه عنده: '+esc(m.own) : (fam ? 'فرد بالعائلة' : 'بالشلة'))+'</small></div><span class="sact"></span></div>'+
-    '<div class="card" style="margin-top:10px"><label>اسمه عندك</label><div class="mut" style="margin:-2px 0 6px">بس إنت تشوف هذا الاسم. هو والبقية يشوفون اسمه مثل ما كتبه.</div><input id="edmName" maxlength="40" value="'+esc(m.name)+'">'+
+    '<div class="card" style="margin-top:10px"><label>اسمه عندك</label><input id="edmName" maxlength="40" value="'+esc(m.name)+'">'+
     (fam ? '<label style="margin-top:10px">صلته بالعائلة</label><input id="edmRel" maxlength="40" value="'+esc(m.rel || '')+'" placeholder="مثلاً: ابني، أختي">' : '')+
     '<button class="btn w" style="margin-top:12px" data-act="edmSave">احفظ</button></div>'+
     '<div class="card"><button class="btn ghost w" data-own="'+esc(uid)+'">اجعله '+(fam ? 'چبير العائلة' : 'چبير الشلة')+'</button><button class="btn ghost w sdanger2" style="margin-top:8px" data-rm="'+esc(uid)+'">شيل '+esc(m.name)+' من '+(fam ? 'العائلة' : 'الشلة')+'</button></div>';
@@ -3184,7 +3183,7 @@ function renderExplore() {
   if (!DB) { $('exList').innerHTML = '<div class="card empty2"><h3>اكتشف يحتاج النسخة الكاملة</h3><div class="mut">افتح ڤايبز من الرابط حتى تشوف طلعات الناس.</div></div>'; return; }
   if (EX === null) { $('exList').innerHTML = '<div class="card mut">جاري التحميل…</div>'; return; }
   const list = EX.filter(x => exCat === 'all' || exKind(x.type) === exCat);
-  $('exList').innerHTML = list.length ? list.map(exCard).join('') : '<div class="card empty2"><h3>ماكو طلعات هنا بعد</h3><div class="mut">اقترح وحدة، وخلّي الناس ينضمون.</div><button class="btn w" style="margin-top:10px" data-act="exNew">اقترح طلعة</button></div>';
+  $('exList').innerHTML = list.length ? list.map(exCard).join('') : '<div class="card empty2"><h3>ماكو طلعات هنا بعد</h3><button class="btn w" style="margin-top:10px" data-act="exNew">اقترح طلعة</button></div>';
 }
 function exCard(x) {
   const t = exT(x.type), n = Math.max(0, x.n || 0), max = Math.min(15, x.max || 15), left = Math.max(0, max - n), mine = exMine(x), own = x.by === ME;
@@ -3365,7 +3364,7 @@ function renderOffers() {
   if (myLoc) list.sort((a, b) => dist(myLoc, a) - dist(myLoc, b));
   $('dChips').innerHTML = '<button data-act="locate" class="'+(myLoc && myLoc.gps ? 'on' : '')+'">موقعي</button>'+(myLoc ? [0,1,5,10].map(k => '<button data-dmax="'+k+'" class="'+(dMax === k ? 'on' : '')+'">'+(k ? k+' كم' : 'كل المسافات')+'</button>').join('') : '')+'<select id="areaSel" aria-label="منطقتك" style="min-height:44px;border-radius:99px;padding:0 10px;font-size:calc(12px * var(--fs,1));width:auto"><option value="">'+(myLoc && !myLoc.gps ? esc(myLoc.n) : 'أو اختار منطقتك')+'</option>'+AREAS.map(x => '<option value="'+esc(x.n)+'">'+esc(x.n)+'</option>').join('')+'</select>';
   const shown = myLoc && dMax ? list.filter(v => dist(myLoc, v) <= dMax*1000) : list;
-  $('offLoc').innerHTML = myLoc ? '' : '<div class="locbar"><div class="t"><b>شوف كل مكان شگد بعيد عنك</b><small>نحسب المسافة بموبايلك فقط، وما نحفظ موقعك ولا نشاركه.</small></div><button class="btn" style="min-height:44px;padding:0 12px" data-act="locate">موقعي</button></div>';
+  $('offLoc').innerHTML = myLoc ? '' : '<div class="locbar"><div class="t"><b>شوف كل مكان شگد بعيد عنك</b></div><button class="btn" style="min-height:44px;padding:0 12px" data-act="locate">موقعي</button></div>';
   $('offList').innerHTML = shown.length ? shown.map(v => venueCard(v)).join('') : '<div class="empty mut">ما لقينا نتيجة، جرب كلمة ثانية.</div>';
 }
 function hands(o) { const ms = MEM || []; return {yes: ms.filter(m => m.hands && m.hands[o.id] === 'y'), no: ms.filter(m => m.hands && m.hands[o.id] === 'n')}; }
@@ -3399,7 +3398,7 @@ function liveCard(o) {
   const all = MEM || [], meet = o.meet && o.meet.lat ? o.meet : null, mySt = myMem && myMem.st ? myMem.st[o.id] : null;
   const going = all.filter(m => m.hands && m.hands[o.id] === 'y');
   let h = '<div class="card"><h3>وين صرنا؟</h3>';
-  if (!going.length) h += '<div class="mut">اللي يرفع إيده يظهر هنا.</div>';
+  if (!going.length) h += '';
   const arrived = going.filter(m => (m.st && m.st[o.id] === 'here') || (meet && sharing(m) && dist(m.loc, meet) < 150));
   if (going.length && arrived.length === going.length) h += '<div class="ok" style="margin-bottom:6px">كلهم وصلوا بالسلامة.</div>';
   const pts = meet ? going.filter(sharing) : [];
@@ -3418,9 +3417,9 @@ function liveCard(o) {
   if (myMem && myMem.hands && myMem.hands[o.id] === 'y') {
     h += '<div class="mut" style="margin-top:10px">حالتي</div><div class="st">'+STATUS.map(([k,n]) => '<button data-st="'+k+'" data-o="'+esc(o.id)+'" class="'+(mySt === k ? 'on' : '')+'">'+n+'</button>').join('')+'</div>';
     const on = (watchId !== null && shareO === o.id) || (sharing(myMem) && watchId !== null);
-    if (canShareNow(o)) h += '<div class="share"><div class="n"><b>شارك موقعي ويا جماعة الطلعة</b><br><span class="mut">'+(on ? 'شغال، ويتوقف لما توصل أو تخلص الطلعة' : 'اختياري، وما يشتغل إلا إذا فعّلته')+'</span></div><button class="sw '+(on ? 'on' : '')+'" data-act="share" data-o="'+esc(o.id)+'" role="switch" aria-checked="'+on+'" aria-label="مشاركة الموقع"></button></div>'+
+    if (canShareNow(o)) h += '<div class="share"><div class="n"><b>شارك موقعي ويا جماعة الطلعة</b></div><button class="sw '+(on ? 'on' : '')+'" data-act="share" data-o="'+esc(o.id)+'" role="switch" aria-checked="'+on+'" aria-label="مشاركة الموقع"></button></div>'+
       (on ? '' : '<button class="btn ghost w" style="margin-top:8px;min-height:44px" data-act="locOnce" data-o="'+esc(o.id)+'">دز موقعي مرة وحدة</button>');
-    else h += '<div class="mut" style="margin-top:10px">مشاركة الموقع تنفتح قبل الطلعة بساعة، واختيارية.</div>';
+    else h += '';
   }
   return h + '</div>';
 }
@@ -3435,9 +3434,9 @@ function renderFam() {
   if (MEM === null || !FAM) { b.innerHTML = '<div class="card mut">جاري التحميل…</div>'; return; }
   let h = '';
   const a = access();
-  if (FAM.kind !== 'friends' && FAM.owner !== ME && !(FAM.ok && FAM.ok[ME])) h += '<div class="note">بانتظار موافقة چبير العائلة حتى تنضم للعائلة. الطلعات شغالة من هسه.</div>';
-  if (exWaiting()) { const hd = (MEM || []).find(m => m.id === FAM.owner); b.innerHTML = '<div class="card empty2"><h3>طلبك وصل</h3><div class="mut">ننطر '+esc(hd ? hd.name : 'چبير الشلة')+'، چبير الشلة، يقبلك. أول ما يقبلك تشوف الطلعة والدردشة هنا.</div></div>'; return; }
-  if (FAM.owner === ME && needsOk() && pending().length) h += '<button class="orow" data-act="group"><div class="n"><b>'+pending().length+' بانتظار موافقتك</b><small>'+(FAM.ex ? 'افتح الشلة واقبل أو ارفض' : 'افتح العائلة ووافق عليهم بالاسم')+'</small></div><span class="badge wait">موافقة</span></button>';
+  if (FAM.kind !== 'friends' && FAM.owner !== ME && !(FAM.ok && FAM.ok[ME])) h += '<div class="pendb">بانتظار موافقة چبير العائلة</div>';
+  if (exWaiting()) { const hd = (MEM || []).find(m => m.id === FAM.owner); b.innerHTML = '<div class="card empty2"><h3>طلبك ينتظر موافقة چبير الشلة</h3></div>'; return; }
+  if (FAM.owner === ME && needsOk() && pending().length) h += '<button class="orow" data-act="group"><div class="n"><b>'+pending().length+' بانتظار موافقتك</b></div><span class="badge wait">موافقة</span></button>';
   const up = (OUT || []).filter(visibleOut).sort((x, y) => x.when - y.when);
   const later = (OUT || []).filter(o => o.when > Date.now() - ENDMS && !visibleOut(o)).length;
   if (up.length) {
@@ -3445,8 +3444,7 @@ function renderFam() {
     if (up.length > 1) h += '<div class="sec">بعدها</div>' + up.slice(1).map(rowCard).join('');
   } else h += '<div class="card empty2"><h3>ماكو طلعة جاية</h3></div>';
   h += '<button class="btn w" data-act="newOut" style="margin-top:12px">اقترح طلعة</button>';
-  if ((MEM || []).length < 2) h += '<div class="card" style="margin-top:14px"><b>'+(FAM.kind === 'friends' ? 'ادعو أصدقاءك' : 'ادعو أهلك')+'</b><div class="mut" style="margin:4px 0 10px">الطلعة تحلى بجماعتك. دزلهم الرمز '+esc(S.fam.code)+' أو الرابط.</div><button class="btn w" data-act="invite">ادعو</button></div>';
-  if (later) h += '<div class="note">'+later+' طلعة خليتها للمرة الجاية، تلگاها بماي ڤايبز.</div>';
+  if ((MEM || []).length < 2) h += '<div class="card" style="margin-top:14px"><b>'+(FAM.kind === 'friends' ? 'ادعو أصدقاءك' : 'ادعو أهلك')+'</b><button class="btn w" style="margin-top:10px" data-act="invite">ادعو</button></div>';
   b.innerHTML = h;
 }
 function voteLine(o) { const {yes} = hands(o), all = (MEM || []).length; return yes.length ? yes.length+' من '+all+' رافعين إيدهم' : 'محد رفع إيده بعد'; }
@@ -3621,7 +3619,7 @@ function openVenue(id) {
     '<div class="card" style="background:var(--red2);border:0"><b>'+esc(v.o)+'</b><div class="mut">توفّر حوالي '+fmtN(v.s)+' دينار. '+(a.type === 'family' ? 'مرتين بالشهر للعائلة.' : 'مرة بالشهر للشخص.')+'</div>'+(a.ok ? '' : '<div class="note" style="color:var(--red)">'+esc(a.why)+'</div>')+'</div>'+
     '<div class="row" style="margin-top:14px">'+btn+'<button class="btn palm" data-act="suggest">اقترحها</button></div>'+
     '<div class="row" style="margin-top:8px"><a class="btn ghost" style="flex:1;display:grid;place-items:center;text-decoration:none" href="https://www.google.com/maps/search/?api=1&query='+v.lat+','+v.lng+'" target="_blank" rel="noopener">المكان على الخريطة</a></div>'+
-    '<div class="note">مكان تجريبي، الموقع تقريبي.</div>';
+    '';
   $('mVenue').classList.add('on');
 }
 let qrO = '', qrT = null;
@@ -4050,9 +4048,9 @@ function renderNear() {
   const o = ups.find(x => placeOf(x)) || ups[0];
   if (!o) { b.innerHTML = '<div class="card row"><div style="flex:1"><b>عروض مكان طلعتكم</b></div><button class="btn ghost" data-act="toOffers">كل العروض</button></div>'; return; }
   const at = placeOf(o);
-  if (!at) { b.innerHTML = '<div class="card"><b>عروض قريبة من '+esc(o.place)+'</b><div class="mut">ما نعرف موقع هذا المكان بالضبط. اختاروا المكان من القائمة لما تقترحون الطلعة حتى تطلع عروضه.</div></div>'; return; }
+  if (!at) { b.innerHTML = '<div class="card"><b>عروض قريبة من '+esc(o.place)+'</b></div>'; return; }
   const near = V.map(v => ({v, d: dist(at, v)})).filter(x => x.d <= 500).sort((x, y) => x.d - y.d);
-  b.innerHTML = '<div class="row" style="margin-top:14px"><h3 style="margin:0;flex:1;font-size:calc(11.5px * var(--fs,1))">عروض '+esc(o.place)+' وحواليه</h3><span class="mut">لحد 500 م</span></div>'+
+  b.innerHTML = '<div class="row" style="margin-top:14px"><h3 style="margin:0;flex:1;font-size:calc(11.5px * var(--fs,1))">عروض '+esc(o.place)+' وحواليه</h3></div>'+
     (near.length ? '<div class="rail">'+near.map(x => venueCard(x.v, x.d)).join('')+'</div>' : '<div class="card mut">ماكو عروض بهذا المكان أو قريبة منه هسه.</div>');
 }
 
@@ -4083,11 +4081,11 @@ function renderMine() {
   let h = '<div class="mvh">ماي ڤايبز</div>';
   h += '<div class="stats"><div class="stat"><b>'+fmtN(savedMonth())+'</b><span>'+(S.fam && isFamily() ? 'دينار وفّرتوها كعائلة هالشهر' : 'دينار وفّرتها هالشهر')+'</span></div><div class="stat"><b>'+fmtN(saveAll)+'</b><span>دينار وفّرتها من البداية</span></div><div class="stat"><b>'+fmtN(spent)+'</b><span>دينار صرفتها بالطلعات</span></div><div class="stat"><b>'+past.length+'</b><span>طلعة سابقة</span></div></div>';
   if (later.length) h += '<div class="card"><h3>خليتها للمرة الجاية</h3>'+later.map(id => '<div class="past"><div class="n"><b>'+esc(log[id].p)+'</b><small>'+esc(fmtWhen(log[id].w))+' · '+esc(log[id].gn)+'</small></div><button class="btn ghost" style="min-height:44px;padding:0 12px" data-again="'+esc(id)+'">غيّرت رأيي</button></div>').join('')+'</div>';
-  h += '<div class="note">التوفير هنا تقريبي. بالنسخة الكاملة ينحسب من الفاتورة الفعلية عند المحل.</div>';
+  h += '';
   h += '<div class="card"><h3>طلعاتي السابقة</h3>'+(past.length ? past.slice(0, 40).map(id => { const x = log[id], v = x.v ? vById(x.v) : null, u = used(id);
-    return '<div class="past"><div class="n"><b>'+esc(x.p)+'</b><small>'+esc(fmtWhen(x.w))+' · '+esc(x.gn)+'</small>'+(v ? '<span class="tagu'+(u ? '' : ' no')+'">'+(u ? 'استخدمتوا العرض' : 'ما استخدمتوا العرض')+'</span>' : '')+'</div><input data-spend="'+esc(id)+'" inputmode="numeric" placeholder="صرفت كم؟" aria-label="صرفت كم بهاي الطلعة" value="'+(S.spent && S.spent[id] ? fmtN(S.spent[id]) : '')+'"></div>'; }).join('') : '<div class="mut">الطلعات تنحفظ هنا بعد ما يخلص وقتها.</div>')+'</div>';
+    return '<div class="past"><div class="n"><b>'+esc(x.p)+'</b><small>'+esc(fmtWhen(x.w))+' · '+esc(x.gn)+'</small>'+(v ? '<span class="tagu'+(u ? '' : ' no')+'">'+(u ? 'استخدمتوا العرض' : 'ما استخدمتوا العرض')+'</span>' : '')+'</div><input data-spend="'+esc(id)+'" inputmode="numeric" placeholder="صرفت كم؟" aria-label="صرفت كم بهاي الطلعة" value="'+(S.spent && S.spent[id] ? fmtN(S.spent[id]) : '')+'"></div>'; }).join('') : '')+'</div>';
   const u = (S.used || []).slice().sort((a, c) => c.at - a.at);
-  h += '<div class="card"><h3>العروض اللي استخدمتها</h3>'+(u.length ? u.slice(0, 20).map(x => { const v = vById(x.v), d = new Date(x.at); return '<div class="hist"><span>'+esc(v ? v.n : '')+' · '+d.getDate()+'/'+(d.getMonth()+1)+'</span><span>'+fmtN(x.s)+'</span></div>'; }).join('') : '<div class="mut">أول عرض تستخدمه يظهر هنا.</div>')+'</div>';
+  h += '<div class="card"><h3>العروض اللي استخدمتها</h3>'+(u.length ? u.slice(0, 20).map(x => { const v = vById(x.v), d = new Date(x.at); return '<div class="hist"><span>'+esc(v ? v.n : '')+' · '+d.getDate()+'/'+(d.getMonth()+1)+'</span><span>'+fmtN(x.s)+'</span></div>'; }).join('') : '')+'</div>';
   b.innerHTML = h;
 }
 
@@ -4141,7 +4139,7 @@ function drawPhoneState() {
   const el = $('phSt'); if (!el || !S.profile) return; const ph = S.profile.phone;
   if (!ph) { el.innerHTML = ''; return; }
   if (S.profile.phoneV === ph) { el.innerHTML = '<span class="ok">✓ رقمك مؤكد</span>'; return; }
-  el.innerHTML = otpReady ? '<span>رقمك بعده غير مؤكد.</span> <button class="chip" data-act="otpStart">أكّده برمز واتساب</button>' : '<span class="mut">تأكيد الرقم برمز واتساب يشتغل بعد ما يرتبط التطبيق بخدمة واتساب.</span>';
+  el.innerHTML = otpReady ? '<span>رقمك بعده غير مؤكد.</span> <button class="chip" data-act="otpStart">أكّده برمز واتساب</button>' : '';
 }
 async function otpStart(ph, quiet) {
   ph = ph || (S.profile && S.profile.phone); if (!ph) return;
@@ -4303,7 +4301,6 @@ function renderContacts() {
   const cs = S.contacts || [];
   const pick = 'contacts' in navigator && navigator.contacts && typeof navigator.contacts.select === 'function';
   let h = '<div class="card"><div class="row"><h3 style="flex:1;margin:0">أضف أحد بالرقم</h3>'+(pick ? '<button class="chip" data-act="pickContacts">من موبايلك</button>' : '')+'</div>';
-  h += '<div class="mut" style="margin-top:4px">'+(S.fam ? 'أضف أي واحد لـ'+esc(S.fam.name)+'، وتوصله الدعوة لما ينزّل التطبيق.' : 'افتح عائلة أو شلة أول حتى تضيف ناسك.')+'</div>';
   h += cs.map((c, i) => { const added = S.fam && c.g && c.g[S.fam.code];
     return '<div class="ct" data-swr="delc:'+i+'" data-swrt="شيل">'+'<div class="av sm" style="background:'+esc(COLORS[i % COLORS.length])+'">'+esc(String(c.n || '؟').charAt(0))+'</div><div class="n"><b class="copyable">'+esc(c.n)+'</b><small class="copyable">'+esc(c.p)+'</small></div>'+
       (added ? '<a class="btn ghost" style="min-height:44px;padding:0 12px;display:grid;place-items:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/'+intl(c.p)+'?text='+encodeURIComponent(invText())+'">أرسلها واتساب</a>' : '<button class="btn palm" style="min-height:44px;padding:0 14px" data-addc="'+i+'">أضف</button>')+
