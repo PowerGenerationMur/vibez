@@ -156,6 +156,18 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
   { const nx5 = qs(N, '#famBody .next'); if (nx5) { const cb = qs(N, '#famBody .next .ohead [data-delask]');
       if (cb) { click(N.w, cb); ok(!N.d.getElementById('popAsk').hidden && /تلغي الطلعة/.test(T(N, 'popAsk')) && !N.d.getElementById('mAsk').classList.contains('on'), 'cancel (on the name row) asks in a small box at the button'); click(N.w, N.d.getElementById('popNo')); }
       N.w.closeOD(); } }
+  // effects: cancel evaporates the card, next time flies it to My Vibez
+  { const EP = N.w.Element.prototype, ga = EP.animate, gb = EP.getBoundingClientRect, anims = [];
+    EP.animate = function () { const a = { onfinish: null, el: this }; anims.push(a); setTimeout(() => a.onfinish && a.onfinish(), 20); return a; };
+    EP.getBoundingClientRect = function () { return { left: 10, top: 100, width: 300, height: 200, right: 310, bottom: 300 }; };
+    const nx6 = qs(N, '#famBody .next');
+    if (nx6) { N.w.flyToMine(nx6); ok(!!qs(N, 'body > .fxghost') && nx6.style.visibility === 'hidden', 'next time: a copy of the card flies toward My Vibez');
+      await sleep(80); ok(!qs(N, 'body > .fxghost') && qs(N, 'nav button[data-v="mine"]').classList.contains('bump'), 'it lands on the My Vibez tab, which bounces'); nx6.style.visibility = '';
+      let gone = false; N.w.vapor(nx6, () => { gone = true; }); ok(!!qs(N, 'body > .fxlay i') && !gone, 'cancel: the card turns to vapor first');
+      await sleep(80); ok(gone, 'then the outing is removed'); nx6.style.pointerEvents = ''; }
+    else ok(false, 'a card for the effects');
+    N.w.matchMedia = () => ({ matches: true }); let q = false; N.w.vapor(nx6, () => { q = true; }); ok(q, 'reduced motion: no effect, removed at once');
+    delete N.w.matchMedia; EP.animate = ga; EP.getBoundingClientRect = gb; }
   // review suggestions: hints leave by themselves after two seconds; next outing before the invite card
   { const NT = await open('t2s', 'تجربة'); nav(NT, 'home'); NT.d.getElementById('famName').value = 'عائلة ت'; click(NT.w, qs(NT, '[data-act="mkFam"]')); await sleep(1500);
     const gb2 = NT.w.Element.prototype.getBoundingClientRect; NT.w.Element.prototype.getBoundingClientRect = () => ({top: 200, bottom: 240, left: 20, right: 300, width: 280, height: 40});

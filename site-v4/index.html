@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="a3cfcf0096e9";</script>
+<script>window.VZ_VERSION="ffdebfebcafa";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -631,6 +631,9 @@ header .hset{width:40px;height:40px;border-radius:14px}
 @keyframes izz{0%,100%{transform:none}50%{transform:translateY(-4px) rotate(-8deg)}}
 @media (prefers-reduced-motion:reduce){#intro *{animation-duration:.01s!important;animation-delay:0s!important}}
 
+.fxlay{position:fixed;inset:0;pointer-events:none;z-index:9998}.fxlay i{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,0) 70%);filter:blur(4px);opacity:0}
+.fxghost{position:fixed!important;margin:0!important;z-index:9999;pointer-events:none;box-shadow:0 18px 40px rgba(0,0,0,.35);transform-origin:center}
+nav button.bump svg{animation:navbump .55s cubic-bezier(.3,1.6,.5,1)}@keyframes navbump{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
 .swbg{position:absolute;z-index:0;display:flex;direction:ltr;align-items:center;padding:0 22px;background:var(--soft);pointer-events:none;overflow:hidden}
 .swbg.l{justify-content:flex-end;background:var(--red2)}.swbg.r{justify-content:flex-start;background:var(--soft)}
 .swbg span{font-weight:700;font-size:calc(13px * var(--fs,1));color:var(--red);white-space:nowrap;opacity:0;transition:transform .12s}
@@ -3877,10 +3880,10 @@ document.addEventListener('click', e => {
   if (t.dataset.g && t.closest('.gcards')) { const g = frGroups().find(x => x.code === t.dataset.g); if (g) setActive(g); return; }
   if (t.dataset.star) return rate(+t.dataset.star);
   if (t.dataset.edwhen) return editWhen(t, t.dataset.edwhen);
-  if (t.dataset.delask) return popAsk(t, 'تلغي الطلعة؟', 'إلغاء الطلعة', () => { const id = t.dataset.delask; closeOD(); delOuting(id); toast('انحذفت الطلعة.'); });
+  if (t.dataset.delask) return popAsk(t, 'تلغي الطلعة؟', 'إلغاء الطلعة', () => { const id = t.dataset.delask; closeOD(); delGo(id, t); });
   if (t.dataset.mout) { e.stopPropagation(); const m = (MEM || []).find(x => x.id === t.dataset.mout); if (!m || !FAM || FAM.owner !== ME) return;
     return ask('', 'تشيل '+m.name+' من الطلعة؟', '', 'شيله', () => { removeMember(m.id); toast('انشال '+m.name+' من الطلعة.'); }, true); }
-  if (t.dataset.vote) { if (t.dataset.vote === 'n') { tipAt(t, 'إذا غيّرت رأيك ارفع إيدك مرة ثانية، تلگاها بـ<button class="tlink" data-go="mine">ماي ڤايبز</button>'); closeOD(); } return vote(t.dataset.o, t.dataset.vote); }
+  if (t.dataset.vote) { if (t.dataset.vote === 'n') { tipAt(t, 'إذا غيّرت رأيك ارفع إيدك مرة ثانية، تلگاها بـ<button class="tlink" data-go="mine">ماي ڤايبز</button>'); closeOD(); flyToMine(cardOf(t, t.dataset.o)); } return vote(t.dataset.o, t.dataset.vote); }
   if (t.dataset.go) { hideTip(); return show(t.dataset.go); }
   if (t.dataset.hintOk) return coachDone(t.dataset.hintOk);
   if (t.dataset.st) return setStatus(t.dataset.o, t.dataset.st);
@@ -4067,13 +4070,40 @@ function ask(ic, title, sub, yes, fn, danger) {
   $('askIc').textContent = ic || ''; $('askT').textContent = title; $('askS').textContent = sub || ''; const b = $('askYes'); b.textContent = yes; b.classList.toggle('danger', !!danger);
   b.onclick = () => { $('mAsk').classList.remove('on'); fn(); }; $('mAsk').classList.add('on');
 }
+const noMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+function cardOf(x, id) { return (x && x.closest && x.closest('[data-card],.out,.orow')) || (id && document.querySelector('#famBody [data-card="'+id+'"], #famBody [data-open="'+id+'"]')) || null; }
+function vapor(el, done) {
+  let fin = false; const end = () => { if (fin) return; fin = true; done(); };
+  if (!el || !el.animate || noMotion()) return end();
+  const r = el.getBoundingClientRect(); el.style.pointerEvents = 'none';
+  const lay = document.createElement('div'); lay.className = 'fxlay'; document.body.appendChild(lay);
+  for (let i = 0; i < 14; i++) { const p = document.createElement('i'), sz = 18 + Math.random() * 34;
+    p.style.cssText = 'left:'+(r.left + Math.random() * r.width - sz/2)+'px;top:'+(r.top + r.height * (.25 + Math.random() * .7) - sz/2)+'px;width:'+sz+'px;height:'+sz+'px';
+    lay.appendChild(p);
+    p.animate([{opacity:0, transform:'translateY(0) scale(.4)'}, {opacity:.55, offset:.3}, {opacity:0, transform:'translate('+(Math.random()*40-20)+'px,'+(-50-Math.random()*70)+'px) scale(1.6)'}], {duration:700 + Math.random()*350, delay:Math.random()*160, easing:'ease-out', fill:'forwards'}); }
+  const a = el.animate([{opacity:1, filter:'blur(0)', transform:'none'}, {opacity:.75, filter:'blur(1.5px)', transform:'translateY(-4px) scale(1.01)', offset:.3}, {opacity:0, filter:'blur(16px)', transform:'translateY(-40px) scale(1.06)'}], {duration:620, easing:'cubic-bezier(.3,.6,.4,1)', fill:'forwards'});
+  a.onfinish = end; setTimeout(end, 900); setTimeout(() => lay.remove(), 1300);
+}
+function flyToMine(el) {
+  const nb = document.querySelector('nav button[data-v="mine"]'); if (!el || !nb || !el.animate || noMotion()) return;
+  const r = el.getBoundingClientRect(), tr = (nb.querySelector('svg') || nb).getBoundingClientRect(); if (!r.width) return;
+  const g = el.cloneNode(true); g.removeAttribute('id'); g.classList.add('fxghost');
+  g.style.cssText = 'left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px';
+  document.body.appendChild(g); el.style.visibility = 'hidden';
+  const dx = tr.left + tr.width/2 - (r.left + r.width/2), dy = tr.top + tr.height/2 - (r.top + r.height/2);
+  const a = g.animate([{transform:'none', opacity:1, borderRadius:'22px'}, {transform:'translate('+dx*.35+'px,'+(dy*.35-30)+'px) scale(.6) rotate(-3deg)', opacity:.95, offset:.45}, {transform:'translate('+dx+'px,'+dy+'px) scale(.05)', opacity:.2, borderRadius:'50%'}], {duration:650, easing:'cubic-bezier(.5,0,.75,.4)', fill:'forwards'});
+  a.onfinish = () => { g.remove(); nb.classList.remove('bump'); void nb.offsetWidth; nb.classList.add('bump'); setTimeout(() => nb.classList.remove('bump'), 600); };
+  setTimeout(() => g.remove(), 1200);
+}
+function laterGo(id, el) { flyToMine(cardOf(el, id)); vote(id, 'n'); }
+function delGo(id, el) { vapor(cardOf(el, id), () => { delOuting(id); toast('انحذفت الطلعة.'); }); }
 function swDo(code, el) {
   const i = code.indexOf(':'), v = code.slice(0, i), id = code.slice(i + 1);
   const o = (OUT || []).find(x => x.id === id);
   if (v === 'in') { if (!o) return; vote(id, 'y'); toast('رفعت إيدك لـ'+o.place+'.'); }
-  else if (v === 'later') { if (!o) return; ask('🗓️', 'تخليها للمرة الجاية؟', o.place+'. تلگاها بماي ڤايبز إذا غيّرت رأيك.', 'إي، المرة الجاية', () => vote(id, 'n')); }
+  else if (v === 'later') { if (!o) return; ask('🗓️', 'تخليها للمرة الجاية؟', o.place+'. تلگاها بماي ڤايبز إذا غيّرت رأيك.', 'إي، المرة الجاية', () => laterGo(id, el)); }
   else if (v === 'del') { if (!o) return; if (!(o.by === ME || (FAM && FAM.owner === ME))) return toast('بس اللي اقترحها أو الچبير يگدر يحذفها.');
-    ask('🗑️', 'تحذف الطلعة؟', o.place+' تنمسح عند الكل، ومعها دردشتها.', 'احذفها', () => { delOuting(id); toast('انحذفت الطلعة.'); }, true); }
+    ask('🗑️', 'تحذف الطلعة؟', o.place+' تنمسح عند الكل، ومعها دردشتها.', 'احذفها', () => delGo(id, el), true); }
   else if (v === 'exj') { const b = el && el.querySelector('[data-exj]'); if (b) b.click(); }
   else if (v === 'ap') approve(id);
   else if (v === 'rj') { const m = (MEM || []).find(x => x.id === id); ask('', 'ترفض '+(m ? m.name : '')+'؟', '', 'رفض', () => removeMember(id), true); }
