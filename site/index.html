@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="ffdebfebcafa";</script>
+<script>window.VZ_VERSION="b2d701c94ae8";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -634,6 +634,7 @@ header .hset{width:40px;height:40px;border-radius:14px}
 .fxlay{position:fixed;inset:0;pointer-events:none;z-index:9998}.fxlay i{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,0) 70%);filter:blur(4px);opacity:0}
 .fxghost{position:fixed!important;margin:0!important;z-index:9999;pointer-events:none;box-shadow:0 18px 40px rgba(0,0,0,.35);transform-origin:center}
 nav button.bump svg{animation:navbump .55s cubic-bezier(.3,1.6,.5,1)}@keyframes navbump{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
+.hap{position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
 .swbg{position:absolute;z-index:0;display:flex;direction:ltr;align-items:center;padding:0 22px;background:var(--soft);pointer-events:none;overflow:hidden}
 .swbg.l{justify-content:flex-end;background:var(--red2)}.swbg.r{justify-content:flex-start;background:var(--soft)}
 .swbg span{font-weight:700;font-size:calc(13px * var(--fs,1));color:var(--red);white-space:nowrap;opacity:0;transition:transform .12s}
@@ -903,6 +904,7 @@ nav button.bump svg{animation:navbump .55s cubic-bezier(.3,1.6,.5,1)}@keyframes 
   <div class="card"><h3>الإشعارات</h3>
     <div class="share"><div class="n"><b>تفعيل الإشعارات</b></div><button class="sw" id="fNotif" aria-label="تفعيل الإشعارات"></button></div>
     <div class="share" style="margin-top:10px"><div class="n"><b>تفعيل صوت النغمة للتطبيق</b></div><button class="chip" data-act="testTone">اسمعها</button><button class="sw" id="fSound" aria-label="تفعيل صوت النغمة للتطبيق"></button></div>
+    <div class="share" style="margin-top:10px"><div class="n"><b>تفعيل الاهتزاز</b></div><button class="sw" id="fVib" aria-label="تفعيل الاهتزاز"></button></div>
   </div>
   <div class="card"><h3>الخصوصية</h3>
     <div class="share"><div class="n"><b>إظهار رقم هاتفي</b></div><button class="sw" id="fPhoneOn" aria-label="إظهار رقم هاتفي"></button></div>
@@ -2795,7 +2797,7 @@ async function saveEdit(text) {
   try { await DB.doc(msgPath(m.id)).set(msgBody(m)); if (chatDM && list[list.length - 1] === m) await dmLast(); }
   catch(e) { m.text = old; delete m.ed; drawChat(); toast('ما انحفظ التعديل. يمكن خلصت مدة الـ 15 دقيقة.'); }
 }
-async function deleteMsg(id) {
+async function deleteMsg(id) { buzz('warn');
   closeMsgPop(); if (editing === id) setEditing(null);
   const list = chatList(), m = list.find(x => x.id === id); if (!m) return;
   if (!canEditMsg(m)) { drawChat(); return toast('خلصت مدة المسح، 15 دقيقة بعد الإرسال.'); }
@@ -2814,7 +2816,7 @@ function openMsgPop(bub) {
   let top = r.top - ph - 8; if (top < 70) top = r.bottom + 8;
   let left = r.left + r.width / 2 - pw / 2; left = Math.max(8, Math.min(left, window.innerWidth - pw - 8));
   p.style.top = top + 'px'; p.style.left = left + 'px';
-  try { navigator.vibrate && navigator.vibrate(12); } catch(e) {}
+  buzz('hold');
 }
 function holdStart(e) {
   const bub = e.target.closest('.msg[data-mid]'); clearTimeout(holdT); if (!bub) return;
@@ -2838,7 +2840,7 @@ function holdHint() { setTimeout(() => { const b = [...document.querySelectorAll
 async function sendChat() {
   const text = $('chIn').value.trim(); if (!text) { if (editing) setEditing(null); focusChat(); return; }
   if (!DB || !ME) return toast('الدردشة تشتغل بالنسخة الكاملة.');
-  if (editing) { focusChat(); return saveEdit(text); }
+  buzz('soft'); if (editing) { focusChat(); return saveEdit(text); }
   const id = newId(), msg = {by: ME, name: S.profile?.name || '', color: S.profile?.color || COLORS[0], text: text.slice(0, 500), t: Date.now()};
   $('chIn').value = ''; focusChat();
   if (chatDM) {
@@ -3125,7 +3127,7 @@ function transferOwner(uid) {
   const m = (MEM || []).find(x => x.id === uid); if (!m) return;
   writeFam({owner: uid, ok: Object.assign({}, FAM.ok || {}, {[ME]: Date.now()})}).then(() => toast(m.name+' صار '+(isFamily() ? 'چبير العائلة' : 'چبير الشلة')+'.'));
 }
-function leaveFam() {
+function leaveFam() { buzz('warn');
   if (FAM && FAM.owner === ME && (MEM || []).some(m => m.id !== ME)) return toast(isFamily() ? 'حوّل چبير العائلة لفرد ثاني أول، بعدين تگدر تغادر.' : 'خلّي واحد ثاني چبير الشلة أول، بعدين تگدر تغادر.');
   stopShare();
   if (DB && ME && S.fam) DB.doc('fams/'+S.fam.code+'/m/'+ME).delete().catch(() => {});
@@ -3157,7 +3159,7 @@ function canApprove() {
   if (approved().length >= MAXG) return 'العائلة لحد 7 أشخاص.';
   return '';
 }
-function approve(uid) { const why = canApprove(); if (why) return toast(why); const ok = Object.assign({}, FAM.ok || {}); ok[uid] = Date.now(); writeFam({ok}); toast(FAM.ex ? 'قبلته، وصار يشوف الطلعة والدردشة.' : 'تمت الموافقة، وصار يقدر يستخدم عروض العائلة.'); }
+function approve(uid) { const why = canApprove(); if (why) return toast(why); buzz('ok'); const ok = Object.assign({}, FAM.ok || {}); ok[uid] = Date.now(); writeFam({ok}); toast(FAM.ex ? 'قبلته، وصار يشوف الطلعة والدردشة.' : 'تمت الموافقة، وصار يقدر يستخدم عروض العائلة.'); }
 function openEdm(uid) {
   const m = (MEM || []).find(x => x.id === uid); if (!m || !FAM || FAM.owner !== ME) return;
   edmId = uid; const fam = FAM.kind !== 'friends';
@@ -3180,7 +3182,7 @@ async function saveEdm() {
   catch(e) { toast('ما انحفظ، حاول مرة ثانية.'); }
 }
 function removeMember(uid) {
-  if (FAM.owner !== ME) return;
+  if (FAM.owner !== ME) return; buzz('warn');
   $('mEdm').classList.remove('on'); edmId = null;
   const ok = Object.assign({}, FAM.ok || {}); delete ok[uid];
   writeFam({ok});
@@ -3382,11 +3384,11 @@ async function delEx(id) { const x = (EX || []).find(y => y.id === id); try { aw
 async function addOuting(o) { if (!DB || !S.fam || busy.out) return; busy.out = 1; try { return await addOuting2(o); } finally { busy.out = 0; } }
 async function addOuting2(o) {
   const id = newId();
-  try { await DB.doc('fams/'+S.fam.code+'/o/'+id).set(Object.assign(o, {by: ME, byName: S.profile?.name || '', t: Date.now()})); await vote(id, 'y'); toast('وصلت الطلعة للكل. ننتظر منو يرفع إيده.'); }
+  try { await DB.doc('fams/'+S.fam.code+'/o/'+id).set(Object.assign(o, {by: ME, byName: S.profile?.name || '', t: Date.now()})); await vote(id, 'y'); buzz('ok'); toast('وصلت الطلعة للكل. ننتظر منو يرفع إيده.'); }
   catch(e) { toast('ما وصلت، حاول مرة ثانية.'); }
 }
-function vote(oid, v) { const h = Object.assign({}, (myMem && myMem.hands) || {}); h[oid] = v; return writeMe({hands: h}); }
-function setStatus(oid, s) { const st = Object.assign({}, (myMem && myMem.st) || {}); st[oid] = s; return writeMe({st}); }
+function vote(oid, v) { buzz(v === 'y' ? 'ok' : 'soft'); const h = Object.assign({}, (myMem && myMem.hands) || {}); h[oid] = v; return writeMe({hands: h}); }
+function setStatus(oid, s) { buzz('soft'); const st = Object.assign({}, (myMem && myMem.st) || {}); st[oid] = s; return writeMe({st}); }
 function delOuting(oid) { if (DB && S.fam) DB.doc('fams/'+S.fam.code+'/o/'+oid).delete().catch(() => {}); }
 
 /* ---------- location (opt-in) ---------- */
@@ -3628,7 +3630,7 @@ function renderMe() {
   drawPhoneState(); otpCheckReady();
   $('fPhoneOn').classList.toggle('on', !!p.phoneOn);
   $('fNotif').classList.toggle('on', !!S.notif);
-  $('fSound').classList.toggle('on', S.sound !== false);
+  $('fSound').classList.toggle('on', S.sound !== false); $('fVib').classList.toggle('on', S.vib !== false);
   drawPicks();
   [...$('fTheme').children].forEach(b => b.classList.toggle('on', b.dataset.th === (S.theme || 'auto')));
   [...$('fLang').children].forEach(b => b.classList.toggle('on', b.dataset.lang === (S.lang || 'ar')));
@@ -3702,7 +3704,7 @@ function maybeCoach() {
   }, 900);
 }
 window.addEventListener('scroll', () => { if (coachKey) { coachKey = ''; $('tip').classList.remove('coach'); hideTip(); } }, {passive: true});
-function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3400); }
+function toast(m) { if (Date.now() - bzAt > 200 && /حاول مرة ثانية|^ما |^بس |ما تگدر|اكتملت|ما يصير|غلط/.test(m)) buzz('err'); const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3400); }
 async function copy(text, ok) {
   try { await navigator.clipboard.writeText(text); return toast(ok); } catch(e) {}
   try { const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); const done = document.execCommand && document.execCommand('copy'); ta.remove(); if (done) return toast(ok); } catch(e) {}
@@ -4023,6 +4025,24 @@ window.addEventListener('popstate', () => {
 /* iPhone home-screen app has no back gesture of its own: drag the page from either edge to go back */
 if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add('android');
 var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+/* haptics: strength follows the weight of the action. Android: Vibration API. iPhone: Safari has no vibrate, so a hidden switch gives the system tap (one light tap, iOS 18 and later). */
+const BZ = { tick: 6, soft: 14, mid: 22, hold: 32, ok: [14, 60, 22], msg: [20, 70, 20], warn: [35, 70, 50], err: [50, 60, 50, 60, 50] };
+const BZ_IOS = { tick: 1, soft: 1, mid: 1, hold: 1, ok: 2, msg: 2, warn: 2, err: 3 };
+let bzAt = 0, hapEl = null, inHap = false;
+function iosTap() {
+  if (!hapEl) { hapEl = document.createElement('label'); hapEl.setAttribute('aria-hidden', 'true'); hapEl.className = 'hap'; const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1; hapEl.appendChild(i); document.body.appendChild(hapEl); }
+  inHap = true; try { hapEl.click(); } catch (e) {} inHap = false;
+}
+function buzz(k) {
+  if (S && S.vib === false) return; bzAt = Date.now();
+  try { if (navigator.vibrate) return void navigator.vibrate(BZ[k] || 10); } catch (e) { return; }
+  if (!IOS) return; const n = BZ_IOS[k] || 1; iosTap(); for (let i = 1; i < n; i++) setTimeout(iosTap, i * 110);
+}
+window.vzBuzz = buzz;
+/* a light tick for any tap on a control, unless the action already gave its own */
+let bzTap = 0;
+document.addEventListener('click', e => { if (!inHap) bzTap = bzAt; }, true);
+window.addEventListener('click', e => { if (inHap || bzAt !== bzTap) return; const c = e.target.closest && e.target.closest('button,.chip,[data-act],[data-v],[data-open],label.sw,a'); if (c && !c.disabled) buzz('tick'); });
 
 /* ---------- swipes: left and right on cards and rows, a long press on an outing, and between tabs ----------
    on an outing: left = I'm in, right = next time (asks first), hold = delete (asks first, proposer or captain only) */
@@ -4053,7 +4073,7 @@ function editWhen(anchor, id) {
       if (when < Date.now() - 60000) return toast('هذا الوقت فات، اختار وقت جاي.');
       close(); const d = Object.assign({}, o, {when}); delete d.id;
       const i = OUT.findIndex(x => x.id === id); if (i >= 0) OUT[i] = Object.assign({}, OUT[i], {when}); render();
-      try { await DB.doc('fams/'+S.fam.code+'/o/'+id).set(d); toast('تغيّر الوقت، ووصل للكل.'); } catch(e) { toast('ما انحفظ، حاول مرة ثانية.'); } }
+      try { await DB.doc('fams/'+S.fam.code+'/o/'+id).set(d); buzz('ok'); toast('تغيّر الوقت، ووصل للكل.'); } catch(e) { toast('ما انحفظ، حاول مرة ثانية.'); } }
   };
 }
 function popAsk(anchor, title, yes, fn) {
@@ -4096,7 +4116,7 @@ function flyToMine(el) {
   setTimeout(() => g.remove(), 1200);
 }
 function laterGo(id, el) { flyToMine(cardOf(el, id)); vote(id, 'n'); }
-function delGo(id, el) { vapor(cardOf(el, id), () => { delOuting(id); toast('انحذفت الطلعة.'); }); }
+function delGo(id, el) { buzz('warn'); vapor(cardOf(el, id), () => { delOuting(id); toast('انحذفت الطلعة.'); }); }
 function swDo(code, el) {
   const i = code.indexOf(':'), v = code.slice(0, i), id = code.slice(i + 1);
   const o = (OUT || []).find(x => x.id === id);
@@ -4122,7 +4142,7 @@ document.addEventListener('click', e => { if (Date.now() < swQuiet) { e.stopProp
     const w = window.innerWidth; if (IOS && (t.clientX < 26 || t.clientX > w - 26)) return;
     sx = t.clientX; sy = t.clientY; st = Date.now();
     el = e.target.closest('[data-swl],[data-swr],[data-hold]');
-    if (el && el.hasAttribute('data-hold')) hold = setTimeout(() => { hold = null; if (!live && el) { const n = el; el = null; swQuiet = Date.now() + 700; if (navigator.vibrate) try { navigator.vibrate(18); } catch(x) {} n.classList.add('held'); setTimeout(() => n.classList.remove('held'), 250); swDo(n.getAttribute('data-hold'), n); } }, 560);
+    if (el && el.hasAttribute('data-hold')) hold = setTimeout(() => { hold = null; if (!live && el) { const n = el; el = null; swQuiet = Date.now() + 700; buzz('hold'); n.classList.add('held'); setTimeout(() => n.classList.remove('held'), 250); swDo(n.getAttribute('data-hold'), n); } }, 560);
     if (!el && !document.querySelector('.modal.on') && e.target.closest('main') && !e.target.closest('input,textarea,select,.msgs') && !scrollsX(e.target)) tab = true;
   }, {passive: true});
   document.addEventListener('touchmove', e => {
@@ -4140,7 +4160,7 @@ document.addEventListener('click', e => { if (Date.now() < swQuiet) { e.stopProp
       el.classList.add('swfront'); }
     if (hint.dataset.side !== side) { hint.dataset.side = side; hint.className = 'swbg '+side; hint.firstChild.textContent = el.getAttribute('data-sw'+side+'t') || ''; }
     const pr = Math.min(1, Math.abs(dx) / TH); hint.firstChild.style.opacity = pr; hint.firstChild.style.transform = 'scale('+(.7 + .3 * pr)+')';
-    hint.classList.toggle('go', Math.abs(dx) > TH);
+    const gone = Math.abs(dx) > TH; if (gone !== hint.classList.contains('go')) { hint.classList.toggle('go', gone); if (gone) buzz('mid'); }
   }, {passive: false});
   document.addEventListener('touchend', e => {
     clearTimeout(hold); hold = null; const t = e.changedTouches && e.changedTouches[0]; if (!t) return; const dx = t.clientX - sx, dy = t.clientY - sy;
@@ -4156,7 +4176,7 @@ document.addEventListener('click', e => { if (Date.now() < swQuiet) { e.stopProp
     if (tab && Math.abs(dx) > 90 && Math.abs(dy) < 60 && Date.now() - st < 700) {
       const order = [...document.querySelectorAll('nav button[data-v]')].map(b => b.dataset.v), i = order.indexOf(view);
       const j = i + (dx > 0 ? 1 : -1); /* the tabs run right to left, so a swipe to the right brings the next one */
-      if (i >= 0 && j >= 0 && j < order.length) show(order[j]);
+      if (i >= 0 && j >= 0 && j < order.length) { buzz('tick'); show(order[j]); }
     }
     tab = false;
   });
@@ -4341,6 +4361,7 @@ function saveMe() {
   save(); writeMe({}); render(); toast('تم الحفظ.');
   if (newPh && ph) otpStart(ph);
 }
+$('fVib').onclick = () => { S.vib = S.vib === false; save(); renderMe(); if (S.vib) buzz('ok'); };
 $('fSound').onclick = () => { S.sound = S.sound === false; save(); renderMe(); if (S.sound) { unlockAudio(); vibezTone(); } };
 $('fNotif').onclick = async () => {
   if (!S.notif && 'Notification' in window && Notification.permission === 'default') { try { await Notification.requestPermission(); } catch(e) {} }
@@ -4396,7 +4417,7 @@ function vibezTone() {
     zg.gain.setValueAtTime(0, t + .3); zg.gain.linearRampToValueAtTime(.07, t + .34); zg.gain.exponentialRampToValueAtTime(.001, t + .66);
     z.connect(zg); zg.connect(out); z.start(t + .3); l.start(t + .3); z.stop(t + .7); l.stop(t + .7);
   } catch(e) {}
-  try { if (navigator.vibrate) navigator.vibrate([25, 40, 25]); } catch(e) {}
+  buzz('msg');
 }
 let swReg = null;
 if ('serviceWorker' in navigator && window.VZ_STANDALONE) navigator.serviceWorker.register('/sw.js').then(r => { swReg = r; }).catch(() => {});
@@ -5245,6 +5266,7 @@ const EN = {
 'اللغة، المظهر، الإشعارات والخصوصية':'Language, look, notifications and privacy',
 'اللغة والمظهر':'Language & look',
 'تفعيل الإشعارات':'Turn on notifications',
+'تفعيل الاهتزاز':'Turn on vibration',
 'تفعيل صوت النغمة للتطبيق':'Turn on the app sound',
 'الخصوصية':'Privacy',
 'إظهار رقم هاتفي':'Show my phone number',

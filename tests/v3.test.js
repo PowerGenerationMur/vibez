@@ -168,6 +168,15 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
     else ok(false, 'a card for the effects');
     N.w.matchMedia = () => ({ matches: true }); let q = false; N.w.vapor(nx6, () => { q = true; }); ok(q, 'reduced motion: no effect, removed at once');
     delete N.w.matchMedia; EP.animate = ga; EP.getBoundingClientRect = gb; }
+  // haptics: each action vibrates by its weight, and the setting turns it off
+  { const vib = []; N.w.navigator.vibrate = p => { vib.push(p); return true; };
+    const nx7 = qs(N, '#famBody .next'); const yb = nx7 && qs(N, '#famBody .next [data-vote="y"]');
+    if (yb) { vib.length = 0; click(N.w, yb); ok(vib.length === 1 && Array.isArray(vib[0]), 'raising your hand gives one success pulse, not two'); }
+    vib.length = 0; click(N.w, qs(N, 'nav button[data-v="offers"]')); ok(vib.length === 1 && vib[0] === 6, 'a plain tap gives a light tick'); nav(N, 'home'); await sleep(50);
+    await sleep(250); vib.length = 0; N.w.toast('ما وصلت، حاول مرة ثانية.'); ok(vib.length === 1 && vib[0].length === 5, 'an error gives a stronger buzz');
+    vib.length = 0; N.w.delGo('nope', null); await sleep(30); ok(Array.isArray(vib[0]) && vib[0][0] === 35, 'delete or cancel gives a warning pulse');
+    ok(/تفعيل الاهتزاز/.test(N.d.getElementById('mSet').textContent), 'settings has a vibration switch');
+    N.d.getElementById('fVib').click(); vib.length = 0; N.w.vzBuzz('ok'); ok(vib.length === 0 && !N.d.getElementById('fVib').classList.contains('on'), 'vibration off: nothing buzzes'); N.d.getElementById('fVib').click(); delete N.w.navigator.vibrate; }
   // review suggestions: hints leave by themselves after two seconds; next outing before the invite card
   { const NT = await open('t2s', 'تجربة'); nav(NT, 'home'); NT.d.getElementById('famName').value = 'عائلة ت'; click(NT.w, qs(NT, '[data-act="mkFam"]')); await sleep(1500);
     const gb2 = NT.w.Element.prototype.getBoundingClientRect; NT.w.Element.prototype.getBoundingClientRect = () => ({top: 200, bottom: 240, left: 20, right: 300, width: 280, height: 40});
