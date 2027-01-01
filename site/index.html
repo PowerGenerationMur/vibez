@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="006ee8ef9619";</script>
+<script>window.VZ_VERSION="74875094f642";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -343,13 +343,12 @@ nav button.on svg{stroke-width:2.2}
 /* page change like Brief: the new page slides in from the side of its tab while the old one slides out the other way */
 main{position:relative;overflow-x:clip}
 /* V3: firm, short transitions like native apps. No bounce, no blur, no staggered cards. */
-section.on.slide{animation:pgIn .2s cubic-bezier(.2,0,0,1) both;position:relative}
+section.on.slide{position:relative}
 section.out{display:none!important}
 @keyframes pgIn{0%{transform:translateX(calc(var(--pin,0) * .06));opacity:.55}100%{transform:none;opacity:1}}
-main.swap{animation:swapIn .16s linear both}
+main.swap{}
 @keyframes swapIn{0%{opacity:.55}100%{opacity:1}}
-.modal.on{animation:fadeIn .14s linear both}
-.modal.on .sheet{animation:sheetIn .2s cubic-bezier(.2,0,0,1) both}
+.modal{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(20,8,6,.42)}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes sheetIn{from{transform:translateY(28px)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){section.on.slide,main.swap,.modal.on,.modal.on .sheet{animation:none}}
@@ -506,6 +505,11 @@ html[lang=en] .sbar .sback::before{content:"‹"}
 .phst{margin-top:6px;font-size:calc(11px * var(--fs,1));display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .updbar{position:fixed;inset-inline:12px;top:calc(8px + env(safe-area-inset-top));z-index:40;display:none;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:var(--palm);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.2);font-weight:600}
 .updbar.on{display:flex}.updbar span{flex:1}.updbar button{background:#fff;color:var(--palm);border-radius:12px;min-height:34px;padding:0 14px;font-weight:700}
+/* messages are full pages, not sheets: the list of chats, then each chat */
+#mDM,#mChat{background:var(--bg);align-items:stretch}
+#mDM .sheet,#mChat .sheet{max-width:none;width:100%;height:var(--vvh,100vh);max-height:none;border-radius:0;box-shadow:none}
+#mDM .sbar,#mChat .sbar{border-radius:0;padding-top:calc(12px + env(safe-area-inset-top))}
+#mChat .chatw{height:var(--vvh,100vh)}
 </style>
 </head>
 <body>
@@ -2554,8 +2558,11 @@ function renderPeople() {
   h += '<button class="btn ghost w" style="margin-top:10px" data-act="invite">ادعو '+(isFamily() ? 'أهلك' : 'أصدقاءك')+'</button></div>';
   b.innerHTML = h;
 }
-$('chSend').onclick = sendChat;
-['mousedown', 'pointerdown', 'touchstart'].forEach(ev => $('chSend').addEventListener(ev, e => e.preventDefault(), {passive: false}));
+/* send: on touch we send at touchend and stop the tap from taking focus, so the keyboard stays open */
+let lastTouchSend = 0;
+$('chSend').addEventListener('touchend', e => { e.preventDefault(); lastTouchSend = Date.now(); sendChat(); }, {passive: false});
+$('chSend').addEventListener('mousedown', e => e.preventDefault());
+$('chSend').onclick = () => { if (Date.now() - lastTouchSend < 800) return; sendChat(); };
 $('chIn').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); } };
 function openCallOuting(oid) {
   const out = (OUT || []).find(x => x.id === oid);

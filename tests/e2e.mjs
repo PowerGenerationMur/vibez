@@ -57,6 +57,17 @@ const pairRow = sq.prepare("SELECT path FROM docs WHERE parent='dm'").get();
 ok(!!pairRow && sq.prepare(`SELECT count(*) n FROM docs WHERE parent='${pairRow.path}/c'`).get().n === 1, 'private message saved on the server');
 await sleep(4600);
 ok(/1/.test(S.d.getElementById('homeTop').textContent), 'son sees an unread private chat');
+S.click(S.d.querySelector('#homeTop .gchat')); await sleep(100);
+ok(S.w.getComputedStyle(S.d.getElementById('mDM')).alignItems === 'stretch' && /هلا ابني/.test(S.d.getElementById('dmList').textContent), 'messages open as a full page with the chat list');
+S.click(S.d.querySelector('#dmList [data-dm]')); await sleep(900);
+ok(/هلا ابني/.test(S.d.getElementById('chList').textContent), 'son reads the private message');
+S.d.getElementById('chIn').value = 'هلا بابا'; const sb2 = S.d.getElementById('chSend');
+sb2.dispatchEvent(new S.w.Event('touchend', { bubbles: true, cancelable: true })); sb2.dispatchEvent(new S.w.MouseEvent('click', { bubbles: true })); await sleep(900);
+ok(S.d.querySelectorAll('#chList .msg.me').length === 1, 'tap send on the phone: the reply shows once, right away');
+ok(sq.prepare(`SELECT count(*) n FROM docs WHERE parent='${sq.prepare("SELECT path FROM docs WHERE parent='dm'").get().path}/c'`).get().n === 2, 'reply saved on the server');
+await sleep(4600);
+ok(/هلا بابا/.test(H.d.getElementById('chList').textContent), 'head sees the reply in the open chat within seconds');
+
 const pid = pairRow.path.split('/')[1];
 ok(await call(evil, 'GET', 'dm/' + pid) === 403 && (await worker.fetch(new Request('https://x/api/col?c=' + encodeURIComponent('dm/' + pid + '/c'), { headers: { 'x-vz-key': evil } }), env)).status === 403, 'a stranger cannot read a private chat');
 const lst = await (await worker.fetch(new Request('https://x/api/col?c=dm', { headers: { 'x-vz-key': evil } }), env)).json();

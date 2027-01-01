@@ -214,7 +214,8 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   ok(H.d.getElementById('mDM').classList.contains('on') && /علي/.test(T(H, 'dmList')), 'chat icon opens private chats with your people');
   click(H.w, [...H.d.querySelectorAll('#dmList [data-dm]')].find(b => b.querySelector('b').textContent === 'علي'));
   ok(H.d.getElementById('mChat').classList.contains('on') && /خاصة/.test(T(H, 'chSub')), 'opens a private chat');
-  H.d.getElementById('chIn').value = 'هلا ابني'; click(H.w, H.d.getElementById('chSend')); await sleep(250);
+  H.d.getElementById('chIn').value = 'هلا ابني'; H.d.getElementById('chSend').dispatchEvent(new H.w.Event('touchend', {bubbles: true, cancelable: true})); H.d.getElementById('chSend').dispatchEvent(new H.w.MouseEvent('click', {bubbles: true})); await sleep(250);
+  ok(H.d.querySelectorAll('#chList .msg.me').length === 1 && /هلا ابني/.test(T(H, 'chList')) && H.d.getElementById('chIn').value === '', 'tap send on a phone: message shows at once, sent once, box cleared');
   click(H.w, qs(H, '[data-act="chatClose"]')); H.d.getElementById('mDM').classList.remove('on');
   ok([...store.keys()].filter(k => /^dm\/[^/]+\/c\//.test(k)).length === 1 && [...store.keys()].some(k => /^dm\/[^/]+$/.test(k)), 'private message stored in its own conversation');
   await sleep(100); nav(SON, 'home'); await sleep(50);
