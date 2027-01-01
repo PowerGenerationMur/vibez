@@ -74,8 +74,8 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   click(H.w, qs(H, '#oSug button[data-i="0"]')); ok(H.d.getElementById('oPlace').value === 'بيت جدو بالكاظمية', 'pick saved place');
   H.d.getElementById('mOut').classList.remove('on');
   ok(/شواية دجلة/.test(T(H, 'famBody')), 'free outing created');
-  det(H, /شواية/); ok(!/بالاشتراك/.test(T(H, 'odBody')), 'no subscription text on outings');
-  ok(!qs(H, '#odBody [data-act="share"]'), 'location sharing opens only an hour before the outing'); H.d.getElementById('mOutDet').classList.remove('on');
+  det(H, /شواية/); ok(!/بالاشتراك/.test(T(H, 'famBody')), 'no subscription text on outings');
+  ok(!qs(H, '#famBody [data-act="share"]'), 'location sharing opens only an hour before the outing'); H.d.getElementById('mOutDet').classList.remove('on');
   ok(await redeem(H, 'v1') && await redeem(H, 'v1'), 'head redeems v1 twice');
   venue(H, 'v1'); ok(qs(H, '#venueSheet [data-act="redeem"]').disabled, 'third family use blocked');
   click(H.w, qs(H, '#venueSheet [data-act="close"]'));
@@ -182,14 +182,14 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   click(H.w, qs(H, '#fTheme button[data-th="auto"]')); ok(['on','off'].includes(H.d.body.dataset.dark), 'auto mode set');
   // in-app chat and calling from an outing
   nav(H, 'fam'); await sleep(100); det(H);
-  const oc = qs(H, '#odBody .otools [data-chat]'); ok(!!oc && !qs(H, '#odBody [data-callo]') && !qs(H, '#odBody .callb, #odBody [data-call]'), 'outing details: chat only, no call buttons');
+  const oc = qs(H, '#famBody .otools [data-chat]'); ok(!!oc && !qs(H, '#famBody [data-callo]') && !qs(H, '#famBody .callb, #odBody [data-call]'), 'outing details: chat only, no call buttons');
   const oid = oc.dataset.chat;
   click(H.w, oc); ok(H.d.getElementById('mChat').classList.contains('on') && /دردشة طلعة/.test(T(H, 'chTitle')), 'outing button opens that outing\'s own chat');
   H.d.getElementById('chIn').value = 'نطلع الساعة 7 لو 8؟'; click(H.w, H.d.getElementById('chSend')); await sleep(200);
   ok(/نطلع الساعة 7 لو 8؟/.test(T(H, 'chList')) && !!qs(H, '#chList .msg.me') && /[صم]$/.test(qs(H, '#chList .tm').textContent.trim()), 'own message shows with 12-hour time');
   click(H.w, qs(H, '[data-act="chatClose"]'));
-  nav(SON, 'fam'); await sleep(150); click(SON.w, qs(SON, '#famBody [data-open="' + oid + '"]'));
-  const wb = qs(SON, '#odBody .otools [data-chat="' + oid + '"]');
+  nav(SON, 'fam'); await sleep(150); { const r = qs(SON, '#famBody [data-open="' + oid + '"]'); if (r) click(SON.w, r); await sleep(50); }
+  const wb = qs(SON, '#famBody .otools [data-chat="' + oid + '"]');
   ok(!!wb && /1/.test(wb.textContent), 'other member sees unread count on the outing chat');
   click(SON.w, wb); await sleep(50);
   ok(/نطلع الساعة 7 لو 8؟/.test(T(SON, 'chList')) && /أبو علي/.test(T(SON, 'chList')), 'other member reads the outing message with sender name');
@@ -271,14 +271,14 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   click(H.w, qs(H, '[data-dmax="1"]')); ok(H.d.querySelectorAll('#offList .v').length < 16, '1 km filter');
   // QR for agreed outing
   nav(H, 'home'); await sleep(50);
-  det(H, /شواية/); click(H.w, qs(H, '#odBody [data-vote="y"]')); await sleep(200);
-  const qb = qs(H, '#odBody [data-qr]'); ok(!!qb, 'QR button after raising hand with active plan');
+  det(H, /شواية/); click(H.w, qs(H, '#famBody [data-vote="y"]')); await sleep(200);
+  const qb = qs(H, '#famBody [data-qr]'); ok(!!qb, 'QR button after raising hand with active plan');
   click(H.w, qb); await sleep(50);
   ok(H.d.getElementById('redeem').classList.contains('on') && !!qs(H, '#rQR svg'), 'fresh QR shown');
   const q1 = H.d.getElementById('rQR').innerHTML; click(H.w, H.d.getElementById('rDone')); await sleep(200);
   ok(store.size && [...store.values()].some(r => r.o === qb.dataset.qr && r.v === 'v2'), 'scan records redemption with outing id');
   // next time hides outing
-  det(H, /بيت جدو/); click(H.w, qs(H, '#odBody [data-vote="n"]')); await sleep(200);
+  det(H, /بيت جدو/); click(H.w, qs(H, '#famBody [data-vote="n"]')); await sleep(200);
   ok(!/بيت جدو/.test(T(H, 'famBody')), 'next time hides the outing from home');
   ok(!H.d.getElementById('tip').hidden && /إذا غيّرت رأيك ارفع إيدك مرة ثانية/.test(T(H, 'tip')) && !!qs(H, '#tip [data-go="mine"]'), 'next time: a small note over the spot, with My Vibez as a link');
   click(H.w, qs(H, '#tip [data-go="mine"]')); ok(qs(H, 'nav button[data-v="mine"]').classList.contains('on'), 'the link opens My Vibez');

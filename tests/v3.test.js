@@ -57,7 +57,7 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
   click(N.w, qs(N, '#oSug button[data-i="0"]')); click(N.w, qs(N, '#oDay button[data-d="1"]')); click(N.w, N.d.getElementById('oGo')); await sleep(300);
   const nx = qs(N, '#famBody .next');
   ok(!!nx && /الطلعة الجاية/.test(RAW(N, 'famBody')) && /شواية/.test(nx.textContent), 'next outing is the big card');
-  ok(!qs(N, '#famBody .next [data-callo]') && !!qs(N, '#famBody .next .nfoot [data-chat]') && /1 من 1/.test(RAW(N, 'famBody')) && !/الاتصال/.test(nx.textContent), 'next card: short, who is coming, chat shortcut, no call');
+  ok(!qs(N, '#famBody .next [data-callo]') && !!qs(N, '#famBody .next .otools [data-chat]') && /1 من 1/.test(RAW(N, 'famBody')) && !/الاتصال/.test(nx.textContent) && !/التفاصيل/.test(nx.textContent), 'home card: who is coming, chat, no call, no details button');
   ok(N.d.querySelectorAll('#famBody .next .avs .p').length === 1, 'next card shows every member face');
   { const gb = N.w.Element.prototype.getBoundingClientRect; N.w.Element.prototype.getBoundingClientRect = () => ({top: 200, bottom: 240, left: 20, right: 300, width: 280, height: 40});
     N.w.maybeCoach(); await new Promise(r => setTimeout(r, 1100));
@@ -68,10 +68,10 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
     const hs = JSON.parse(N.w.localStorage.getItem('vibez.v1') || '{}').hints || {};
     ok(hs.tabs && hs.card && hs.dms && N.d.getElementById('tip').hidden, 'each hint shows once and is remembered');
     N.w.Element.prototype.getBoundingClientRect = gb; }
-  click(N.w, qs(N, '#famBody .next')); ok(N.d.getElementById('mOutDet').classList.contains('on') && !!qs(N, '#odBody .otools [data-chat]') && !!qs(N, '#odBody .sbar [data-delask]') && !!qs(N, '#odBody .sbar .sback'), 'tapping the card opens details: back and cancel in the top bar, chat no call, title not repeated');
-  ok(!qs(N, '#odBody .out h3') && !qs(N, '#odBody [data-callo]') && /✓ رافع إيدي/.test(T(N, 'odBody')), 'details: no repeated name, raised hand button shows a tick');
-  await new Promise(r => setTimeout(r, 30)); ok(N.d.documentElement.classList.contains('lock'), 'page behind is frozen while a sheet is open');
-  click(N.w, qs(N, '[data-act="odClose"]')); ok(!N.d.getElementById('mOutDet').classList.contains('on'), 'details close');
+  click(N.w, qs(N, '#famBody .next')); ok(!N.d.getElementById('mOutDet').classList.contains('on') && !!qs(N, '#famBody .next .ohead h3') && !!qs(N, '#famBody .next .ohead [data-delask]') && !!qs(N, '#famBody .next [data-edwhen]'), 'everything stays in the home card: name with cancel on its row, time you can change, no separate page');
+  ok(/✓ رافع إيدي/.test(T(N, 'famBody')), 'raised hand button shows a tick in the card');
+  openGr(N); await new Promise(r => setTimeout(r, 30)); ok(N.d.documentElement.classList.contains('lock'), 'page behind is frozen while a sheet is open'); N.d.getElementById('mGroup').classList.remove('on');
+  click(N.w, qs(N, '#famBody .next [data-edwhen]')); ok(!N.d.getElementById('popWhen').hidden && N.d.querySelectorAll('#popWhen [data-wd]').length === 7 && !!qs(N, '#popWhen [data-wh="24"]'), 'tapping the time opens a small box with days and hours'); click(N.w, qs(N, '#popWhen [data-wno]'));
   await new Promise(r => setTimeout(r, 30)); ok(!N.d.documentElement.classList.contains('lock'), 'page unfrozen after closing');
   { const w8 = ms => new Promise(r => setTimeout(r, ms));
     // refresh keeps the cards: the last known group shows at once and updates in place
@@ -80,10 +80,10 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
     N.w.watchFam(); ok(/شواية/.test(N.d.getElementById('famBody').textContent) && !/جاري التحميل/.test(N.d.getElementById('famBody').textContent), 'reopening shows the cards at once, no blank');
     await w8(300);
     // back goes one level: outing details, then home; tabs go back to home
-    click(N.w, qs(N, '#famBody .next')); await w8(80);
-    ok(N.d.getElementById('mOutDet').classList.contains('on') && N.w.history.state && N.w.history.state.vz === 1, 'an open page owns one back step');
+    click(N.w, qs(N, '#homeTop [data-act="group"]')); await w8(80);
+    ok(N.d.getElementById('mGroup').classList.contains('on') && N.w.history.state && N.w.history.state.vz === 1, 'an open page owns one back step');
     N.w.history.back(); await w8(120);
-    ok(!N.d.getElementById('mOutDet').classList.contains('on'), 'back closes the open page, not the app');
+    ok(!N.d.getElementById('mGroup').classList.contains('on'), 'back closes the open page, not the app');
     nav(N, 'offers'); await w8(80); N.w.history.back(); await w8(120);
     ok(qs(N, 'nav button[data-v="home"]').classList.contains('on'), 'back from another tab goes home');
     await w8(80); ok(!(N.w.history.state && N.w.history.state.vz), 'on home no extra back step, so back leaves the app as usual');
@@ -136,12 +136,12 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
   nav(N, 'home'); await sleep(50); click(N.w, qs(N, '#modeTabs button[data-m="family"]')); await sleep(100); nav(N, 'home'); await sleep(50);
   const nx4 = qs(N, "#famBody .out.next");
   if (nx4) {
-    const oid = nx4.dataset.open;
+    const oid = nx4.dataset.card;
     N.w.vzSwipe(nx4, "r"); ok(N.d.getElementById('mAsk').classList.contains('on') && /المرة الجاية/.test(T(N, 'mAsk')), 'swipe right asks before next time');
     click(N.w, N.d.getElementById('askYes')); await sleep(300);
-    N.w.vzSwipe(qs(N, '[data-open="'+oid+'"][data-swl]')|| nx4, 'l'); await sleep(300);
+    N.w.vzSwipe(qs(N, '[data-card="'+oid+'"][data-swl]')|| nx4, 'l'); await sleep(300);
     ok(/رفعت إيدك/.test(T(N, 'toast')), 'swipe left raises your hand');
-    N.w.vzSwipe(qs(N, '[data-open="'+oid+'"][data-hold]')|| nx4, 'h'); ok(N.d.getElementById('mAsk').classList.contains('on') && /تحذف الطلعة/.test(T(N, 'mAsk')), 'long press asks before deleting');
+    N.w.vzSwipe(qs(N, '[data-card="'+oid+'"][data-hold]')|| nx4, 'h'); ok(N.d.getElementById('mAsk').classList.contains('on') && /تحذف الطلعة/.test(T(N, 'mAsk')), 'long press asks before deleting');
     N.d.getElementById('mAsk').classList.remove('on');
   } else ok(false, 'a next outing to swipe');
   // explore: the family / squad switch follows the tap
@@ -149,12 +149,12 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
   ok(qs(N, '#modeTabs button[data-m="friends"]').classList.contains('on') && !qs(N, '#modeTabs button[data-m="family"]').classList.contains('on') && N.d.body.dataset.mode === 'friends', 'explore: tapping the squad tab switches the highlight and colours too');
   click(N.w, qs(N, '#modeTabs button[data-m="family"]')); await sleep(50); nav(N, 'home'); await sleep(80);
   // status buttons answer at once
-  { const nxs = qs(N, '#famBody .next'); if (nxs) { N.w.openOutDet(nxs.dataset.open); await sleep(50); const b = qs(N, '#odBody [data-st="way"]') || qs(N, '#odBody [data-st]');
-      if (b) { const k = b.dataset.st; click(N.w, b); ok(qs(N, '#odBody [data-st="'+k+'"]').classList.contains('on'), 'status turns on the moment you tap it'); } else ok(false, 'status buttons in the outing');
+  { const nxs = qs(N, '#famBody .next'); if (nxs) { const b = qs(N, '#famBody [data-st="way"]') || qs(N, '#famBody [data-st]');
+      if (b) { const k = b.dataset.st; click(N.w, b); ok(qs(N, '#famBody [data-st="'+k+'"]').classList.contains('on'), 'status turns on the moment you tap it'); } else ok(false, 'status buttons in the outing');
       N.w.closeOD(); } }
   // cancel outing: a small box next to the button asks first
-  { const nx5 = qs(N, '#famBody .next'); if (nx5) { N.w.openOutDet(nx5.dataset.open); await sleep(50); const cb = qs(N, '#odBody .sbar [data-delask]');
-      if (cb) { click(N.w, cb); ok(!N.d.getElementById('popAsk').hidden && /تلغي الطلعة/.test(T(N, 'popAsk')) && !N.d.getElementById('mAsk').classList.contains('on'), 'cancel asks in a small box at the button'); click(N.w, N.d.getElementById('popNo')); }
+  { const nx5 = qs(N, '#famBody .next'); if (nx5) { const cb = qs(N, '#famBody .next .ohead [data-delask]');
+      if (cb) { click(N.w, cb); ok(!N.d.getElementById('popAsk').hidden && /تلغي الطلعة/.test(T(N, 'popAsk')) && !N.d.getElementById('mAsk').classList.contains('on'), 'cancel (on the name row) asks in a small box at the button'); click(N.w, N.d.getElementById('popNo')); }
       N.w.closeOD(); } }
   // review suggestions: hints leave by themselves after two seconds; next outing before the invite card
   { const NT = await open('t2s', 'تجربة'); nav(NT, 'home'); NT.d.getElementById('famName').value = 'عائلة ت'; click(NT.w, qs(NT, '[data-act="mkFam"]')); await sleep(1500);
