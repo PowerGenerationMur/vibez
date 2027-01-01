@@ -7,7 +7,7 @@ const D1 = { batch: async list => { const out = []; for (const st of list) out.p
 const worker = (await import('../site/_worker.js')).default;
 const html = fs.readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
 const VER = (html.match(/VZ_VERSION="([0-9a-f]+)"/) || [])[1]; let newVer = false;
-const env = { DATA: D1, ASSETS: { fetch: async rq => new URL(rq.url).pathname === '/version.json' ? new Response(JSON.stringify({ v: newVer ? 'fresh123' : VER }), { headers: { 'content-type': 'application/json' } }) : new Response(html, { headers: { 'content-type': 'text/html' } }) } };
+const env = { EX_MIN_AGE_H: '0', DATA: D1, ASSETS: { fetch: async rq => new URL(rq.url).pathname === '/version.json' ? new Response(JSON.stringify({ v: newVer ? 'fresh123' : VER }), { headers: { 'content-type': 'application/json' } }) : new Response(html, { headers: { 'content-type': 'text/html' } }) } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 async function open(name) {
@@ -221,6 +221,47 @@ ok(/no-cache/.test(hr.headers.get('cache-control') || ''), 'the page is always c
   const lst = await (await worker.fetch(new Request('https://x/api/col?c=' + exr.path.split('/')[0], { headers: { 'x-vz-key': k5 } }), env)).json();
   ok(lst.docs[0].data.n === 4 && (await worker.fetch(new Request('https://x/api/col?c=' + encodeURIComponent('fams/' + ex.code + '/m'), { headers: { 'x-vz-key': k5 } }), env)).status === 403, 'full; outsiders cannot list the members');
   ok(await call(kS, 'DELETE', exr.path) === 403 && await call(kH, 'DELETE', exr.path) === 200, 'only the proposer takes it down');
+}
+// Explore limits, checked by the server
+{
+  const kH = H.w.localStorage.getItem('vibez.key'), kS = S.w.localStorage.getItem('vibez.key');
+  const idOf = async k => (await (await worker.fetch(new Request('https://x/api/me', { headers: { 'x-vz-key': k } }), env)).json()).id;
+  const hid = await idOf(kH), sid = await idOf(kS);
+  const chk = async (k, d, e = env) => { const r = await worker.fetch(new Request('https://x/api/excheck', { method: 'POST', headers: { 'x-vz-key': k, 'content-type': 'application/json' }, body: JSON.stringify(d) }), e); return r.ok ? '' : (await r.json()).error; };
+  const soon = Date.now() + 2 * 3600e3;
+  ok(await chk(kH, { title: 'a', when: Date.now() + 10 * 60e3 }) === 'when' && await chk(kH, { title: 'a', when: Date.now() + 31 * 86400e3 }) === 'when', 'from an hour ahead to 30 days only');
+  ok(await chk(kH, { title: 'كلموني 07701234567', when: soon }) === 'text' && await chk(kH, { title: 'a', note: 'www.x.com', when: soon }) === 'text', 'no phone numbers or links');
+  const kN = 'a1'.repeat(32); env.EX_MIN_AGE_H = '24';
+  ok(await chk(kN, { title: 'a', when: soon }) === 'age', 'a new account waits a day'); env.EX_MIN_AGE_H = '0';
+  ok(await chk(kH, { title: 'a', when: soon }, Object.assign({}, env, { WA_TOKEN: 't', WA_PHONE_ID: '1' })) === 'phone', 'once WhatsApp codes are on, a confirmed number is needed');
+  const mk = async (k, uidx, title, when) => { const code = ('Q' + Math.random().toString(36).slice(2, 7)).toUpperCase().replace(/[^A-Z0-9]/g, 'Z').padEnd(6, 'Z').slice(0, 6), id = 'x' + Math.random().toString(36).slice(2, 9);
+    await call(k, 'PUT', 'fams/' + code, JSON.stringify({ name: title, kind: 'friends', owner: uidx, ok: {}, t: Date.now(), ex: id, exc: 'ex', cap: 4 }));
+    return { id, st: await call(k, 'PUT', 'ex/' + id, JSON.stringify({ by: uidx, title, type: 'padel', place: 'ملعب', when, max: 4, code })) }; };
+  const a1 = await mk(kH, hid, 'بادل 1', soon);
+  ok(a1.st === 200 && await chk(kH, { title: 'بادل 1', when: soon + 60e3 }) === 'dup', 'no same name on the same day');
+  const a2 = await mk(kH, hid, 'بادل 2', soon);
+  ok(a2.st === 200 && await chk(kH, { title: 'بادل 3', when: soon }) === 'open' && (await mk(kH, hid, 'بادل 3', soon)).st === 429, 'two open at a time, refused by the server too');
+  await call(kH, 'DELETE', 'ex/' + a2.id);
+  ok(await chk(kH, { title: 'بادل 3', when: soon }) === 'day', 'three new a day, even after removing one');
+  // reports hide it after 10
+  for (let i = 0; i < 10; i++) { const k = ('b' + i).repeat(32); await call(k, 'PUT', 'exr/' + a1.id + '_' + await idOf(k), JSON.stringify({ ex: a1.id, by: await idOf(k), why: 'fake' })); }
+  const seen = async k => ((await (await worker.fetch(new Request('https://x/api/col?c=ex', { headers: { 'x-vz-key': k } }), env)).json()).docs || []).some(x => x.id === a1.id);
+  ok(!(await seen(kS)) && await seen(kH), 'after 10 reports it is hidden from others');
+  ok(await call(kH, 'PUT', 'exr/' + a1.id + '_' + hid, JSON.stringify({ ex: a1.id, by: hid })) === 403, 'nobody reports their own');
+  // blocking
+  const b1 = await mk('c1'.repeat(32), await idOf('c1'.repeat(32)), 'طوبة', soon);
+  ok(await seen(kS) === false, 'hidden one stays hidden');
+  await call(kS, 'PUT', 'data/users/' + sid + '/block', JSON.stringify({ ids: { [await idOf('c1'.repeat(32))]: 1 } }));
+  ok(!((await (await worker.fetch(new Request('https://x/api/col?c=ex', { headers: { 'x-vz-key': kS } }), env)).json()).docs || []).some(x => x.id === b1.id), 'blocking someone hides their outings');
+  const code1 = JSON.parse(sq.prepare('SELECT data FROM docs WHERE path = ?').get('ex/' + b1.id).data).code;
+  await call('c1'.repeat(32), 'PUT', 'data/users/' + await idOf('c1'.repeat(32)) + '/block', JSON.stringify({ ids: { [sid]: 1 } }));
+  const jr = await worker.fetch(new Request('https://x/api/doc?p=' + encodeURIComponent('fams/' + code1 + '/m/' + sid), { method: 'PUT', headers: { 'x-vz-key': kS }, body: JSON.stringify({ name: 'x', t: 1 }) }), env);
+  ok(jr.status === 403 && (await jr.json()).error === 'blocked', 'someone blocked cannot ask to join');
+  // at most 5 waiting requests
+  const kP = 'e1'.repeat(32), pid = await idOf(kP); let last = 0;
+  for (let i = 0; i < 6; i++) { const ko = ('f' + i).repeat(32), o = await mk(ko, await idOf(ko), 'طلعة ' + i, soon); const c = JSON.parse(sq.prepare('SELECT data FROM docs WHERE path = ?').get('ex/' + o.id).data).code;
+    last = (await worker.fetch(new Request('https://x/api/doc?p=' + encodeURIComponent('fams/' + c + '/m/' + pid), { method: 'PUT', headers: { 'x-vz-key': kP }, body: JSON.stringify({ name: 'x', t: 1 }) }), env)).status; }
+  ok(last === 429, 'no more than 5 waiting requests at a time');
 }
 ok(H.errors.length === 0 && S.errors.length === 0, 'no script errors ' + H.errors.concat(S.errors).join('|'));
 console.log(fails ? 'FAILED ' + fails : 'ALL PASSED'); process.exit(fails ? 1 : 0);

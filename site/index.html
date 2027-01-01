@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="a0648d16febb";</script>
+<script>window.VZ_VERSION="a50082d91188";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -365,6 +365,7 @@ nav button{position:relative;isolation:isolate;transition:color .25s}
 .excard .ft{display:flex;align-items:center;gap:8px;margin-top:8px}.excard .ft span{flex:1;font-size:calc(11px * var(--fs,1));font-weight:600}
 .excard .ft .btn{min-height:36px;padding:0 14px;font-size:calc(11.5px * var(--fs,1))}
 .excard.full{opacity:.7}
+.excard .exx{display:flex;gap:6px;margin-top:6px}.excard .exx button{background:none;color:var(--mut);font-size:calc(10px * var(--fs,1));padding:2px 6px;min-height:26px;border-radius:8px;border:1px solid var(--line)}
 nav button::before{content:'';position:absolute;inset:7px 8px;border-radius:18px;background:var(--red);background-image:var(--btnGrad);z-index:-1;opacity:0;transform:scale(.6);transition:opacity .45s ease,transform .55s cubic-bezier(.3,1.3,.5,1)}
 nav button.on{color:#fff}
 nav button.on::before{opacity:1;transform:scale(1);box-shadow:0 4px 12px color-mix(in srgb,var(--red) 35%,transparent)}
@@ -628,7 +629,7 @@ html.lock body{position:fixed;left:0;right:0;width:100%}
     <div class="share" style="margin-top:10px"><div class="n"><b>نغمة ڤايبز</b><br><span class="mut">للدعوات والانضمام والرسائل</span></div><button class="chip" data-act="testTone">اسمعها</button><button class="sw" id="fSound" aria-label="نغمة ڤايبز"></button></div>
   </div>
   <div class="card biz"><h3>عندك محل؟ مطعم؟ متنزه؟ مدينة ألعاب؟</h3><div class="mut">ادخل هنا للاشتراك وتسجيل عملك التجاري<br>واربح من خلال كسب الزبائن الجدد يومياً</div><div id="bizDone" class="note" hidden></div><button class="btn w" style="margin-top:12px" data-act="biz">سجّل معلوماتك هسة!</button></div>
-  <div class="card"><h3>خصوصيتك</h3><div class="mut">موقعك خاص. يظهر لمجموعتك فقط إذا إنت فعّلته، ويتوقف تلقائياً بعد 3 ساعات.</div></div>
+  <div class="card"><h3>خصوصيتك</h3><div class="mut">موقعك خاص. يظهر لجماعة الطلعة بس إذا إنت فعّلته، من ساعة قبل الطلعة، ويتوقف لما توصل أو تخلص الطلعة.</div></div>
 </section>
 </main>
 </div>
@@ -2930,7 +2931,7 @@ let joinNote = '';
 async function finishJoin(code, d, extra) {
   // try to save the membership first: a viewer of the shared link can read but not save
   const probe = Object.assign(memBase(), extra || {}, {name: S.profile?.name || 'فرد', role: S.profile?.role || '', color: S.profile?.color || COLORS[0], phone: (S.profile?.phoneOn && S.profile?.phone) || '', phoneV: !!(S.profile?.phoneOn && S.profile?.phone && S.profile.phoneV === S.profile.phone), photo: okPhoto(S.profile?.photo) ? S.profile.photo : '', av: okEmo(S.profile?.av) ? S.profile.av : '', t: Date.now()});
-  try { await DB.doc('fams/'+code+'/m/'+ME).set(probe); } catch(e) { if (d && d.cap) return toast('اكتملت، ما بيها مكان.'); return joinBlocked('editor'); }
+  try { await DB.doc('fams/'+code+'/m/'+ME).set(probe); } catch(e) { if (d && d.cap) return toast(EXWHY[e && e.message] || 'اكتملت، ما بيها مكان.'); return joinBlocked('editor'); }
   joinNote = '';
   const g = {code, name: String(d.name||'').slice(0,30) || 'العائلة', kind: d.kind === 'friends' ? 'friends' : 'family', owner: d.owner};
   addGroup(g); S.fam = g; S.mode = g.kind; if (g.kind === 'friends') S.lastFr = code; showNew = false; save(); watchFam();
@@ -3089,6 +3090,7 @@ function exCard(x) {
     '<div class="ln">'+esc(t[1])+' · '+esc(x.place || '')+' · '+esc(fmtWhen(x.when))+'</div><div class="ln">يقترحها '+esc(x.byName || 'واحد من ڤايبز')+'، چبير الشلة</div>'+
     (x.note ? '<div class="nt">'+esc(x.note)+'</div>' : '')+
     '<div class="bar"><i style="width:'+Math.round(100 * n / max)+'%"></i></div>'+
+    (own ? '' : '<div class="exx"><button data-exrep="'+esc(x.id)+'"'+(x.rep ? ' disabled' : '')+'>'+(x.rep ? 'بلّغت عليها' : 'بلّغ')+'</button><button data-exblk="'+esc(x.by)+'">حظر '+esc(x.byName || '')+'</button></div>')+
     '<div class="ft"><span>'+(left ? 'باقي '+left+' من '+max : 'اكتملت، '+max+' من '+max)+(own && x.wait > 0 ? ' · '+x.wait+' ينتظرون موافقتك' : '')+'</span>'+(own ? '<button class="btn ghost" data-exdel="'+esc(x.id)+'">شيلها</button>' : '')+btn+'</div></div></div>';
 }
 function openEx() {
@@ -3122,6 +3124,13 @@ $('mEx').addEventListener('click', e => {
 });
 $('exTitle').addEventListener('input', () => { exTitleTouched = true; });
 let exBusy = false;
+const EXWHY = {phone: 'أكّد رقمك بالواتساب أول، من حسابي.', age: 'الحساب الجديد يگدر يقترح بعد يوم من التسجيل.', when: 'اختار وقت من بعد ساعة لحد 30 يوم.', text: 'لا تكتب أرقام تلفون أو روابط بالاسم أو الملاحظة.',
+  suspended: 'الاقتراح متوقف عندك مؤقتاً بسبب البلاغات.', open: 'عندك طلعات مفتوحة بالحد. شيل وحدة أو انتظرها تخلص.', day: 'اقترحت 3 طلعات اليوم. ارجع باچر.', dup: 'عندك طلعة بنفس الاسم بنفس اليوم.',
+  blocked: 'ما تگدر تنضم لهاي الطلعة.', pending: 'عندك 5 طلبات تنتظر. انتظر يردّون عليك.'};
+async function exCheck(d) {
+  if (!window.VZ_STANDALONE) return '';
+  try { const r = await fetch('/api/excheck', {method: 'POST', headers: {'x-vz-key': localStorage.getItem('vibez.key') || '', 'content-type': 'application/json'}, body: JSON.stringify(d)}); if (r.ok) return ''; const j = await r.json(); return j.error || 'x'; } catch(e) { return ''; }
+}
 $('exGo').onclick = async () => {
   if (exBusy) return;
   const sel = $('exPlaceSel').value, isNew = sel === '__new';
@@ -3132,6 +3141,8 @@ $('exGo').onclick = async () => {
   const d = new Date(dv[0], dv[1] - 1, dv[2], (h % 12) + (pm ? 12 : 0), m, 0, 0);
   if (d.getTime() < Date.now() - 60000) return toast('هذا الوقت فات، اختار وقت جاي.');
   exBusy = true;
+  const why = await exCheck({title, note, place, when: d.getTime()});
+  if (why) { exBusy = false; return toast(EXWHY[why] || 'ما انتشرت، حاول مرة ثانية.'); }
   try {
     const code = mkCode(), id = newId(), oid = newId(), when = d.getTime();
     const col = exCol(), fam = {name: title.slice(0, 30), kind: 'friends', owner: ME, ok: {}, plan: null, t: Date.now(), ex: id, exc: col, cap: exMaxN};
@@ -3143,7 +3154,7 @@ $('exGo').onclick = async () => {
     await DB.doc(col+'/'+id).set({by: ME, byName: S.profile?.name || '', title: title.slice(0, 40), type: exType, place, when, max: exMaxN, code, oid, note, t: Date.now()});
     $('mEx').classList.remove('on'); EX = null; watchEx(false);
     toast('نشرناها باكتشف. كل واحد يطلب ينضم يوصلك إشعار، وإنت تقبله أو ترفضه.'); show('home');
-  } catch(e) { toast('ما انتشرت، حاول مرة ثانية.'); }
+  } catch(e) { toast(EXWHY[e && e.message] || 'ما انتشرت، حاول مرة ثانية.'); }
   finally { exBusy = false; }
 };
 async function joinEx(id) {
@@ -3158,6 +3169,17 @@ async function joinEx(id) {
   }
 }
 function openExGroup(code) { const g = (S.groups || []).find(x => x.code === code); if (!g) return; S.mode = 'friends'; setActive(g); show('home'); }
+async function reportEx(id) {
+  try { await DB.doc('exr/'+id+'_'+ME).set({ex: id, by: ME, why: 'fake', t: Date.now()}); const x = (EX || []).find(y => y.id === id); if (x) x.rep = true; renderExplore(); toast('وصل بلاغك. شكراً، هيچ نخلي اكتشف نظيف.'); }
+  catch(e) { toast('ما وصل البلاغ، يمكن بلّغت قبل.'); }
+}
+async function blockUser(uid) {
+  if (!uid || uid === ME) return;
+  try { const ref = DB.doc('data/users/'+ME+'/block'), cur = await ref.get(), ids = Object.assign({}, (cur.exists && cur.data().ids) || {}); ids[uid] = Date.now(); await ref.set({ids});
+    if (FAM && FAM.ex && FAM.owner === ME && (MEM || []).some(m => m.id === uid)) removeMember(uid);
+    EX = (EX || []).filter(x => x.by !== uid); renderExplore(); toast('حظرته. ما تشوف طلعاته، وما يگدر يطلب ينضم لطلعاتك.'); }
+  catch(e) { toast('ما تم الحظر، حاول مرة ثانية.'); }
+}
 async function delEx(id) { const x = (EX || []).find(y => y.id === id); try { await DB.doc((x && x.col || exCol())+'/'+id).delete(); EX = (EX || []).filter(x => x.id !== id); renderExplore(); toast('شلناها من اكتشف. الشلة تظل موجودة.'); } catch(e) { toast('ما انشالت، حاول مرة ثانية.'); } }
 
 /* ---------- outings ---------- */
@@ -3173,20 +3195,36 @@ function delOuting(oid) { if (DB && S.fam) DB.doc('fams/'+S.fam.code+'/o/'+oid).
 
 /* ---------- location (opt-in) ---------- */
 let watchId = null, shareUntil = 0, lastLocWrite = 0;
-function startShare() {
+/* location sharing is the person's choice, for one outing, only from an hour before it until it ends;
+   it sends when they have moved about 100 m (or every 2 minutes at most), and stops by itself on arrival or when the window closes */
+let shareO = null, lastLoc = null;
+const shareWin = o => o ? {from: o.when - 3600000, to: o.when + 3 * 3600000} : null;
+const canShareNow = o => { const w = shareWin(o); return !!w && Date.now() >= w.from && Date.now() <= w.to; };
+function startShare(oid) {
   if (!navigator.geolocation) return toast('جهازك ما يدعم الموقع، اختار حالتك بداله.');
-  shareUntil = Date.now() + 3*3600000;
+  const o = (OUT || []).find(x => x.id === oid); if (!o) return;
+  if (!canShareNow(o)) return toast('مشاركة الموقع تنفتح قبل الطلعة بساعة.');
+  shareO = oid; shareUntil = shareWin(o).to; lastLoc = null;
+  const meet = o.meet && o.meet.lat ? o.meet : null;
   try {
     watchId = navigator.geolocation.watchPosition(p => {
       if (Date.now() > shareUntil) return stopShare(true);
-      if (Date.now() - lastLocWrite < 20000) return; lastLocWrite = Date.now();
-      writeMe({share: shareUntil, loc: {lat: +p.coords.latitude.toFixed(5), lng: +p.coords.longitude.toFixed(5), at: Date.now()}});
-    }, () => { stopShare(); toast('الموقع يشتغل بالتطبيق النهائي، وهسه اختار حالتك.'); }, {enableHighAccuracy: true, maximumAge: 15000, timeout: 15000});
-    writeMe({share: shareUntil}); toast('موقعك ظاهر لمجموعتك فقط، ويتوقف تلقائياً بعد 3 ساعات.');
+      const loc = {lat: +p.coords.latitude.toFixed(5), lng: +p.coords.longitude.toFixed(5), at: Date.now()};
+      if (meet && dist(loc, meet) < 150) { writeMe({share: shareUntil, loc, st: Object.assign({}, (myMem && myMem.st) || {}, {[oid]: 'here'})}); setTimeout(() => stopShare(false, 'arrived'), 1500); return; }
+      if (lastLoc && dist(loc, lastLoc) < 100 && Date.now() - lastLocWrite < 120000) return;
+      lastLoc = loc; lastLocWrite = Date.now();
+      writeMe({share: shareUntil, loc});
+    }, () => { stopShare(); toast('ما گدرنا نحدد موقعك. اختار حالتك بداله.'); }, {enableHighAccuracy: true, maximumAge: 20000, timeout: 20000});
+    writeMe({share: shareUntil}); toast('موقعك يظهر لجماعة الطلعة بس، ويتوقف لما توصل أو تخلص الطلعة.');
   } catch(e) { toast('ما قدرنا نحدد موقعك، اختار حالتك.'); }
   render();
 }
-function stopShare(auto) { if (watchId !== null) { try { navigator.geolocation.clearWatch(watchId); } catch(e) {} } watchId = null; shareUntil = 0; if (myMem && (myMem.share || myMem.loc)) writeMe({share: 0, loc: null}); if (auto) toast('توقفت مشاركة موقعك تلقائياً بعد 3 ساعات.'); render(); }
+function sendLocOnce(oid) {
+  if (!navigator.geolocation) return toast('جهازك ما يدعم الموقع.');
+  const o = (OUT || []).find(x => x.id === oid); if (!o || !canShareNow(o)) return toast('تگدر تدز موقعك قبل الطلعة بساعة.');
+  navigator.geolocation.getCurrentPosition(p => { writeMe({share: Math.min(shareWin(o).to, Date.now() + 30 * 60000), loc: {lat: +p.coords.latitude.toFixed(5), lng: +p.coords.longitude.toFixed(5), at: Date.now()}}); toast('دزّينا موقعك مرة وحدة لجماعة الطلعة.'); }, () => toast('ما گدرنا نحدد موقعك.'), {enableHighAccuracy: true, timeout: 15000});
+}
+function stopShare(auto, why) { if (watchId !== null) { try { navigator.geolocation.clearWatch(watchId); } catch(e) {} } watchId = null; shareUntil = 0; shareO = null; if (why !== 'arrived' && myMem && (myMem.share || myMem.loc)) writeMe({share: 0, loc: null}); else if (why === 'arrived') writeMe({share: 0}); if (why === 'arrived') toast('وصلت بالسلامة. وقّفنا مشاركة موقعك.'); else if (auto) toast('خلصت الطلعة، ووقفت مشاركة موقعك.'); render(); }
 const sharing = m => m && m.share && m.share > Date.now() && m.loc;
 function dist(a, b) { const R = 6371000, r = x => x*Math.PI/180; const dLat = r(b.lat-a.lat), dLng = r(b.lng-a.lng); const h = Math.sin(dLat/2)**2 + Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLng/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
 function bearing(a, b) { const r = x => x*Math.PI/180; const y = Math.sin(r(b.lng-a.lng))*Math.cos(r(b.lat)); const x = Math.cos(r(a.lat))*Math.sin(r(b.lat)) - Math.sin(r(a.lat))*Math.cos(r(b.lat))*Math.cos(r(b.lng-a.lng)); return Math.atan2(y, x); }
@@ -3270,13 +3308,16 @@ function liveCard(o) {
   }
   going.forEach(m => {
     const s = m.st && m.st[o.id], sl = STATUS.find(x => x[0] === s);
-    const d = meet && sharing(m) ? fmtD(dist(m.loc, meet))+' عن مكان اللقاء' : (sl ? sl[1] : 'ما حدد حالته');
+    const mine = myMem && sharing(myMem) ? myMem.loc : null;
+    const d = s === 'here' ? 'وصل' : meet && sharing(m) ? fmtD(dist(m.loc, meet))+' عن مكان اللقاء' : (mine && sharing(m) && m.id !== ME ? fmtD(dist(m.loc, mine))+' منك' : (sl ? sl[1] : 'ما حدد حالته'));
     h += '<div class="mem">'+avatar(m)+'<div class="n">'+esc(m.name)+(m.id === ME ? ' (إنت)' : '')+'<small>'+esc(relTxt(m.rel) || m.role || '')+'</small></div><span class="chip">'+esc(d)+'</span></div>';
   });
   if (myMem && myMem.hands && myMem.hands[o.id] === 'y') {
     h += '<div class="mut" style="margin-top:10px">حالتي</div><div class="st">'+STATUS.map(([k,n]) => '<button data-st="'+k+'" data-o="'+esc(o.id)+'" class="'+(mySt === k ? 'on' : '')+'">'+n+'</button>').join('')+'</div>';
-    const on = watchId !== null || sharing(myMem);
-    h += '<div class="share"><div class="n"><b>شارك موقعي</b><br><span class="mut">'+(on ? 'شغال لحد '+esc(fmtWhen(shareUntil || myMem.share)).replace(/^[^ ]+ /,'')+'، ويتوقف تلقائياً' : 'متوقف، ويظهر فقط إذا فعّلته')+'</span></div><button class="sw '+(on ? 'on' : '')+'" data-act="share" role="switch" aria-checked="'+on+'" aria-label="مشاركة الموقع"></button></div>';
+    const on = (watchId !== null && shareO === o.id) || (sharing(myMem) && watchId !== null);
+    if (canShareNow(o)) h += '<div class="share"><div class="n"><b>شارك موقعي ويا جماعة الطلعة</b><br><span class="mut">'+(on ? 'شغال، ويتوقف لما توصل أو تخلص الطلعة' : 'اختياري، وما يشتغل إلا إذا فعّلته')+'</span></div><button class="sw '+(on ? 'on' : '')+'" data-act="share" data-o="'+esc(o.id)+'" role="switch" aria-checked="'+on+'" aria-label="مشاركة الموقع"></button></div>'+
+      (on ? '' : '<button class="btn ghost w" style="margin-top:8px;min-height:38px" data-act="locOnce" data-o="'+esc(o.id)+'">دز موقعي مرة وحدة</button>');
+    else h += '<div class="mut" style="margin-top:10px">مشاركة الموقع تنفتح قبل الطلعة بساعة، واختيارية.</div>';
   }
   return h + '</div>';
 }
@@ -3359,7 +3400,7 @@ function drawGroup() {
       h = h.replace('<div class="mut" style="margin-top:6px">'+MEM.length+' من 15.</div>', '<div class="mut" style="margin-top:6px">طلعة من اكتشف: '+approved().length+' من '+cap+' مقبولين.</div>');
       if (pe.length) h += '<div class="card"><h3 style="margin:0 0 6px">'+(head ? 'يطلبون ينضمون' : 'ينتظرون موافقة '+esc(hd ? hd.name : 'چبير الشلة'))+'</h3>'+
         pe.map(m => '<div class="mem">'+avatar(m, true)+'<div class="n">'+esc(m.name)+(m.id === ME ? ' (إنت)' : '')+'<small>'+(m.id === ME ? 'طلبك ينتظر' : 'يريد ينضم للطلعة')+'</small></div>'+
-          (head ? '<button class="btn palm" style="min-height:36px;padding:0 12px" data-ap="'+esc(m.id)+'">قبول</button><button class="btn ghost" style="min-height:36px;padding:0 10px" data-rm="'+esc(m.id)+'">رفض</button>' : '')+'</div>').join('')+'</div>';
+          (head ? '<button class="btn palm" style="min-height:36px;padding:0 12px" data-ap="'+esc(m.id)+'">قبول</button><button class="btn ghost" style="min-height:36px;padding:0 10px" data-rm="'+esc(m.id)+'">رفض</button><button class="btn ghost" style="min-height:36px;padding:0 8px;font-size:calc(10px * var(--fs,1))" data-exblk="'+esc(m.id)+'">حظر</button>' : '')+'</div>').join('')+'</div>';
     }
   }
   $('grBody').innerHTML = h;
@@ -3656,6 +3697,8 @@ document.addEventListener('click', e => {
   if (t.dataset.edm) return openEdm(t.dataset.edm);
   if (t.dataset.exc) { exCat = t.dataset.exc; return renderExplore(); }
   if (t.dataset.exj) return joinEx(t.dataset.exj);
+  if (t.dataset.exrep) { if (t.dataset.sure) reportEx(t.dataset.exrep); else { t.dataset.sure = 1; t.textContent = 'وهمية أو مو لائقة؟ اضغط للتأكيد'; } return; }
+  if (t.dataset.exblk) { if (t.dataset.sure) blockUser(t.dataset.exblk); else { t.dataset.sure = 1; t.textContent = 'متأكد تحظره؟'; } return; }
   if (t.dataset.exopen) return openExGroup(t.dataset.exopen);
   if (t.dataset.exdel) { if (t.dataset.sure) delEx(t.dataset.exdel); else { t.dataset.sure = 1; t.textContent = 'متأكد؟'; } return; }
   if (t.dataset.rm) { if (t.dataset.sure) removeMember(t.dataset.rm); else { t.dataset.sure = 1; t.textContent = 'للتأكيد اضغط مرة ثانية'; } return; }
@@ -3722,7 +3765,8 @@ document.addEventListener('click', e => {
   else if (a === 'joinInv') { const c = t.dataset.code; if (c) joinFam(c); }
   else if (a === 'skipInv') { S.skipInv = Object.assign({}, S.skipInv || {}); S.skipInv[t.dataset.code] = 1; save(); renderInvites(); }
   else if (a === 'leave') { if (t.dataset.sure) { leaveFam(); $('mGroup').classList.remove('on'); } else { t.dataset.sure = 1; t.textContent = 'للتأكيد اضغط مرة ثانية'; } }
-  else if (a === 'share') { (watchId !== null || sharing(myMem)) ? stopShare() : startShare(); }
+  else if (a === 'share') { (watchId !== null || sharing(myMem)) ? stopShare() : startShare(t.dataset.o); }
+  else if (a === 'locOnce') sendLocOnce(t.dataset.o);
   else if (a === 'redeem') openRedeem();
   else if (a === 'toPlans') { $('mVenue').classList.remove('on'); show('me'); setTimeout(() => { const p = $('plans'); if (p && p.scrollIntoView) p.scrollIntoView({block: 'start'}); }, 400); }
   else if (a === 'suggest') { $('mVenue').classList.remove('on'); openNewOut(curV?.id); }

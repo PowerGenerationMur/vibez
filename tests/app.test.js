@@ -74,7 +74,8 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   click(H.w, qs(H, '#oSug button[data-i="0"]')); ok(H.d.getElementById('oPlace').value === 'بيت جدو بالكاظمية', 'pick saved place');
   H.d.getElementById('mOut').classList.remove('on');
   ok(/شواية دجلة/.test(T(H, 'famBody')), 'free outing created');
-  det(H, /شواية/); ok(!/بالاشتراك/.test(T(H, 'odBody')), 'no subscription text on outings'); H.d.getElementById('mOutDet').classList.remove('on');
+  det(H, /شواية/); ok(!/بالاشتراك/.test(T(H, 'odBody')), 'no subscription text on outings');
+  ok(/تنفتح قبل الطلعة بساعة/.test(T(H, 'odBody')) && !qs(H, '#odBody [data-act="share"]'), 'location sharing opens only an hour before the outing'); H.d.getElementById('mOutDet').classList.remove('on');
   ok(await redeem(H, 'v1') && await redeem(H, 'v1'), 'head redeems v1 twice');
   venue(H, 'v1'); ok(qs(H, '#venueSheet [data-act="redeem"]').disabled, 'third family use blocked');
   click(H.w, qs(H, '#venueSheet [data-act="close"]'));
