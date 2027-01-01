@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="37a16a8d4c0e";</script>
+<script>window.VZ_VERSION="33c25d1aa392";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -927,7 +927,7 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none}.av,.avs 
     <h4>شنو نحفظ</h4><p>اسمك، صورتك أو الأفتار، رقم موبايلك إذا كتبته، والمجموعات والطلعات والرسائل اللي تسويها بالتطبيق. هذي تنحفظ حتى توصل لأفراد مجموعاتك بس.</p>
     <h4>رقمك</h4><p>رقمك ما يطلع لأحد إلا لأفراد مجموعاتك، وإذا طفّيت "إظهار رقم هاتفي" ما يطلع لأحد. نستخدمه حتى نأكد حسابك برمز واتساب، ونوصّل الدعوات اللي يدزها لك أحد.</p>
     <h4>موقعك</h4><p>ما نشوف موقعك إلا إذا إنت شغّلت مشاركة الموقع بطلعة، من ساعة قبلها. يظهر لجماعة الطلعة بس، ويتوقف لما توصل أو تخلص الطلعة. حساب المسافة بالعروض يصير بموبايلك وما ينحفظ.</p>
-    <h4>اكتشف</h4><p>الطلعات اللي تنشرها باكتشف يشوفها كل مستخدمي ڤايبز. البلاغات والحظر ينحفظون حتى نحمي الكل.</p>
+    <h4>اكتشف</h4><p>الطلعات اللي تنشرها باكتشف يشوفها كل مستخدمي ڤايبز. البلاغات تنحفظ حتى نحمي الكل.</p>
     <h4>شنو ما نسويه</h4><p>ما نبيع معلوماتك، وما نعرض إعلانات بيها. المحلات تشوف بس إنك استخدمت العرض.</p>
     <h4>تمسح حسابك</h4><p>إذا تريد نمسح معلوماتك، راسلنا من صفحة "عن ڤايبز".</p>
   </div>
@@ -3254,7 +3254,7 @@ function exCard(x) {
     '<div class="ln">'+esc(t[1])+' · '+esc(x.place || '')+' · '+esc(fmtWhen(x.when))+'</div><div class="ln">يقترحها '+esc(x.byName || 'واحد من ڤايبز')+'، چبير الشلة</div>'+
     (x.note ? '<div class="nt">'+esc(x.note)+'</div>' : '')+
     '<div class="bar"><i style="width:'+Math.round(100 * n / max)+'%"></i></div>'+
-    (own ? '' : '<div class="exx"><button data-exrep="'+esc(x.id)+'"'+(x.rep ? ' disabled' : '')+'>'+(x.rep ? 'بلّغت عليها' : 'بلّغ')+'</button><button data-exblk="'+esc(x.by)+'">حظر '+esc(x.byName || '')+'</button></div>')+
+    (own ? '' : '<div class="exx"><button data-exrep="'+esc(x.id)+'"'+(x.rep ? ' disabled' : '')+'>'+(x.rep ? 'بلّغت عليها' : 'بلّغ')+'</button></div>')+
     '<div class="ft"><span>'+(left ? 'باقي '+left+' من '+max : 'اكتملت، '+max+' من '+max)+(own && x.wait > 0 ? ' · '+x.wait+' ينتظرون موافقتك' : '')+'</span>'+(own ? '<button class="btn ghost" data-exdel="'+esc(x.id)+'">شيلها</button>' : '')+btn+'</div></div></div>';
 }
 function openEx() {
@@ -3373,13 +3373,6 @@ function openExGroup(code) { const g = (S.groups || []).find(x => x.code === cod
 async function reportEx(id) {
   try { await DB.doc('exr/'+id+'_'+ME).set({ex: id, by: ME, why: 'fake', t: Date.now()}); const x = (EX || []).find(y => y.id === id); if (x) x.rep = true; renderExplore(); toast('وصل بلاغك. شكراً، هيچ نخلي اكتشف نظيف.'); }
   catch(e) { toast('ما وصل البلاغ، يمكن بلّغت قبل.'); }
-}
-async function blockUser(uid) {
-  if (!uid || uid === ME) return;
-  try { const ref = DB.doc('data/users/'+ME+'/block'), cur = await ref.get(), ids = Object.assign({}, (cur.exists && cur.data().ids) || {}); ids[uid] = Date.now(); await ref.set({ids});
-    if (FAM && FAM.ex && FAM.owner === ME && (MEM || []).some(m => m.id === uid)) removeMember(uid);
-    EX = (EX || []).filter(x => x.by !== uid); renderExplore(); toast('حظرته. ما تشوف طلعاته، وما يگدر يطلب ينضم لطلعاتك.'); }
-  catch(e) { toast('ما تم الحظر، حاول مرة ثانية.'); }
 }
 async function delEx(id) { const x = (EX || []).find(y => y.id === id); try { await DB.doc((x && x.col || exCol())+'/'+id).delete(); EX = (EX || []).filter(x => x.id !== id); renderExplore(); toast('شلناها من اكتشف. الشلة تظل موجودة.'); } catch(e) { toast('ما انشالت، حاول مرة ثانية.'); } }
 
@@ -3941,7 +3934,6 @@ document.addEventListener('click', e => {
   if (t.dataset.exc) { exCat = t.dataset.exc; return renderExplore(); }
   if (t.dataset.exj) return joinEx(t.dataset.exj);
   if (t.dataset.exrep) { if (t.dataset.sure) reportEx(t.dataset.exrep); else { t.dataset.sure = 1; t.textContent = 'وهمية أو مو لائقة؟ اضغط للتأكيد'; } return; }
-  if (t.dataset.exblk) { if (t.dataset.sure) blockUser(t.dataset.exblk); else { t.dataset.sure = 1; t.textContent = 'متأكد تحظره؟'; } return; }
   if (t.dataset.exopen) return openExGroup(t.dataset.exopen);
   if (t.dataset.exdel) { if (t.dataset.sure) delEx(t.dataset.exdel); else { t.dataset.sure = 1; t.textContent = 'متأكد؟'; } return; }
   if (t.dataset.rm) { if (t.dataset.sure) removeMember(t.dataset.rm); else { t.dataset.sure = 1; t.textContent = 'للتأكيد اضغط مرة ثانية'; } return; }
@@ -5033,7 +5025,6 @@ const EN = {
 '، چبير الشلة':', squad captain',
 'بلّغت عليها':'Reported',
 'بلّغ':'Report',
-'حظر':'Block',
 'باقي':'Left:',
 'اكتملت،':'Full,',
 'شيلها':'Take down',
@@ -5060,8 +5051,6 @@ const EN = {
 '، چبير الشلة. أول ما يقبلك تشوف الطلعة وتسولفون.':', squad captain. Once they accept, you\'ll see the outing and chat.',
 'وصل بلاغك. شكراً، هيچ نخلي اكتشف نظيف.':'Report sent. Thanks for keeping Explore clean.',
 'ما وصل البلاغ، يمكن بلّغت قبل.':'Report didn\'t go through, maybe you already reported.',
-'حظرته. ما تشوف طلعاته، وما يگدر يطلب ينضم لطلعاتك.':'Blocked. You won\'t see their outings and they can\'t join yours.',
-'ما تم الحظر، حاول مرة ثانية.':'Couldn\'t block, try again.',
 'شلناها من اكتشف. الشلة تظل موجودة.':'Taken off Explore. The squad stays.',
 'ما انشالت، حاول مرة ثانية.':'Couldn\'t remove it, try again.',
 'وصلت الطلعة للكل. ننتظر منو يرفع إيده.':'Sent to everyone. Let\'s see who\'s in.',
@@ -5172,7 +5161,6 @@ const EN = {
 'إذا غيّرت رأيك ارفع إيدك مرة ثانية، تلگاها بـ':'Changed your mind? Raise your hand again, find it in',
 'للتأكيد اضغط مرة ثانية':'Tap again to confirm',
 'وهمية أو مو لائقة؟ اضغط للتأكيد':'Fake or not OK? Tap to confirm',
-'متأكد تحظره؟':'Sure you wanna block?',
 'متأكد؟':'Sure?',
 'رجعت الطلعة للرئيسية.':'Outing is back on Home.',
 'اكتب الاسم.':'Type the name.',
@@ -5341,7 +5329,7 @@ const EN = {
 'اسمك، صورتك أو الأفتار، رقم موبايلك إذا كتبته، والمجموعات والطلعات والرسائل اللي تسويها بالتطبيق. هذي تنحفظ حتى توصل لأفراد مجموعاتك بس.':'Your name, photo or avatar, your number if you add it, and the groups, outings and messages you make. We keep them so they reach your groups only.',
 'رقمك ما يطلع لأحد إلا لأفراد مجموعاتك، وإذا طفّيت "إظهار رقم هاتفي" ما يطلع لأحد. نستخدمه حتى نأكد حسابك برمز واتساب، ونوصّل الدعوات اللي يدزها لك أحد.':'Only your groups see your number, and nobody does if you turn off "Show my phone number". We use it to verify you with a WhatsApp code and to deliver invites sent to you.',
 'ما نشوف موقعك إلا إذا إنت شغّلت مشاركة الموقع بطلعة، من ساعة قبلها. يظهر لجماعة الطلعة بس، ويتوقف لما توصل أو تخلص الطلعة. حساب المسافة بالعروض يصير بموبايلك وما ينحفظ.':'We only see your location if you turn on sharing for an outing, from 1 hour before. Only the crew sees it, and it stops when you arrive or it ends. Deal distances are worked out on your phone and never saved.',
-'الطلعات اللي تنشرها باكتشف يشوفها كل مستخدمي ڤايبز. البلاغات والحظر ينحفظون حتى نحمي الكل.':'Outings you post on Explore are seen by everyone on Vibez. Reports and blocks are kept to protect everyone.',
+'الطلعات اللي تنشرها باكتشف يشوفها كل مستخدمي ڤايبز. البلاغات تنحفظ حتى نحمي الكل.':'Outings you post on Explore are seen by everyone on Vibez. Reports and blocks are kept to protect everyone.',
 'ما نبيع معلوماتك، وما نعرض إعلانات بيها. المحلات تشوف بس إنك استخدمت العرض.':'We don\'t sell your info or use it for ads. Shops only see that you used a deal.',
 'إذا تريد نمسح معلوماتك، راسلنا من صفحة "عن ڤايبز".':'Want your info deleted? Message us from the About Vibez page.',
 'أضف أحد بالرقم':'Add someone by number',

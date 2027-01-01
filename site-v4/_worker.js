@@ -177,7 +177,6 @@ async function exGate(db, env, uid, d) {
   if (mine.some(x => String(x.title || '').trim().toLowerCase() === tn && day(x.when) === day(d.when))) return 'dup';
   return '';
 }
-async function blockedBy(db, owner, uid) { const b = await row(db, `data/users/${owner}/block`); return !!(b && b.ids && b.ids[uid]); }
 async function pendingCount(db, uid) {
   const rs = (await db.prepare('SELECT path FROM docs WHERE path LIKE ?').bind('fams/%/m/' + uid).all()).results || []; let n = 0;
   for (const x of rs) { const code = x.path.split('/')[1], f = await row(db, 'fams/' + code); if (f && f.ex && !okOf(f, uid)) n++; }
@@ -210,7 +209,7 @@ export default {
         if (!data || typeof data !== 'object' || Array.isArray(data)) return no('bad data', 400);
         if ((s[0] === 'ex' || s[0] === 'exf') && s.length === 2 && !(await row(db, path))) { const why = await exGate(db, env, uid, data); if (why) return json({ error: why }, 429); }
         if (s[0] === 'fams' && s.length === 4 && s[2] === 'm' && s[3] === uid && !(await row(db, path))) { const f = await row(db, 'fams/' + s[1]);
-          if (f && f.ex) { if (await blockedBy(db, f.owner, uid)) return json({ error: 'blocked' }, 403); if ((await pendingCount(db, uid)) >= 5) return json({ error: 'pending' }, 429); } }
+          if (f && f.ex) { if ((await pendingCount(db, uid)) >= 5) return json({ error: 'pending' }, 429); } }
         if (!(await canWrite(db, s, uid, data, false))) return no('not allowed');
         if (s[0] === 'ex' || s[0] === 'exf') { delete data.n; delete data.mine; delete data.wait; }
         if (isMsg(s)) { const cur = await row(db, path); if (cur) { data.st = cur.st; data.t = cur.t; data.name = cur.name; data.color = cur.color; data.ed = Date.now(); } else { data.st = Date.now(); delete data.ed; } }
@@ -235,8 +234,7 @@ export default {
       if (s[0] === 'exp' || s[0] === 'exn') { const rs = (await db.prepare("SELECT data FROM docs WHERE parent = ? ORDER BY t DESC LIMIT 300").bind(s[0]).all()).results || []; return json({ docs: rs.map((x, i) => ({ id: String(i), data: JSON.parse(x.data) })) }); }
       if (s[0] === 'ex' || s[0] === 'exf') {
         const now = Date.now(), rs = (await db.prepare("SELECT path, data FROM docs WHERE parent = ? ORDER BY t DESC LIMIT 200").bind(s[0]).all()).results || [], out = [];
-        const blk = ((await row(db, `data/users/${uid}/block`)) || {}).ids || {};
-        for (const x of rs) { const d = JSON.parse(x.data); if (!(d.when > now - 3 * 3600 * 1000) || blk[d.by]) continue;
+        for (const x of rs) { const d = JSON.parse(x.data); if (!(d.when > now - 3 * 3600 * 1000)) continue;
           const id = x.path.split('/').pop(); if ((await reportsOn(db, id)) >= REPORTS_HIDE && d.by !== uid) continue;
           d.rep = !!(await row(db, 'exr/' + id + '_' + uid));
           const f = await row(db, 'fams/' + d.code); if (!f) continue;

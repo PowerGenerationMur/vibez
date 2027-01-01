@@ -259,15 +259,15 @@ ok(/no-cache/.test(hr.headers.get('cache-control') || ''), 'the page is always c
   const seen = async k => ((await (await worker.fetch(new Request('https://x/api/col?c=ex', { headers: { 'x-vz-key': k } }), env)).json()).docs || []).some(x => x.id === a1.id);
   ok(!(await seen(kS)) && await seen(kH), 'after 10 reports it is hidden from others');
   ok(await call(kH, 'PUT', 'exr/' + a1.id + '_' + hid, JSON.stringify({ ex: a1.id, by: hid })) === 403, 'nobody reports their own');
-  // blocking
+  // no blocking any more: an old block list changes nothing
   const b1 = await mk('c1'.repeat(32), await idOf('c1'.repeat(32)), 'طوبة', soon);
   ok(await seen(kS) === false, 'hidden one stays hidden');
   await call(kS, 'PUT', 'data/users/' + sid + '/block', JSON.stringify({ ids: { [await idOf('c1'.repeat(32))]: 1 } }));
-  ok(!((await (await worker.fetch(new Request('https://x/api/col?c=ex', { headers: { 'x-vz-key': kS } }), env)).json()).docs || []).some(x => x.id === b1.id), 'blocking someone hides their outings');
+  ok(((await (await worker.fetch(new Request('https://x/api/col?c=ex', { headers: { 'x-vz-key': kS } }), env)).json()).docs || []).some(x => x.id === b1.id), 'an old block list no longer hides outings');
   const code1 = JSON.parse(sq.prepare('SELECT data FROM docs WHERE path = ?').get('ex/' + b1.id).data).code;
   await call('c1'.repeat(32), 'PUT', 'data/users/' + await idOf('c1'.repeat(32)) + '/block', JSON.stringify({ ids: { [sid]: 1 } }));
   const jr = await worker.fetch(new Request('https://x/api/doc?p=' + encodeURIComponent('fams/' + code1 + '/m/' + sid), { method: 'PUT', headers: { 'x-vz-key': kS }, body: JSON.stringify({ name: 'x', t: 1 }) }), env);
-  ok(jr.status === 403 && (await jr.json()).error === 'blocked', 'someone blocked cannot ask to join');
+  ok(jr.status === 200, 'an old block list no longer stops a join request');
   // at most 5 waiting requests
   const kP = 'e1'.repeat(32), pid = await idOf(kP); let last = 0;
   for (let i = 0; i < 6; i++) { const ko = ('f' + i).repeat(32), o = await mk(ko, await idOf(ko), 'طلعة ' + i, soon); const c = JSON.parse(sq.prepare('SELECT data FROM docs WHERE path = ?').get('ex/' + o.id).data).code;
