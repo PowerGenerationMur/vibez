@@ -12,9 +12,22 @@ function parts(p) { const s = String(p || '').split('/'); return s.length && s.l
 const parentOf = s => s.slice(0, -1).join('/');
 async function row(db, path) { const r = await db.prepare('SELECT data FROM docs WHERE path = ?').bind(path).first(); return r ? JSON.parse(r.data) : null; }
 async function isMember(db, code, uid) { return !!(await row(db, `fams/${code}/m/${uid}`)); }
+/* an Explore shilla needs its چبير's yes: until then a member is waiting, sees the member list only, and cannot read or write the outing or chat */
+const okOf = (fam, uid) => !!fam && (fam.owner === uid || !!(fam.ok && fam.ok[uid]));
+async function inside(db, code, uid, anyState) {
+  const fam = await row(db, `fams/${code}`); if (!fam) return false;
+  if (anyState && !fam.ex) return true;
+  if (!(await isMember(db, code, uid))) return false;
+  return anyState || !fam.ex || okOf(fam, uid);
+}
+async function okCount(db, code, fam) {
+  const ids = Object.keys(fam.ok || {}).filter(id => id !== fam.owner); let n = 1;
+  for (const id of ids) if (await isMember(db, code, id)) n++;
+  return n;
+}
 const inPair = (pair, uid) => { const p = String(pair).split('_'); return p.length === 2 && p[0] < p[1] && p.includes(uid); };
 function canRead(s, uid) { if (s[0] === 'dm') return inPair(s[1], uid); return s[0] !== 'data' || s[2] === uid; }
-function canList(s, uid) { if (s[0] === 'ex') return s.length === 1; if (s[0] === 'dm') return s.length === 1 || (s.length === 3 && s[2] === 'c' && inPair(s[1], uid)); return s.length === 3 && s[0] === 'fams' && ['m', 'o', 'u', 'c'].includes(s[2]); }
+function canList(s, uid) { if (s[0] === 'ex' || s[0] === 'exf' || s[0] === 'exp') return s.length === 1; if (s[0] === 'dm') return s.length === 1 || (s.length === 3 && s[2] === 'c' && inPair(s[1], uid)); return s.length === 3 && s[0] === 'fams' && ['m', 'o', 'u', 'c'].includes(s[2]); }
 /* chat messages: the sender may edit or delete their own message for 15 minutes after it reached the server */
 const EDIT_MS = 15 * 60 * 1000, HEAD_EDIT = new Set(['nick', 'rel', 'relH']);
 function msgOk(cur, data, uid, del) {
@@ -28,7 +41,8 @@ async function canWrite(db, s, uid, data, del) {
   const [a, b, c, d] = s;
   if (a === 'data') return s.length >= 3 && b === 'users' && c === uid;
   if (a === 'invites') return s.length === 2 && !del;
-  if (a === 'ex') { /* public outings on the Explore tab: anyone proposes, only the proposer changes or removes theirs */
+  if (a === 'exp') return s.length === 2 && !del && !!data && typeof data.n === 'string' && data.n.trim().length > 1 && data.n.length <= 40 && !(await row(db, s.join('/')));
+  if (a === 'ex' || a === 'exf') { /* public outings (ex: shilla tab, exf: family tab) on the Explore tab: anyone proposes, only the proposer changes or removes theirs */
     if (s.length !== 2) return false;
     const cur = await row(db, s.join('/'));
     if (del) return !!cur && cur.by === uid;
@@ -36,18 +50,26 @@ async function canWrite(db, s, uid, data, del) {
     if (!data || data.by !== uid || typeof data.title !== 'string' || !data.title.trim() || data.title.length > 40 || typeof data.code !== 'string' || !/^[A-Z0-9]{6}$/.test(data.code)) return false;
     if (!(data.max >= 2 && data.max <= 15) || typeof data.when !== 'number') return false;
     const f = await row(db, 'fams/' + data.code);
-    return !!f && f.owner === uid && f.kind === 'friends' && f.ex === b;
+    return !!f && f.owner === uid && f.kind === 'friends' && f.ex === b && (f.exc || 'ex') === a;
   }
   if (a === 'dm') { if (!inPair(b, uid)) return false; if (s.length === 2) return !del; if (s.length === 4 && c === 'c') return msgOk(await row(db, s.join('/')), data, uid, del); return false; }
   if (a !== 'fams') return false;
   const fam = await row(db, `fams/${b}`);
-  if (s.length === 2) return fam ? fam.owner === uid && (del || (data && typeof data.owner === 'string')) : !del && data && data.owner === uid;
+  if (s.length === 2) {
+    if (!fam) return !del && data && data.owner === uid;
+    if (fam.owner !== uid) return false;
+    if (del) return true;
+    if (!data || typeof data.owner !== 'string') return false;
+    if (fam.ex) { data.ex = fam.ex; data.cap = fam.cap; data.exc = fam.exc; const ids = Object.keys(data.ok || {}).filter(id => id !== data.owner); if (ids.length + 1 > Math.min(15, fam.cap || 15)) return false; }
+    return true;
+  }
   if (s.length !== 4 || !fam) return false;
   const owner = fam.owner === uid;
   if (c === 'm') {
     if (d === uid && !del && fam.kind === 'friends' && !(await row(db, s.join('/')))) {
-      /* a shilla has room for 15, or fewer when its proposer set a smaller number */
+      /* a shilla has room for 15, or fewer when its proposer set a smaller number; an Explore shilla counts only the people its چبير accepted, and takes a few requests beyond that */
       const cap = Math.min(15, fam.cap || 15), n = (await db.prepare('SELECT count(*) AS n FROM docs WHERE parent = ?').bind(`fams/${b}/m`).first()).n;
+      if (fam.ex) return (await okCount(db, b, fam)) < cap && n < cap + 15;
       return n < cap;
     }
     if (d === uid || (del && owner)) return true;
@@ -58,7 +80,7 @@ async function canWrite(db, s, uid, data, del) {
     for (const k of keys) if (!HEAD_EDIT.has(k) && JSON.stringify(cur[k]) !== JSON.stringify(data[k])) return false;
     return (data.nick === undefined || (typeof data.nick === 'string' && data.nick.length <= 40)) && (data.rel === undefined || (typeof data.rel === 'string' && data.rel.length <= 40));
   }
-  if (!(await isMember(db, b, uid))) return false;
+  if (!(await isMember(db, b, uid)) || (fam.ex && !okOf(fam, uid))) return false;
   const cur = await row(db, s.join('/'));
   if (c === 'o') return del ? !!cur && (cur.by === uid || owner) : (!cur ? data.by === uid : (cur.by === uid || owner));
   if (c === 'c') return msgOk(cur, data, uid, del);
@@ -129,13 +151,14 @@ export default {
     if (url.pathname === '/api/doc') {
       const s = parts(url.searchParams.get('p')); if (!s || s.length % 2) return no('bad path', 400);
       const path = s.join('/');
-      if (req.method === 'GET') { if (!canRead(s, uid)) return no('not yours'); const d = await row(db, path); return json({ exists: !!d, data: d }); }
+      if (req.method === 'GET') { if (!canRead(s, uid)) return no('not yours');
+        if (s[0] === 'fams' && s.length === 4 && s[3] !== uid && !(await inside(db, s[1], uid, s[2] === 'm'))) return no('members only'); const d = await row(db, path); return json({ exists: !!d, data: d }); }
       if (req.method === 'PUT') {
         const txt = await req.text(); if (txt.length > 160000) return no('too big', 413);
         let data; try { data = JSON.parse(txt); } catch { return no('bad json', 400); }
         if (!data || typeof data !== 'object' || Array.isArray(data)) return no('bad data', 400);
         if (!(await canWrite(db, s, uid, data, false))) return no('not allowed');
-        if (s[0] === 'ex') { delete data.n; delete data.mine; }
+        if (s[0] === 'ex' || s[0] === 'exf') { delete data.n; delete data.mine; delete data.wait; }
         if (isMsg(s)) { const cur = await row(db, path); if (cur) { data.st = cur.st; data.t = cur.t; data.name = cur.name; data.color = cur.color; data.ed = Date.now(); } else { data.st = Date.now(); delete data.ed; } }
         if (s[0] === 'fams' && s[2] === 'm' && s[3] === uid) { const cur = await row(db, path); delete data.own; if (cur && cur.nick) data.nick = cur.nick; else delete data.nick; if (cur && cur.relH) { data.rel = cur.rel; data.relH = true; } else delete data.relH; }
         if (s[0] === 'fams' && s[2] === 'm' && s[3] === uid && data.phoneV) { if (!data.phone || (await verifiedPhone(db, uid)) !== String(data.phone).replace(/[^0-9]/g, '').replace(/^9647/, '07')) { data.phoneV = false; } }
@@ -150,12 +173,16 @@ export default {
     }
     if (url.pathname === '/api/col' && req.method === 'GET') {
       const s = parts(url.searchParams.get('c')); if (!s || !canList(s, uid)) return no('not allowed');
-      if (s[0] === 'ex') {
-        const now = Date.now(), rs = (await db.prepare("SELECT path, data FROM docs WHERE parent = 'ex' ORDER BY t DESC LIMIT 200").all()).results || [], out = [];
+      if (s[0] === 'fams' && !(await inside(db, s[1], uid, s[2] === 'm'))) return no('members only');
+      if (s[0] === 'exp') { const rs = (await db.prepare("SELECT data FROM docs WHERE parent = 'exp' ORDER BY t DESC LIMIT 300").all()).results || []; return json({ docs: rs.map((x, i) => ({ id: String(i), data: JSON.parse(x.data) })) }); }
+      if (s[0] === 'ex' || s[0] === 'exf') {
+        const now = Date.now(), rs = (await db.prepare("SELECT path, data FROM docs WHERE parent = ? ORDER BY t DESC LIMIT 200").bind(s[0]).all()).results || [], out = [];
         for (const x of rs) { const d = JSON.parse(x.data); if (!(d.when > now - 3 * 3600 * 1000)) continue;
           const f = await row(db, 'fams/' + d.code); if (!f) continue;
-          d.n = (await db.prepare('SELECT count(*) AS n FROM docs WHERE parent = ?').bind('fams/' + d.code + '/m').first()).n;
-          d.mine = !!(await row(db, 'fams/' + d.code + '/m/' + uid)); out.push({ id: x.path.split('/').pop(), data: d }); }
+          d.n = await okCount(db, d.code, f);
+          d.mine = (await row(db, 'fams/' + d.code + '/m/' + uid)) ? (okOf(f, uid) ? 'in' : 'wait') : '';
+          if (f.owner === uid) d.wait = (await db.prepare('SELECT count(*) AS n FROM docs WHERE parent = ?').bind('fams/' + d.code + '/m').first()).n - d.n;
+          out.push({ id: x.path.split('/').pop(), data: d }); }
         out.sort((a, b) => a.data.when - b.data.when);
         return json({ docs: out });
       }

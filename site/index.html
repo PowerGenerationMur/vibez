@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="349d43078463";</script>
+<script>window.VZ_VERSION="bae9e3876d59";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -586,7 +586,7 @@ html.lock body{position:fixed;left:0;right:0;width:100%}
 </section>
 
 <section id="v-explore">
-  <div class="exhead"><div><b>اكتشف</b><small>طلعات مفتوحة للكل: بادل، طوبة، Escape Room، تجمعات وإيفنتات. انضم للي تعجبك، أو اقترح وحدة.</small></div><button class="btn" data-act="exNew">اقترح طلعة</button></div>
+  <div class="exhead"><div><b>اكتشف</b><small>طلعات مفتوحة للكل: بادل، طوبة، Escape Room وتجمعات. اطلب تنضم للي تعجبك، أو اقترح وحدة.</small></div><button class="btn" data-act="exNew">اقترح طلعة</button></div>
   <div class="cats" id="exCats"></div>
   <div id="exList"></div>
   <div class="note">الطلعات هنا يقترحها ناس من ڤايبز. التقوا بمكان عام، ومشاركة موقعك تظل بإيدك.</div>
@@ -657,8 +657,9 @@ html.lock body{position:fixed;left:0;right:0;width:100%}
   <div class="mut">تنزل بتاب اكتشف، واللي ينضمون يصيرون شلة باسم الطلعة، وإنت چبير الشلة.</div>
   <label>شنو نوعها؟</label><div class="opts" id="exType"></div>
   <label for="exTitle">اسم الطلعة</label><input id="exTitle" maxlength="40" placeholder="مثلاً: بادل الجمعة العصر" autocomplete="off">
-  <label for="exPlace">وين؟</label><input id="exPlace" maxlength="40" placeholder="اسم الملعب أو المكان" autocomplete="off">
-  <label>شوكت؟</label><div class="opts" id="exDay"></div>
+  <label for="exPlaceSel">وين؟</label><select id="exPlaceSel"></select>
+  <input id="exPlace" maxlength="40" placeholder="اكتب اسم المكان الجديد" autocomplete="off" style="margin-top:8px" hidden>
+  <label for="exDate">شوكت؟</label><input id="exDate" type="date">
   <div class="tpick" dir="rtl"><select id="exHr" aria-label="الساعة"></select><span>:</span><select id="exMn" aria-label="الدقيقة"></select><div class="opts ap" id="exAP"><button type="button" data-xap="am">صباحاً</button><button type="button" data-xap="pm" class="on">مساءً</button></div></div>
   <label>كم شخص تحتاجون، وياك؟</label><div class="opts" id="exMax"></div>
   <label for="exNote">ملاحظة (اختياري)</label><input id="exNote" maxlength="120" placeholder="مثلاً: نقسم الحجز بيناتنا" autocomplete="off">
@@ -2878,7 +2879,7 @@ function watchFam() {
   const onFam = s => { if (s.exists && S.fam && S.fam.code === code) { FAM = s.data(); S.fam.kind = FAM.kind === 'friends' ? 'friends' : 'family'; saveGC(); } render(); };
   if (typeof famRef.onSnapshot === 'function') unsubs.push(famRef.onSnapshot(onFam, () => {}));
   else { famRef.get().then(onFam).catch(() => {}); const iv = setInterval(() => famRef.get().then(onFam).catch(() => {}), 15000); unsubs.push(() => clearInterval(iv)); }
-  unsubs.push(DB.collection(base+'/m').onSnapshot(s => { clearTimeout(t); MEMRAW = {}; MEM = s.docs.map(d => { MEMRAW[d.id] = d.data(); return memFrom(d.id, d.data()); }); saveGC(); const me = MEM.find(m => m.id === ME); if (me) seenMe = code; else if (seenMe === code && S.fam && S.fam.code === code) return kicked(code); if (me && (!myMem || myMemCached)) { myMem = stripId(me); myMemCached = false; } if (me && FAM && FAM.kind === 'friends' && S.plan?.type === 'friends' && me.plan !== 'friends') writeMe({plan: 'friends'}); else if (me && me.plan === 'friends' && S.plan?.type !== 'friends') writeMe({plan: null}); else if (me && ((me.phone || '') !== ((S.profile?.phoneOn && S.profile?.phone) || '') || (me.photo || '') !== (okPhoto(S.profile?.photo) ? S.profile.photo : '') || (me.av || '') !== (okEmo(S.profile?.av) ? S.profile.av : ''))) writeMe({}); render(); }, () => { MEM = []; render(); }));
+  unsubs.push(DB.collection(base+'/m').onSnapshot(s => { clearTimeout(t); MEMRAW = {}; MEM = s.docs.map(d => { MEMRAW[d.id] = d.data(); return memFrom(d.id, d.data()); }); saveGC(); const me = MEM.find(m => m.id === ME); if (me) seenMe = code; else if (seenMe === code && S.fam && S.fam.code === code) return kicked(code); if (me && (!myMem || myMemCached)) { myMem = stripId(me); myMemCached = false; } if (me && FAM && FAM.kind === 'friends' && S.plan?.type === 'friends' && me.plan !== 'friends') writeMe({plan: 'friends'}); else if (me && me.plan === 'friends' && S.plan?.type !== 'friends') writeMe({plan: null}); else if (me && ((me.phone || '') !== ((S.profile?.phoneOn && S.profile?.phone) || '') || (me.photo || '') !== (okPhoto(S.profile?.photo) ? S.profile.photo : '') || (me.av || '') !== (okEmo(S.profile?.av) ? S.profile.av : ''))) writeMe({}); render(); }, () => { if (seenMe === code && S.fam && S.fam.code === code) return kicked(code); if (MEM === null) MEM = []; render(); }));
   unsubs.push(DB.collection(base+'/o').onSnapshot(s => { OUT = s.docs.map(d => Object.assign({id: d.id}, d.data())).sort((a,b) => a.when - b.when); saveGC(); logOuts(); outNotes(OUT); render(); }, () => { OUT = []; render(); }));
   unsubs.push(DB.collection(base+'/c').onSnapshot(s => { CHAT = s.docs.map(d => Object.assign({id: d.id}, d.data())).filter(m => m && m.text).sort((a,b) => (a.t||0) - (b.t||0)).slice(-300); chatNotes(CHAT); render(); if (chatO !== null) drawChat(); }, () => { CHAT = []; }));
   unsubs.push(DB.collection(base+'/u').onSnapshot(s => { RED = s.docs.map(d => Object.assign({id: d.id}, d.data())); saveGC(); render(); }, () => { RED = []; render(); }));
@@ -2929,7 +2930,7 @@ async function finishJoin(code, d, extra) {
   const g = {code, name: String(d.name||'').slice(0,30) || 'العائلة', kind: d.kind === 'friends' ? 'friends' : 'family', owner: d.owner};
   addGroup(g); S.fam = g; S.mode = g.kind; if (g.kind === 'friends') S.lastFr = code; showNew = false; save(); watchFam();
   await writeMe(g.kind === 'friends' && S.plan?.type === 'friends' ? Object.assign({plan: 'friends'}, extra) : extra);
-  toast(S.fam.kind === 'friends' ? 'أهلاً بيك بـ'+S.fam.name+'.' : 'وصل طلبك. بعد موافقة چبير العائلة تتفعل لك العروض.'); render();
+  if (!d.ex) toast(S.fam.kind === 'friends' ? 'أهلاً بيك بـ'+S.fam.name+'.' : 'وصل طلبك. بعد موافقة چبير العائلة تتفعل لك العروض.'); render();
 }
 let jRel = 'ابن';
 function openJoin() { $('jRel').innerHTML = RELS.map(r => '<button data-r="'+r+'" class="'+(jRel === r ? 'on' : '')+'">'+r+'</button>').join(''); $('mJoin').classList.add('on'); }
@@ -2979,11 +2980,14 @@ function nameCheck(rel, member, head) {
 }
 const approved = () => (MEM || []).filter(m => FAM && (m.id === FAM.owner || (FAM.ok && FAM.ok[m.id])));
 const pending = () => (MEM || []).filter(m => FAM && m.id !== FAM.owner && !(FAM.ok && FAM.ok[m.id]));
+const needsOk = () => !!FAM && (FAM.kind !== 'friends' || !!FAM.ex);
+const exWaiting = () => !!FAM && !!FAM.ex && FAM.owner !== ME && !(FAM.ok && FAM.ok[ME]);
 function canApprove() {
+  if (FAM && FAM.ex) return approved().length >= Math.min(MAXF, FAM.cap || MAXF) ? 'اكتملت الطلعة، ما بيها مكان.' : '';
   if (approved().length >= MAXG) return 'العائلة لحد 7 أشخاص.';
   return '';
 }
-function approve(uid) { const why = canApprove(); if (why) return toast(why); const ok = Object.assign({}, FAM.ok || {}); ok[uid] = Date.now(); writeFam({ok}); toast('تمت الموافقة، وصار يقدر يستخدم عروض العائلة.'); }
+function approve(uid) { const why = canApprove(); if (why) return toast(why); const ok = Object.assign({}, FAM.ok || {}); ok[uid] = Date.now(); writeFam({ok}); toast(FAM.ex ? 'قبلته، وصار يشوف الطلعة والدردشة.' : 'تمت الموافقة، وصار يقدر يستخدم عروض العائلة.'); }
 function openEdm(uid) {
   const m = (MEM || []).find(x => x.id === uid); if (!m || !FAM || FAM.owner !== ME) return;
   edmId = uid; const fam = FAM.kind !== 'friends';
@@ -3057,18 +3061,26 @@ function cancelPlan(type) {
 }
 
 /* ---------- Explore: outings open to anyone; joining makes a shilla named after the outing ---------- */
-const EXT = [['padel','بادل','🎾'],['football','طوبة','⚽'],['escape','Escape Room','🔐'],['family','تجمع عائلي','👨‍👩‍👧'],['event','إيفنت','🎉'],['other','غيرها','✨']];
-const exT = k => EXT.find(x => x[0] === k) || EXT[5];
-let EX = null, exUnsub = null, exCat = 'all', exType = 'padel', exDayN = 0, exMaxN = 10, exTitleTouched = false;
+const EXT = [['padel','بادل','🎾'],['football','طوبة','⚽'],['escape','Escape Room','🔐'],['family','تجمع عائلي','👨‍👩‍👧']];
+const exT = k => EXT.find(x => x[0] === k) || [k, 'طلعة', '✨'];
+let EXP = [];
+const exPlaces = () => { const seen = new Set(), out = []; [...EXP, ...(EX || []).map(x => x.place), ...V.map(v => v.n)].forEach(n => { n = norm(n); if (n && !seen.has(n)) { seen.add(n); out.push(n); } }); return out; };
+const slugOf = t => { let h = 0; for (const c of String(t)) h = (h * 31 + c.codePointAt(0)) >>> 0; return 'p' + h.toString(36); };
+const isoDay = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let EX = null, exUnsub = null, exCat = 'all', exType = 'padel', exMaxN = 10, exTitleTouched = false;
+/* the family tab and the shilla tab each have their own Explore list */
+const exCol = () => S.mode === 'friends' ? 'ex' : 'exf';
+let exWatched = '';
 function watchEx(on) {
-  if (!on) { if (exUnsub) { try { exUnsub(); } catch(e) {} } exUnsub = null; return; }
+  if (!on || (exUnsub && exWatched !== exCol())) { if (exUnsub) { try { exUnsub(); } catch(e) {} } exUnsub = null; if (!on) return; EX = null; }
   if (exUnsub || !DB) return;
-  exUnsub = DB.collection('ex').onSnapshot(sn => { EX = sn.docs.map(d => Object.assign({id: d.id}, d.data())).filter(x => x && x.title).sort((a, b) => a.when - b.when); if (view === 'explore') renderExplore(); }, () => { EX = EX || []; if (view === 'explore') renderExplore(); });
+  const col = exWatched = exCol();
+  exUnsub = DB.collection(col).onSnapshot(sn => { if (col !== exCol()) return; EX = sn.docs.map(d => Object.assign({id: d.id, col}, d.data())).filter(x => x && x.title).sort((a, b) => a.when - b.when); if (view === 'explore') renderExplore(); }, () => { EX = EX || []; if (view === 'explore') renderExplore(); });
 }
-function exMine(x) { return !!x.mine || (S.groups || []).some(g => g.code === x.code); }
+function exMine(x) { return x.mine || ((S.groups || []).some(g => g.code === x.code) ? 'in' : ''); }
 function renderExplore() {
   if (!$('exList')) return;
-  if (DB && !exUnsub) watchEx(true);
+  if (DB && (!exUnsub || exWatched !== exCol())) watchEx(true);
   $('exCats').innerHTML = '<button data-exc="all" class="'+(exCat === 'all' ? 'on' : '')+'">الكل</button>'+EXT.map(([k, n, e]) => '<button data-exc="'+k+'" class="'+(exCat === k ? 'on' : '')+'">'+e+' '+n+'</button>').join('');
   if (!DB) { $('exList').innerHTML = '<div class="card empty2"><h3>اكتشف يحتاج النسخة الكاملة</h3><div class="mut">افتح ڤايبز من الرابط حتى تشوف طلعات الناس.</div></div>'; return; }
   if (EX === null) { $('exList').innerHTML = '<div class="card mut">جاري التحميل…</div>'; return; }
@@ -3077,34 +3089,39 @@ function renderExplore() {
 }
 function exCard(x) {
   const t = exT(x.type), n = Math.max(0, x.n || 0), max = Math.min(15, x.max || 15), left = Math.max(0, max - n), mine = exMine(x), own = x.by === ME;
-  const btn = mine ? '<button class="btn ghost" data-exopen="'+esc(x.code)+'">افتح الشلة</button>' : (left ? '<button class="btn" data-exj="'+esc(x.id)+'">انضم</button>' : '<button class="btn ghost" disabled>اكتملت</button>');
+  const btn = mine === 'wait' ? '<button class="btn ghost" data-exopen="'+esc(x.code)+'">طلبك ينتظر</button>' : mine ? '<button class="btn ghost" data-exopen="'+esc(x.code)+'">افتح الشلة</button>' : (left ? '<button class="btn" data-exj="'+esc(x.id)+'">اطلب تنضم</button>' : '<button class="btn ghost" disabled>اكتملت</button>');
   return '<div class="excard'+(left || mine ? '' : ' full')+'"><div class="ic" aria-hidden="true">'+t[2]+'</div><div class="bd"><h4>'+esc(x.title)+'</h4>'+
     '<div class="ln">'+esc(t[1])+' · '+esc(x.place || '')+' · '+esc(fmtWhen(x.when))+'</div><div class="ln">يقترحها '+esc(x.byName || 'واحد من ڤايبز')+'، چبير الشلة</div>'+
     (x.note ? '<div class="nt">'+esc(x.note)+'</div>' : '')+
     '<div class="bar"><i style="width:'+Math.round(100 * n / max)+'%"></i></div>'+
-    '<div class="ft"><span>'+(left ? 'باقي '+left+' من '+max : 'اكتملت، '+max+' من '+max)+'</span>'+(own ? '<button class="btn ghost" data-exdel="'+esc(x.id)+'">شيلها</button>' : '')+btn+'</div></div></div>';
+    '<div class="ft"><span>'+(left ? 'باقي '+left+' من '+max : 'اكتملت، '+max+' من '+max)+(own && x.wait > 0 ? ' · '+x.wait+' ينتظرون موافقتك' : '')+'</span>'+(own ? '<button class="btn ghost" data-exdel="'+esc(x.id)+'">شيلها</button>' : '')+btn+'</div></div></div>';
 }
 function openEx() {
   if (!DB || !ME) return toast('اكتشف يشتغل بالنسخة الكاملة.');
-  exType = 'padel'; exDayN = 0; exMaxN = 10; exTitleTouched = false;
-  $('exTitle').value = ''; $('exPlace').value = ''; $('exNote').value = '';
-  $('exHr').innerHTML = [12,1,2,3,4,5,6,7,8,9,10,11].map(h => '<option value="'+h+'"'+(h === 7 ? ' selected' : '')+'>'+h+'</option>').join('');
+  exType = 'padel'; exMaxN = 10; exTitleTouched = false;
+  $('exTitle').value = ''; $('exPlace').value = ''; $('exPlace').hidden = true; $('exNote').value = '';
+  const td = new Date(), last = new Date(); last.setDate(last.getDate() + 60);
+  $('exDate').min = isoDay(td); $('exDate').max = isoDay(last); $('exDate').value = isoDay(td);
+  drawExPlaces(); DB.collection('exp').get().then(sn => { EXP = sn.docs.map(d => d.data().n).filter(Boolean); if ($('mEx').classList.contains('on')) drawExPlaces(); }).catch(() => {});
+  $('exHr').innerHTML = [1,2,3,4,5,6,7,8,9,10,11,12].map(h => '<option value="'+h+'"'+(h === 7 ? ' selected' : '')+'>'+h+'</option>').join('');
   $('exMn').innerHTML = [0,15,30,45].map(m => '<option value="'+m+'">'+String(m).padStart(2, '0')+'</option>').join('');
   [...$('exAP').children].forEach(b => b.classList.toggle('on', b.dataset.xap === 'pm'));
   drawExOpts(); $('mEx').classList.add('on');
 }
 function drawExOpts() {
   $('exType').innerHTML = EXT.map(([k, n, e]) => '<button type="button" data-ext="'+k+'" class="'+(exType === k ? 'on' : '')+'">'+e+' '+n+'</button>').join('');
-  const days = ['اليوم','باچر'], names = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-  for (let i = 2; i < 7; i++) { const d = new Date(); d.setDate(d.getDate() + i); days.push(names[d.getDay()]); }
-  $('exDay').innerHTML = days.map((n, i) => '<button type="button" data-exd="'+i+'" class="'+(exDayN === i ? 'on' : '')+'">'+n+'</button>').join('');
   $('exMax').innerHTML = [4,6,8,10,12,15].map(k => '<button type="button" data-exm="'+k+'" class="'+(exMaxN === k ? 'on' : '')+'">'+k+'</button>').join('');
-  if (!exTitleTouched) $('exTitle').placeholder = exT(exType)[1] + ' ' + (exDayN === 0 ? 'اليوم' : exDayN === 1 ? 'باچر' : '');
+  if (!exTitleTouched) $('exTitle').placeholder = exT(exType)[1] + ' ويانا';
 }
+function drawExPlaces() {
+  const cur = $('exPlaceSel').value;
+  $('exPlaceSel').innerHTML = '<option value="">اختار المكان</option>'+exPlaces().map(n => '<option'+(n === cur ? ' selected' : '')+'>'+esc(n)+'</option>').join('')+'<option value="__new">+ مكان جديد</option>';
+  if (cur === '__new') $('exPlaceSel').value = '__new';
+}
+$('exPlaceSel').onchange = () => { const nw = $('exPlaceSel').value === '__new'; $('exPlace').hidden = !nw; if (nw) setTimeout(() => $('exPlace').focus(), 30); };
 $('mEx').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.ext) { exType = b.dataset.ext; drawExOpts(); }
-  else if (b.dataset.exd) { exDayN = +b.dataset.exd; drawExOpts(); }
   else if (b.dataset.exm) { exMaxN = +b.dataset.exm; drawExOpts(); }
   else if (b.dataset.xap) [...$('exAP').children].forEach(x => x.classList.toggle('on', x === b));
 });
@@ -3112,22 +3129,25 @@ $('exTitle').addEventListener('input', () => { exTitleTouched = true; });
 let exBusy = false;
 $('exGo').onclick = async () => {
   if (exBusy) return;
-  const title = norm($('exTitle').value) || norm($('exTitle').placeholder), place = norm($('exPlace').value), note = norm($('exNote').value);
-  if (!place) { $('exPlace').focus(); return toast('اكتب وين.'); }
+  const sel = $('exPlaceSel').value, isNew = sel === '__new';
+  const title = norm($('exTitle').value) || norm($('exTitle').placeholder), place = isNew ? norm($('exPlace').value) : norm(sel), note = norm($('exNote').value);
+  if (!place) { if (isNew) $('exPlace').focus(); return toast(isNew ? 'اكتب اسم المكان.' : 'اختار المكان.'); }
   const h = +$('exHr').value, m = +$('exMn').value, pm = $('exAP').querySelector('.on')?.dataset.xap === 'pm';
-  const d = new Date(); d.setDate(d.getDate() + exDayN); d.setHours((h % 12) + (pm ? 12 : 0), m, 0, 0);
+  const dv = ($('exDate').value || isoDay(new Date())).split('-').map(Number);
+  const d = new Date(dv[0], dv[1] - 1, dv[2], (h % 12) + (pm ? 12 : 0), m, 0, 0);
   if (d.getTime() < Date.now() - 60000) return toast('هذا الوقت فات، اختار وقت جاي.');
   exBusy = true;
   try {
     const code = mkCode(), id = newId(), oid = newId(), when = d.getTime();
-    const fam = {name: title.slice(0, 30), kind: 'friends', owner: ME, ok: {}, plan: null, t: Date.now(), ex: id, cap: exMaxN};
+    const col = exCol(), fam = {name: title.slice(0, 30), kind: 'friends', owner: ME, ok: {}, plan: null, t: Date.now(), ex: id, exc: col, cap: exMaxN};
     await DB.doc('fams/'+code).set(fam);
     await finishJoin(code, fam, {});
     await DB.doc('fams/'+code+'/o/'+oid).set({place: title.slice(0, 40), venue: null, when, meet: {n: place}, by: ME, byName: S.profile?.name || '', t: Date.now(), note});
     await vote(oid, 'y');
-    await DB.doc('ex/'+id).set({by: ME, byName: S.profile?.name || '', title: title.slice(0, 40), type: exType, place, when, max: exMaxN, code, oid, note, t: Date.now()});
+    if (!exPlaces().includes(place)) { EXP.unshift(place); DB.doc('exp/'+slugOf(place)).set({n: place, t: Date.now()}).catch(() => {}); }
+    await DB.doc(col+'/'+id).set({by: ME, byName: S.profile?.name || '', title: title.slice(0, 40), type: exType, place, when, max: exMaxN, code, oid, note, t: Date.now()});
     $('mEx').classList.remove('on'); EX = null; watchEx(false);
-    toast('نشرناها باكتشف. اللي ينضمون يصيرون وياك بشلة '+fam.name+'.'); show('home');
+    toast('نشرناها باكتشف. كل واحد يطلب ينضم يوصلك إشعار، وإنت تقبله أو ترفضه.'); show('home');
   } catch(e) { toast('ما انتشرت، حاول مرة ثانية.'); }
   finally { exBusy = false; }
 };
@@ -3139,11 +3159,11 @@ async function joinEx(id) {
   await joinFam(x.code);
   if ((S.groups || []).length > before && S.fam && S.fam.code === x.code) {
     if (x.oid) { try { await vote(x.oid, 'y'); } catch(e) {} }
-    toast('انضميت لـ'+x.title+'. سولفوا بدردشة الطلعة.'); EX = null; watchEx(false); show('home');
+    toast('وصل طلبك لـ'+(x.byName || 'چبير الشلة')+'، چبير الشلة. أول ما يقبلك تشوف الطلعة وتسولفون.'); EX = null; watchEx(false); show('home');
   }
 }
 function openExGroup(code) { const g = (S.groups || []).find(x => x.code === code); if (!g) return; S.mode = 'friends'; setActive(g); show('home'); }
-async function delEx(id) { try { await DB.doc('ex/'+id).delete(); EX = (EX || []).filter(x => x.id !== id); renderExplore(); toast('شلناها من اكتشف. الشلة تظل موجودة.'); } catch(e) { toast('ما انشالت، حاول مرة ثانية.'); } }
+async function delEx(id) { const x = (EX || []).find(y => y.id === id); try { await DB.doc((x && x.col || exCol())+'/'+id).delete(); EX = (EX || []).filter(x => x.id !== id); renderExplore(); toast('شلناها من اكتشف. الشلة تظل موجودة.'); } catch(e) { toast('ما انشالت، حاول مرة ثانية.'); } }
 
 /* ---------- outings ---------- */
 async function addOuting(o) { if (!DB || !S.fam || busy.out) return; busy.out = 1; try { return await addOuting2(o); } finally { busy.out = 0; } }
@@ -3279,7 +3299,8 @@ function renderFam() {
   let h = '';
   const a = access();
   if (!a.ok && FAM.kind !== 'friends' && FAM.owner !== ME && !(FAM.ok && FAM.ok[ME])) h += '<div class="note">بانتظار موافقة چبير العائلة حتى تتفعل لك العروض. الطلعات شغالة من هسه.</div>';
-  if (FAM.owner === ME && FAM.kind !== 'friends' && pending().length) h += '<button class="orow" data-act="group"><div class="n"><b>'+pending().length+' بانتظار موافقتك</b><small>افتح العائلة ووافق عليهم بالاسم</small></div><span class="badge wait">موافقة</span></button>';
+  if (exWaiting()) { const hd = (MEM || []).find(m => m.id === FAM.owner); b.innerHTML = '<div class="card empty2"><h3>طلبك وصل</h3><div class="mut">ننطر '+esc(hd ? hd.name : 'چبير الشلة')+'، چبير الشلة، يقبلك. أول ما يقبلك تشوف الطلعة والدردشة هنا.</div></div>'; return; }
+  if (FAM.owner === ME && needsOk() && pending().length) h += '<button class="orow" data-act="group"><div class="n"><b>'+pending().length+' بانتظار موافقتك</b><small>'+(FAM.ex ? 'افتح الشلة واقبل أو ارفض' : 'افتح العائلة ووافق عليهم بالاسم')+'</small></div><span class="badge wait">موافقة</span></button>';
   if ((MEM || []).length < 2) h += '<div class="card"><b>'+(FAM.kind === 'friends' ? 'ادعو أصدقاءك' : 'ادعو أهلك')+'</b><div class="mut" style="margin:4px 0 10px">الطلعة تحلى بجماعتك. دزلهم الرمز '+esc(S.fam.code)+' أو الرابط.</div><button class="btn w" data-act="invite">ادعو</button></div>';
   const up = (OUT || []).filter(visibleOut).sort((x, y) => x.when - y.when);
   const later = (OUT || []).filter(o => o.when > Date.now() - ENDMS && !visibleOut(o)).length;
@@ -3339,7 +3360,14 @@ function drawGroup() {
     const subs = MEM.filter(m => m.plan === 'friends');
     h += '<div class="card"><div class="row"><h3 style="flex:1;margin:0">أفراد الشلة</h3><span class="badge'+(subs.length >= 3 ? '' : ' wait')+'">'+subs.length+' من 3 على الأقل</span></div>'+
       '<div class="mut" style="margin-top:6px">العروض تتفعل لما يشترك 3 من الشلة، وكل واحد يدفع اشتراكه.</div>'+
-      MEM.map(m => '<div class="mem">'+avatar(m, true)+'<div class="n">'+esc(m.name)+(m.id === ME ? ' (إنت)' : '')+(m.id === FAM.owner ? '<small>چبير الشلة</small>' : '')+'</div>'+callBtn(m)+(head && m.id !== ME ? '<button class="btn ghost" style="min-height:36px;padding:0 12px" data-edm="'+esc(m.id)+'">تعديل</button>' : '')+'<span class="badge'+(m.plan === 'friends' ? '' : ' wait')+'">'+(m.plan === 'friends' ? 'مشترك' : 'مجاني')+'</span></div>').join('')+'</div>';
+      (FAM.ex ? approved() : MEM).map(m => '<div class="mem">'+avatar(m, true)+'<div class="n">'+esc(m.name)+(m.id === ME ? ' (إنت)' : '')+(m.id === FAM.owner ? '<small>چبير الشلة</small>' : '')+'</div>'+callBtn(m)+(head && m.id !== ME ? '<button class="btn ghost" style="min-height:36px;padding:0 12px" data-edm="'+esc(m.id)+'">تعديل</button>' : '')+'<span class="badge'+(m.plan === 'friends' ? '' : ' wait')+'">'+(m.plan === 'friends' ? 'مشترك' : 'مجاني')+'</span></div>').join('')+'</div>';
+    if (FAM.ex) {
+      const pe = pending(), hd = MEM.find(x => x.id === FAM.owner), cap = Math.min(MAXF, FAM.cap || MAXF);
+      h = h.replace('<div class="mut" style="margin-top:6px">العروض تتفعل لما يشترك 3 من الشلة، وكل واحد يدفع اشتراكه.</div>', '<div class="mut" style="margin-top:6px">طلعة من اكتشف: '+approved().length+' من '+cap+' مقبولين.</div>');
+      if (pe.length) h += '<div class="card"><h3 style="margin:0 0 6px">'+(head ? 'يطلبون ينضمون' : 'ينتظرون موافقة '+esc(hd ? hd.name : 'چبير الشلة'))+'</h3>'+
+        pe.map(m => '<div class="mem">'+avatar(m, true)+'<div class="n">'+esc(m.name)+(m.id === ME ? ' (إنت)' : '')+'<small>'+(m.id === ME ? 'طلبك ينتظر' : 'يريد ينضم للطلعة')+'</small></div>'+
+          (head ? '<button class="btn palm" style="min-height:36px;padding:0 12px" data-ap="'+esc(m.id)+'">قبول</button><button class="btn ghost" style="min-height:36px;padding:0 10px" data-rm="'+esc(m.id)+'">رفض</button>' : '')+'</div>').join('')+'</div>';
+    }
   }
   $('grBody').innerHTML = h;
   $('grFoot').innerHTML = '<button class="btn ghost w" style="margin-top:10px" data-act="leave">مغادرة '+(fam ? 'حساب العائلة' : 'الشلة')+'</button>';
@@ -3491,7 +3519,7 @@ const myPlaces = () => (Array.isArray(S.places) ? S.places : []);
 /* 12-hour time picker for outings */
 function drawTime(v) {
   const [hh, mm] = String(v || $('oTime').value || '19:00').split(':').map(Number), pm = hh >= 12, h12 = (hh % 12) || 12;
-  $('oHr').innerHTML = [12,1,2,3,4,5,6,7,8,9,10,11].map(h => '<option value="'+h+'"'+(h === h12 ? ' selected' : '')+'>'+h+'</option>').join('');
+  $('oHr').innerHTML = [1,2,3,4,5,6,7,8,9,10,11,12].map(h => '<option value="'+h+'"'+(h === h12 ? ' selected' : '')+'>'+h+'</option>').join('');
   const mins = [0,15,30,45]; if (!mins.includes(mm)) mins.push(mm); mins.sort((a, b) => a - b);
   $('oMn').innerHTML = mins.map(m => '<option value="'+m+'"'+(m === mm ? ' selected' : '')+'>'+String(m).padStart(2, '0')+'</option>').join('');
   [...$('oAP').children].forEach(b => b.classList.toggle('on', (b.dataset.ap === 'pm') === pm));
@@ -3628,7 +3656,7 @@ document.addEventListener('click', e => {
   if (t.dataset.callo) { $('mOutDet').classList.remove('on'); return openCallOuting(t.dataset.callo); }
   if (t.dataset.th && t.closest('#fTheme')) { S.theme = t.dataset.th; save(); render(); return; }
   if (t.dataset.per) { period = t.dataset.per; renderPlans(); return; }
-  if (t.dataset.m && t.closest('#modeTabs')) { if (S.mode !== t.dataset.m) { S.mode = t.dataset.m; showNew = false; save(); const mn = document.querySelector('main'); mn.classList.remove('swap'); void mn.offsetWidth; mn.classList.add('swap'); if (view !== 'home' && view !== 'mine') show('home'); else render(); window.scrollTo(0,0); } return; }
+  if (t.dataset.m && t.closest('#modeTabs')) { if (S.mode !== t.dataset.m) { S.mode = t.dataset.m; showNew = false; save(); const mn = document.querySelector('main'); mn.classList.remove('swap'); void mn.offsetWidth; mn.classList.add('swap'); if (view === 'explore') { EX = null; renderExplore(); } else if (view !== 'home' && view !== 'mine') show('home'); else render(); window.scrollTo(0,0); } return; }
   if (t.dataset.plan) return activate(t.dataset.plan);
   if (t.dataset.cancel) { if (t.dataset.sure) cancelPlan(t.dataset.cancel); else { t.dataset.sure = 1; t.textContent = 'للتأكيد اضغط مرة ثانية'; } return; }
   if (t.dataset.del) { if (t.dataset.sure) delOuting(t.dataset.del); else { t.dataset.sure = 1; t.textContent = 'للتأكيد اضغط مرة ثانية'; } return; }
@@ -3971,18 +3999,18 @@ function notify(title, body, act) {
 function groupNotes() {
   if (!S.fam || !FAM || !MEM) return;
   const code = S.fam.code, K = Object.assign({}, S.known || {}), prev = K[code], ids = MEM.map(m => m.id);
-  const fam = FAM.kind !== 'friends', head = FAM.owner === ME, gname = S.fam.name || '';
+  const fam = needsOk(), head = FAM.owner === ME, gname = S.fam.name || '';
   if (prev) {
     const fresh = MEM.filter(m => m.id !== ME && !prev.includes(m.id));
     fresh.forEach(m => {
-      if (fam && head && !(FAM.ok && FAM.ok[m.id])) notify(gname, m.name+' يريد ينضم للعائلة. افتح العائلة ووافق عليه.', () => { show('home'); openGroup(); });
+      if (fam && head && !(FAM.ok && FAM.ok[m.id])) notify(gname, m.name+(FAM.ex ? ' يريد ينضم للطلعة. افتح الشلة واقبله أو ارفضه.' : ' يريد ينضم للعائلة. افتح العائلة ووافق عليه.'), () => { show('home'); openGroup(); });
       else notify(gname, m.name+' انضم لـ'+gname+'.', () => show('home'));
     });
   }
   if (!prev || ids.some(id => !prev.includes(id)) || prev.some(id => !ids.includes(id))) { K[code] = ids; S.known = K; save(); }
   if (fam && !head) {
     const O = Object.assign({}, S.okSeen || {}), now = !!(FAM.ok && FAM.ok[ME]);
-    if (O[code] === false && now) notify(gname, 'چبير العائلة وافق عليك. عروض العائلة تفعّلت إلك.', () => show('offers'));
+    if (O[code] === false && now) { if (FAM.ex) notify(gname, 'چبير الشلة قبلك. تگدر تشوف الطلعة وتسولفون.', () => show('home')); else notify(gname, 'چبير العائلة وافق عليك. عروض العائلة تفعّلت إلك.', () => show('offers')); }
     if (O[code] !== now) { O[code] = now; S.okSeen = O; save(); }
   }
 }
