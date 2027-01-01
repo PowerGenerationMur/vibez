@@ -170,6 +170,10 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
     delete N.w.matchMedia; EP.animate = ga; EP.getBoundingClientRect = gb; }
   {
     const av = qs(N, '#famBody .next .avs .p'); const ev = new N.w.Event('contextmenu', {bubbles: true, cancelable: true}); av.dispatchEvent(ev); ok(ev.defaultPrevented, 'no save-image menu on a face'); }
+  // no zoom: viewport locked, pinch and double tap blocked
+  { const vp = qs(N, 'meta[name="viewport"]').getAttribute('content'); ok(/maximum-scale=1/.test(vp) && /user-scalable=no/.test(vp), 'zoom is off in the page settings');
+    const g = new N.w.Event('gesturestart', {cancelable: true}); N.d.dispatchEvent(g); ok(g.defaultPrevented, 'iPhone pinch is blocked');
+    const d = new N.w.Event('dblclick', {cancelable: true, bubbles: true}); N.d.body.dispatchEvent(d); ok(d.defaultPrevented, 'double tap does not zoom'); }
   // haptics: each action vibrates by its weight, and the setting turns it off
   { const vib = []; N.w.navigator.vibrate = p => { vib.push(p); return true; };
     const nx7 = qs(N, '#famBody .next'); const yb = nx7 && qs(N, '#famBody .next [data-vote="y"]');
