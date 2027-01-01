@@ -59,7 +59,9 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
   ok(!!nx && /الطلعة الجاية/.test(RAW(N, 'famBody')) && /شواية/.test(nx.textContent), 'next outing is the big card');
   ok(!qs(N, '#famBody .next .otools') && /رافع إيدك/.test(RAW(N, 'famBody')) && /1 من 1/.test(RAW(N, 'famBody')), 'next card: who is coming, tools moved to details (creator counted as coming)');
   click(N.w, qs(N, '#famBody .next')); ok(N.d.getElementById('mOutDet').classList.contains('on') && !!qs(N, '#odBody .otools [data-chat]') && !!qs(N, '#odBody .sbar [data-del]') && !!qs(N, '#odBody .sbar .sback'), 'tapping the card opens details: back and cancel in the top bar, chat and call inside');
+  await new Promise(r => setTimeout(r, 30)); ok(N.d.documentElement.classList.contains('lock'), 'page behind is frozen while a sheet is open');
   click(N.w, qs(N, '[data-act="odClose"]')); ok(!N.d.getElementById('mOutDet').classList.contains('on'), 'details close');
+  await new Promise(r => setTimeout(r, 30)); ok(!N.d.documentElement.classList.contains('lock'), 'page unfrozen after closing');
   // second outing goes to the list
   click(N.w, qs(N, '#famBody [data-act="newOut"]'));
   N.d.getElementById('oPlace').value = 'بيت جدو'; N.d.getElementById('oPlace').dispatchEvent(new N.w.Event('input'));

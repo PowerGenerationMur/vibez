@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="74875094f642";</script>
+<script>window.VZ_VERSION="d6351fa8acbd";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -510,6 +510,9 @@ html[lang=en] .sbar .sback::before{content:"‹"}
 #mDM .sheet,#mChat .sheet{max-width:none;width:100%;height:var(--vvh,100vh);max-height:none;border-radius:0;box-shadow:none}
 #mDM .sbar,#mChat .sbar{border-radius:0;padding-top:calc(12px + env(safe-area-inset-top))}
 #mChat .chatw{height:var(--vvh,100vh)}
+html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
+html.lock body{position:fixed;left:0;right:0;width:100%}
+#mChat .chatw .msgs{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 </style>
 </head>
 <body>
@@ -3383,6 +3386,15 @@ Object.keys(SBAR).forEach(id => { const m = $(id), sh = m && m.querySelector('.s
 document.addEventListener('click', e => { const b = e.target.closest('[data-close]'); if (!b) return; const m = $(b.dataset.close); if (m) m.classList.remove('on'); if (b.dataset.close === 'mVenue') curV = null; });
 /* keep sheets inside the visible area when the keyboard opens */
 function fitVV() { const vv = window.visualViewport; const h = vv ? vv.height : window.innerHeight, t = vv ? vv.offsetTop : 0; document.documentElement.style.setProperty('--vvh', h+'px'); document.documentElement.style.setProperty('--vvt', t+'px'); if ($('mChat').classList.contains('on')) { const l = $('chList'); l.scrollTop = l.scrollHeight; } }
+/* while any sheet or full page is open, the page behind is frozen, so the keyboard cannot push it into view */
+let lockY = 0;
+function syncLock() {
+  const any = !!document.querySelector('.modal.on'), h = document.documentElement;
+  if (any && !h.classList.contains('lock')) { lockY = window.scrollY || 0; document.body.style.top = (-lockY) + 'px'; h.classList.add('lock'); }
+  else if (!any && h.classList.contains('lock')) { h.classList.remove('lock'); document.body.style.top = ''; window.scrollTo(0, lockY); }
+  fitVV();
+}
+if (typeof MutationObserver === 'function') { const mo = new MutationObserver(syncLock); document.querySelectorAll('.modal').forEach(m => mo.observe(m, {attributes: true, attributeFilter: ['class']})); }
 function fitHead() { const h = document.querySelector('header'); if (h) document.documentElement.style.setProperty('--hh', Math.round(h.getBoundingClientRect().height)+'px'); }
 window.addEventListener('resize', fitHead); setTimeout(fitHead, 0); setTimeout(fitHead, 600);
 if (window.visualViewport) { visualViewport.addEventListener('resize', fitVV); visualViewport.addEventListener('scroll', fitVV); } window.addEventListener('resize', fitVV); fitVV();
