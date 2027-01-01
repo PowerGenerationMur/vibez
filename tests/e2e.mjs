@@ -164,5 +164,44 @@ ok(/no-cache/.test(hr.headers.get('cache-control') || ''), 'the page is always c
   ok(/شواية/.test(fb) && !/جاري التحميل/.test(fb) && /عائلة أبو علي/.test(top) && dom.window.document.querySelectorAll('#homeTop .stack .av').length >= 1, 'refresh with the server not answered yet: cards and faces show at once, nothing blank');
   dom.window.close();
 }
+// Explore: an outing open to anyone; joining makes a shilla named after it, up to the number the proposer set
+{
+  const kH = H.w.localStorage.getItem('vibez.key'), kS = S.w.localStorage.getItem('vibez.key');
+  const idOf = async k => (await (await worker.fetch(new Request('https://x/api/me', { headers: { 'x-vz-key': k } }), env)).json()).id;
+  H.click(H.d.querySelector('nav button[data-v="explore"]')); await sleep(300);
+  ok(H.d.getElementById('v-explore').classList.contains('on') && /ماكو طلعات/.test(H.d.getElementById('exList').textContent), 'explore tab opens, empty at first');
+  H.click(H.d.querySelector('#v-explore [data-act="exNew"]')); ok(H.d.getElementById('mEx').classList.contains('on'), 'propose sheet opens');
+  H.click(H.d.querySelector('#exType [data-ext="padel"]')); H.d.getElementById('exTitle').value = 'بادل الجمعة'; H.d.getElementById('exPlace').value = 'ملعب المنصور';
+  H.click(H.d.querySelector('#exDay [data-exd="1"]')); H.click(H.d.querySelector('#exMax [data-exm="4"]')); H.click(H.d.getElementById('exGo')); await sleep(1500);
+  const exr = sq.prepare("SELECT path, data FROM docs WHERE parent = 'ex'").get(); const ex = exr && JSON.parse(exr.data);
+  ok(!!ex && ex.title === 'بادل الجمعة' && ex.max === 4 && ex.type === 'padel', 'the outing is published on explore');
+  const fam = ex && JSON.parse(sq.prepare('SELECT data FROM docs WHERE path = ?').get('fams/' + ex.code).data);
+  ok(!!fam && fam.kind === 'friends' && fam.name === 'بادل الجمعة' && fam.owner === await idOf(kH) && fam.cap === 4, 'a shilla named after it, the proposer owns it');
+  ok(/بادل الجمعة/.test(H.d.getElementById('homeTop').textContent) && /ملعب المنصور/.test(H.d.getElementById('famBody').textContent), 'proposer lands in the new shilla with the outing card');
+  // the other phone joins
+  S.click(S.d.querySelector('nav button[data-v="explore"]')); await sleep(900);
+  ok(/بادل الجمعة/.test(S.d.getElementById('exList').textContent) && /باقي 3 من 4/.test(S.d.getElementById('exList').textContent), 'another phone sees it with the spots left');
+  S.click(S.d.querySelector('#exList [data-exj]')); await sleep(1500);
+  const sid = await idOf(kS);
+  ok(!!sq.prepare('SELECT 1 FROM docs WHERE path = ?').get('fams/' + ex.code + '/m/' + sid), 'joining adds them to the shilla on the server');
+  const smem = JSON.parse(sq.prepare('SELECT data FROM docs WHERE path = ?').get('fams/' + ex.code + '/m/' + sid).data);
+  ok(smem.hands && smem.hands[ex.oid] === 'y' && /بادل الجمعة/.test(S.d.getElementById('homeTop').textContent), 'they land in the shilla with their hand raised for the outing');
+  S.click(S.d.querySelector('#famBody .next [data-chat]')); await sleep(200);
+  ok(S.d.getElementById('mChat').classList.contains('on') && /بادل الجمعة/.test(S.d.getElementById('chTitle').textContent), 'the shilla chat for the outing opens');
+  S.click(S.d.querySelector('[data-act="chatClose"]'));
+  // the limit
+  const put = async (k, id) => call(k, 'PUT', 'fams/' + ex.code + '/m/' + id, JSON.stringify({ name: 'x', hands: {}, t: Date.now() }));
+  const k3 = 'd'.repeat(64), k4 = 'e'.repeat(64), k5 = 'f'.repeat(64);
+  ok(await put(k3, await idOf(k3)) === 200 && await put(k4, await idOf(k4)) === 200, 'room for the 3rd and 4th');
+  ok(await put(k5, await idOf(k5)) === 403, 'a 5th is refused by the server when it is full');
+  const lst = await (await worker.fetch(new Request('https://x/api/col?c=ex', { headers: { 'x-vz-key': k5 } }), env)).json();
+  ok(lst.docs.length === 1 && lst.docs[0].data.n === 4, 'the list counts the people in it');
+  S.click(S.d.querySelector('nav button[data-v="home"]')); S.click(S.d.querySelector('nav button[data-v="explore"]')); await sleep(900);
+  ok(/افتح الشلة/.test(S.d.getElementById('exList').textContent), 'a member sees "open the shilla" instead of join');
+  const exPath = exr.path;
+  ok(await call(kS, 'DELETE', exPath) === 403, 'only the proposer can take it down');
+  ok(await call(kS, 'PUT', 'ex/forged1', JSON.stringify({ by: sid, title: 'x', code: ex.code, max: 4, when: Date.now() + 9e6 })) === 403, 'nobody can publish someone else\'s shilla');
+  ok(await call(kH, 'DELETE', exPath) === 200, 'the proposer can take it down');
+}
 ok(H.errors.length === 0 && S.errors.length === 0, 'no script errors ' + H.errors.concat(S.errors).join('|'));
 console.log(fails ? 'FAILED ' + fails : 'ALL PASSED'); process.exit(fails ? 1 : 0);

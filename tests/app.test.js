@@ -121,7 +121,7 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   // friends group
   const A = await open('f1', 'حسن', null, 'friends'), B = await open('f2', 'كرار', null, 'friends'), C = await open('f3', 'مصطفى', null, 'friends');
   ok(A.d.body.dataset.mode === 'friends' && H.d.body.dataset.mode === 'family', 'friends and family interfaces differ');
-  ok(!qs(A, 'nav button[data-v="fam"]') && /ماي ڤايبز/.test(qs(A, 'nav').textContent) && A.d.querySelectorAll('nav button').length === 4, 'bottom nav: home, offers, my vibez, account');
+  ok(!qs(A, 'nav button[data-v="fam"]') && /ماي ڤايبز/.test(qs(A, 'nav').textContent) && A.d.querySelectorAll('nav button').length === 5 && !!qs(A, 'nav button[data-v="explore"]'), 'bottom nav: home, explore, offers, my vibez, account');
   nav(A, 'me'); ok(!qs(A, '[data-plan="family"]') && !!qs(A, '[data-plan="friends"]'), 'friends interface shows only friends plan');
   click(A.w, qs(A, '#perOpts button[data-per="y"]')); ok(/50,000/.test(T(A, 'plans')) && /بالسنة/.test(T(A, 'plans')), 'yearly price shown');
   click(A.w, qs(A, '#perOpts button[data-per="m"]')); ok(/5,000/.test(T(A, 'plans')), 'monthly price shown');
@@ -296,6 +296,9 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   // next time hides outing
   det(H, /بيت جدو/); click(H.w, qs(H, '#odBody [data-vote="n"]')); await sleep(200);
   ok(!/بيت جدو/.test(T(H, 'famBody')) && /للمرة الجاية/.test(T(H, 'famBody')), 'next time hides the outing from home');
+  ok(!H.d.getElementById('tip').hidden && /إذا غيّرت رأيك ارفع إيدك مرة ثانية/.test(T(H, 'tip')) && !!qs(H, '#tip [data-go="mine"]'), 'next time: a small note over the spot, with My Vibez as a link');
+  click(H.w, qs(H, '#tip [data-go="mine"]')); ok(qs(H, 'nav button[data-v="mine"]').classList.contains('on'), 'the link opens My Vibez');
+  await sleep(300); ok(H.d.getElementById('tip').hidden, 'the note goes away');
   nav(H, 'mine'); ok(/بيت جدو/.test(T(H, 'mineBody')) && /غيّرت رأيي/.test(T(H, 'mineBody')), 'my vibez keeps it with undo');
   // ended outing moves to my vibez with used tag
   const oKey = [...store.keys()].find(k => k.startsWith('fams/' + fcode + '/o/') && store.get(k).venue === 'v2');

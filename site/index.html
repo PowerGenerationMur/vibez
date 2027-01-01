@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="09ef09ddabdd";</script>
+<script>window.VZ_VERSION="1420babbf409";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -348,6 +348,22 @@ header{position:relative}
 input,textarea,.copyable,.code6,.mem .n,#rCode,.msg p{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 /* Brief-style bottom nav */
 nav button{position:relative;isolation:isolate;transition:color .25s}
+.tip{position:fixed;z-index:45;background:#2a1714;color:#fff;border-radius:14px;padding:10px 12px;font-size:calc(11.5px * var(--fs,1));line-height:1.6;box-shadow:0 8px 24px rgba(0,0,0,.22);opacity:0;transform:translateY(6px);transition:opacity .22s ease,transform .22s ease;pointer-events:none}
+.tip.on{opacity:1;transform:none;pointer-events:auto}
+.tip[hidden]{display:none}
+.tip .tlink{background:none;color:#ffd27a;font-weight:700;text-decoration:underline;padding:0 3px;min-height:0;font-size:inherit}
+.exhead{display:flex;gap:10px;align-items:center;margin:10px 0 6px;padding:12px;border-radius:22px;background:var(--card);border:1.5px solid var(--edge);box-shadow:3px 4px 0 var(--edge2)}
+.exhead>div{flex:1;min-width:0}.exhead b{display:block;font-size:calc(15px * var(--fs,1))}.exhead small{display:block;color:var(--mut);font-size:calc(10.5px * var(--fs,1));line-height:1.5;margin-top:2px}
+.exhead .btn{min-height:40px;padding:0 14px;white-space:nowrap}
+.excard{display:flex;gap:12px;padding:12px;margin-top:10px;border-radius:20px;background:var(--card);border:1.5px solid var(--edge);box-shadow:3px 4px 0 var(--edge2)}
+.excard .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:var(--soft);flex:none}
+.excard .bd{flex:1;min-width:0}.excard h4{margin:0;font-size:calc(13.5px * var(--fs,1))}
+.excard .ln{color:var(--mut);font-size:calc(10.5px * var(--fs,1));margin-top:2px}
+.excard .nt{font-size:calc(11px * var(--fs,1));margin-top:4px}
+.excard .bar{height:6px;border-radius:99px;background:var(--soft);margin-top:8px;overflow:hidden}.excard .bar i{display:block;height:100%;background:var(--red);background-image:var(--btnGrad);border-radius:99px}
+.excard .ft{display:flex;align-items:center;gap:8px;margin-top:8px}.excard .ft span{flex:1;font-size:calc(11px * var(--fs,1));font-weight:600}
+.excard .ft .btn{min-height:36px;padding:0 14px;font-size:calc(11.5px * var(--fs,1))}
+.excard.full{opacity:.7}
 nav button::before{content:'';position:absolute;inset:7px 8px;border-radius:18px;background:var(--red);background-image:var(--btnGrad);z-index:-1;opacity:0;transform:scale(.6);transition:opacity .45s ease,transform .55s cubic-bezier(.3,1.3,.5,1)}
 nav button.on{color:#fff}
 nav button.on::before{opacity:1;transform:scale(1);box-shadow:0 4px 12px color-mix(in srgb,var(--red) 35%,transparent)}
@@ -569,6 +585,13 @@ html.lock body{position:fixed;left:0;right:0;width:100%}
   <div class="note">الأماكن والعروض هنا للتجربة فقط.</div>
 </section>
 
+<section id="v-explore">
+  <div class="exhead"><div><b>اكتشف</b><small>طلعات مفتوحة للكل: بادل، طوبة، Escape Room، تجمعات وإيفنتات. انضم للي تعجبك، أو اقترح وحدة.</small></div><button class="btn" data-act="exNew">اقترح طلعة</button></div>
+  <div class="cats" id="exCats"></div>
+  <div id="exList"></div>
+  <div class="note">الطلعات هنا يقترحها ناس من ڤايبز. التقوا بمكان عام، ومشاركة موقعك تظل بإيدك.</div>
+</section>
+
 <section id="v-offers">
   <button class="planst" id="planPill" data-act="goPlans"></button>
   <input id="q" placeholder="ابحث عن مطعم، مسبح، سينما…" aria-label="بحث" style="margin-top:8px">
@@ -609,6 +632,7 @@ html.lock body{position:fixed;left:0;right:0;width:100%}
 
 <nav><div>
   <button data-v="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>الرئيسية</button>
+  <button data-v="explore"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>اكتشف</button>
   <button data-v="offers"><svg viewBox="0 0 24 24"><path d="M3 8h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM10 8v12" /></svg>العروض</button>
   <button data-v="mine"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.4-9.3A5.1 5.1 0 0 1 12 6.6a5.1 5.1 0 0 1 9.4 4.6c-1.9 4.7-9.4 9.3-9.4 9.3z"/></svg><span class="mvz">ماي ڤايبز</span></button>
   <button data-v="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>حسابي</button>
@@ -627,6 +651,18 @@ html.lock body{position:fixed;left:0;right:0;width:100%}
   <label>وين نلتقي؟</label><div class="opts" id="oMeet"></div>
   <input id="oMeetTxt" maxlength="40" placeholder="مثلاً: باب المول الشمالي" style="margin-top:8px" hidden>
   <button class="btn w" id="oGo" style="margin-top:16px">أرسلها</button>
+</div></div>
+<div class="modal" id="mEx"><div class="sheet">
+  <h3>طلعة مفتوحة للكل</h3>
+  <div class="mut">تنزل بتاب اكتشف، واللي ينضمون يصيرون شلة باسم الطلعة، إنت صاحبها.</div>
+  <label>شنو نوعها؟</label><div class="opts" id="exType"></div>
+  <label for="exTitle">اسم الطلعة</label><input id="exTitle" maxlength="40" placeholder="مثلاً: بادل الجمعة العصر" autocomplete="off">
+  <label for="exPlace">وين؟</label><input id="exPlace" maxlength="40" placeholder="اسم الملعب أو المكان" autocomplete="off">
+  <label>شوكت؟</label><div class="opts" id="exDay"></div>
+  <div class="tpick" dir="rtl"><select id="exHr" aria-label="الساعة"></select><span>:</span><select id="exMn" aria-label="الدقيقة"></select><div class="opts ap" id="exAP"><button type="button" data-xap="am">صباحاً</button><button type="button" data-xap="pm" class="on">مساءً</button></div></div>
+  <label>كم شخص تحتاجون، وياك؟</label><div class="opts" id="exMax"></div>
+  <label for="exNote">ملاحظة (اختياري)</label><input id="exNote" maxlength="120" placeholder="مثلاً: نقسم الحجز بيناتنا" autocomplete="off">
+  <button class="btn w" id="exGo" style="margin-top:16px">انشرها</button>
 </div></div>
 <div class="modal" id="mOnb"><div class="sheet">
   <div class="logo big" aria-label="ڤايبز Vibezzz"><svg class="mark bx" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="LHb" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" style="stop-color:var(--lg1)"/><stop offset="1" style="stop-color:var(--lg2)"/></linearGradient><linearGradient id="LHr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--lg2)"/><stop offset="1" style="stop-color:var(--lg3)"/></linearGradient><linearGradient id="LHg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".6" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="LHl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f3e8e4"/></linearGradient><radialGradient id="LHd" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".3" style="stop-color:var(--dt1)"/><stop offset=".75" style="stop-color:var(--dt2)"/><stop offset="1" style="stop-color:var(--dt3)"/></radialGradient></defs><rect x="3" y="6" width="94" height="91" rx="28" fill="#000" opacity=".2"/><rect x="2.5" y="2.5" width="95" height="93" rx="28.5" fill="url(#LHr)" stroke="#000" stroke-opacity=".18" stroke-width="1"/><rect x="7" y="6" width="86" height="84" rx="24" fill="url(#LHb)" stroke="#fff" stroke-opacity=".9" stroke-width="2.6"/><path d="M12 30 Q12 9 33 9 H67 Q88 9 88 30 V34 Q50 46 12 34 Z" fill="url(#LHg)"/><path d="M18 22 Q22 13 33 12" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(-9.9 10) scale(.33) translate(87.5 82)" style="--bdfill:url(#LHd)" fill="url(#LHl)"><path class="bw" d="M10.100000000000001 49.0 -8.0 29.900000000000002Q-1.4000000000000001 25.6 2.6 21.8Q6.6000000000000005 18.0 9.25 13.55Q11.9 9.1 14.200000000000001 3.0Q16.0 -1.7000000000000002 18.85 -4.35Q21.700000000000003 -7.0 25.150000000000002 -8.2Q28.6 -9.4 32.150000000000006 -9.7Q35.7 -10.0 38.900000000000006 -10.0L40.900000000000006 -5.0L38.900000000000006 0.0Q36.2 0.0 34.45 1.1500000000000001Q32.7 2.3000000000000003 31.900000000000002 4.25Q31.1 6.2 30.900000000000002 8.6Q30.700000000000003 12.200000000000001 29.85 17.3Q29.0 22.400000000000002 26.9 28.1Q24.8 33.800000000000004 20.75 39.25Q16.7 44.7 10.100000000000001 49.0Z M38.900000000000006 0.0V-10.0Q43.2 -10.0 45.400000000000006 -13.1Q47.60000000000001 -16.2 45.300000000000004 -23.5L70.60000000000001 -27.0Q71.20000000000002 -19.200000000000003 68.85000000000001 -13.950000000000003Q66.5 -8.700000000000001 62.0 -5.65Q57.50000000000001 -2.6 51.50000000000001 -1.3Q45.50000000000001 0.0 38.900000000000006 0.0Z M76.9 0.0Q71.9 0.0 67.7 -2.3000000000000003Q63.50000000000001 -4.6000000000000005 61.00000000000001 -9.25Q58.50000000000001 -13.9 58.50000000000001 -20.700000000000003L66.9 -22.200000000000003Q66.9 -17.3 68.60000000000001 -14.65Q70.30000000000001 -12.0 72.65 -11.0Q75.0 -10.0 76.9 -10.0L78.9 -5.0Z M76.9 0.0V-10.0Q80.10000000000001 -10.0 81.85000000000001 -11.25Q83.60000000000001 -12.5 84.35000000000001 -14.700000000000001Q85.10000000000001 -16.900000000000002 85.10000000000001 -19.700000000000003Q85.10000000000001 -23.6 84.05000000000001 -28.200000000000003Q83.0 -32.800000000000004 81.9 -36.9L106.9 -42.900000000000006Q107.4 -39.7 107.65 -36.6Q107.9 -33.5 107.9 -30.6Q107.9 -21.1 104.85000000000001 -14.200000000000001Q101.80000000000001 -7.300000000000001 95.0 -3.6500000000000004Q88.2 0.0 76.9 0.0Z M144.5 0.0Q137.3 0.0 132.0 -2.5500000000000003Q126.7 -5.1000000000000005 123.4 -10.15Q120.10000000000001 -15.200000000000001 118.9 -22.5Q117.0 -34.4 116.5 -47.05Q116.0 -59.7 115.9 -71.2L141.5 -74.0Q140.3 -65.7 139.25 -56.900000000000006Q138.20000000000002 -48.1 137.55 -40.0Q136.9 -31.900000000000002 136.70000000000002 -25.400000000000002Q136.60000000000002 -18.400000000000002 138.05 -14.200000000000001Q139.5 -10.0 144.5 -10.0L146.5 -5.0Z M144.5 0.0V-10.0Q153.0 -10.0 159.55 -12.0Q166.1 -14.0 169.85 -17.05Q173.6 -20.1 173.6 -23.3Q173.6 -25.5 171.8 -26.75Q170.0 -28.0 167.3 -28.0Q164.3 -28.0 162.65 -26.5Q161.0 -25.0 161.0 -23.1Q161.0 -20.6 164.9 -17.650000000000002Q168.8 -14.700000000000001 175.6 -13.100000000000001L168.6 -7.5Q163.5 -8.6 158.9 -10.95Q154.3 -13.3 151.4 -16.9Q148.5 -20.5 148.5 -25.1Q148.5 -29.400000000000002 151.2 -33.550000000000004Q153.9 -37.7 159.35000000000002 -40.45Q164.8 -43.2 173.2 -43.2Q179.9 -43.2 184.95 -41.150000000000006Q190.0 -39.1 192.8 -35.150000000000006Q195.6 -31.200000000000003 195.6 -25.5Q195.6 -19.200000000000003 191.75 -14.400000000000002Q187.9 -9.600000000000001 180.95 -6.4Q174.0 -3.2 164.7 -1.6Q155.4 0.0 144.5 0.0Z"/><path class="bd" fill="url(#LHd)" style="animation-delay:0.00s" d="M179.2 -46.6Q176.4 -48.400000000000006 173.75 -50.60000000000001Q171.1 -52.800000000000004 169.1 -55.2L177.8 -64.5Q180.1 -61.900000000000006 182.5 -59.75Q184.9 -57.6 188.0 -55.6Z"/><path class="bd" fill="url(#LHd)" style="animation-delay:0.12s" d="M171.9 -61.1Q169.5 -62.800000000000004 167.5 -64.85000000000001Q165.5 -66.9 163.5 -69.10000000000001L171.9 -77.4Q173.9 -75.0 175.7 -73.05000000000001Q177.5 -71.10000000000001 180.0 -69.0Z"/><path class="bd" fill="url(#LHd)" style="animation-delay:0.24s" d="M166.7 -46.6Q163.9 -48.400000000000006 161.25 -50.60000000000001Q158.6 -52.800000000000004 156.6 -55.2L165.3 -64.5Q167.6 -61.900000000000006 170.0 -59.75Q172.4 -57.6 175.5 -55.6Z"/><path class="bd" fill="url(#LHd)" style="animation-delay:0.36s" d="M101.30000000000001 20.8Q98.5 19.0 95.85 16.85Q93.2 14.700000000000001 91.2 12.200000000000001L99.9 2.9000000000000004Q102.2 5.5 104.6 7.65Q107.0 9.8 110.10000000000001 11.8Z"/><path class="bd" fill="url(#LHd)" style="animation-delay:0.48s" d="M88.80000000000001 20.8Q86.0 19.0 83.35 16.85Q80.7 14.700000000000001 78.7 12.200000000000001L87.4 2.9000000000000004Q89.7 5.5 92.1 7.65Q94.5 9.8 97.60000000000001 11.8Z"/><path class="bd" fill="url(#LHd)" style="animation-delay:0.60s" d="M57.50000000000001 22.6Q54.60000000000001 20.700000000000003 51.75000000000001 18.400000000000002Q48.900000000000006 16.1 46.900000000000006 13.600000000000001L56.00000000000001 3.8000000000000003Q58.50000000000001 6.6000000000000005 61.00000000000001 8.8Q63.50000000000001 11.0 66.7 13.200000000000001Z"/><path class="bd" fill="url(#LHd)" style="animation-delay:0.72s" d="M22.1 -13.0Q19.200000000000003 -14.9 16.35 -17.2Q13.5 -19.5 11.5 -22.0L20.6 -31.8Q23.1 -29.0 25.6 -26.8Q28.1 -24.6 31.3 -22.400000000000002Z"/></g><rect x="13" y="61" width="74" height="22" rx="11" fill="#fff" fill-opacity=".2" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/><g transform="translate(15.7 32.5) scale(.235) translate(5 178)" fill="#fff"><path class="bt" d="M20.55 15.5Q17.5 15.5 14.25 14.425Q11.0 13.350000000000001 8.175 11.125Q5.3500000000000005 8.9 3.4250000000000003 5.4750000000000005Q1.5 2.0500000000000003 1.0 -2.6L12.350000000000001 -7.1000000000000005Q12.8 -2.2 13.975000000000001 0.8Q15.15 3.8000000000000003 16.775000000000002 5.375Q18.400000000000002 6.95 20.275000000000002 7.525Q22.150000000000002 8.1 24.05 8.1Q25.950000000000003 8.1 27.725 7.6Q29.5 7.1000000000000005 30.675 6.200000000000001Q31.85 5.300000000000001 31.85 4.1000000000000005Q31.85 3.1500000000000004 30.225 2.7Q28.6 2.25 25.925 2.325Q23.25 2.4000000000000004 20.1 3.0L22.0 -6.5Q25.5 -6.15 28.25 -5.75Q31.0 -5.3500000000000005 32.925 -4.575Q34.85 -3.8000000000000003 35.85 -2.375Q36.85 -0.9500000000000001 36.85 1.5Q36.85 3.85 35.925 6.325Q35.0 8.8 33.05 10.875Q31.1 12.950000000000001 28.0 14.225000000000001Q24.900000000000002 15.5 20.55 15.5Z M38.0 0.0Q35.550000000000004 0.0 33.425000000000004 -0.2Q31.3 -0.4 29.200000000000003 -0.675Q27.1 -0.9500000000000001 24.8 -1.1L22.0 -6.5Q25.450000000000003 -6.800000000000001 28.1 -6.4Q30.75 -6.0 33.1 -5.5Q35.45 -5.0 38.0 -5.0L39.0 -2.5Z M17.3 25.8Q15.9 24.900000000000002 14.575 23.825000000000003Q13.25 22.75 12.25 21.5L16.6 16.85Q17.75 18.150000000000002 18.950000000000003 19.225Q20.150000000000002 20.3 21.700000000000003 21.3Z M23.55 25.8Q22.150000000000002 24.900000000000002 20.825000000000003 23.825000000000003Q19.5 22.75 18.5 21.5L22.85 16.85Q24.0 18.150000000000002 25.200000000000003 19.225Q26.400000000000002 20.3 27.950000000000003 21.3Z M38.0 0.0V-5.0Q39.6 -5.0 40.475 -5.625Q41.35 -6.25 41.725 -7.3500000000000005Q42.1 -8.450000000000001 42.1 -9.850000000000001Q42.1 -11.8 41.575 -14.100000000000001Q41.05 -16.400000000000002 40.5 -18.45L53.0 -21.450000000000003Q53.25 -19.85 53.375 -18.3Q53.5 -16.75 53.5 -15.3Q53.5 -10.55 51.975 -7.1000000000000005Q50.45 -3.6500000000000004 47.05 -1.8250000000000002Q43.65 0.0 38.0 0.0Z M47.65 -25.400000000000002 46.75 -25.700000000000003Q44.35 -25.700000000000003 43.150000000000006 -26.725Q41.95 -27.75 41.95 -29.150000000000002Q41.95 -30.8 43.400000000000006 -31.700000000000003Q44.85 -32.6 46.7 -32.6Q47.85 -32.6 49.075 -32.3Q50.3 -32.0 51.25 -31.0L48.15 -28.0Q47.65 -28.400000000000002 47.125 -28.575000000000003Q46.6 -28.75 46.05 -28.75Q45.55 -28.75 45.15 -28.575000000000003Q44.75 -28.400000000000002 44.75 -27.85Q44.75 -27.3 45.525 -26.825000000000003Q46.3 -26.35 48.25 -26.700000000000003Q49.55 -26.950000000000003 50.3 -27.225Q51.05 -27.5 52.3 -28.05V-25.5Z M41.55 -20.75V-25.3Q43.7 -25.75 45.400000000000006 -26.1Q47.1 -26.450000000000003 48.75 -26.75Q50.4 -27.05 52.3 -27.35V-24.5Q50.3 -23.900000000000002 48.75 -23.375Q47.2 -22.85 45.55 -22.25Q43.9 -21.650000000000002 41.55 -20.75Z M60.35 1.55Q60.35 -4.0 60.175 -8.55Q60.0 -13.100000000000001 59.675 -17.200000000000003Q59.35 -21.3 58.8 -25.5Q58.25 -29.700000000000003 57.5 -34.6L70.3 -36.7Q70.45 -26.55 69.5 -17.475Q68.55 -8.4 66.55 -0.25Z M93.95 0.0V-5.0Q95.3 -5.0 96.625 -5.0Q97.95 -5.0 99.3 -5.050000000000001L100.3 -2.5500000000000003L99.3 -0.05Q97.95 -0.05 96.625 -0.025Q95.3 0.0 93.95 0.0Z M82.55 20.0 74.0 10.450000000000001Q77.0 8.65 79.825 6.775Q82.65 4.9 84.85 2.825Q87.05 0.75 88.35 -1.65Q89.65 -4.05 89.65 -6.95Q89.65 -8.15 89.15 -8.925Q88.65 -9.700000000000001 87.85 -10.075000000000001Q87.05 -10.450000000000001 86.2 -10.450000000000001Q85.05 -10.450000000000001 83.975 -9.75Q82.9 -9.05 82.9 -7.8500000000000005Q82.9 -6.65 83.975 -6.050000000000001Q85.05 -5.45 86.69999999999999 -5.225Q88.35 -5.0 90.05 -5.0L89.5 0.2Q84.8 0.2 81.275 -1.15Q77.75 -2.5 75.775 -4.875Q73.8 -7.25 73.8 -10.25Q73.8 -13.05 75.125 -15.25Q76.45 -17.45 78.8 -18.700000000000003Q81.14999999999999 -19.950000000000003 84.1 -19.950000000000003Q87.85 -19.950000000000003 90.69999999999999 -18.300000000000004Q93.55 -16.650000000000002 95.175 -13.525000000000002Q96.8 -10.4 96.8 -5.95Q96.8 -1.6 95.6 2.125Q94.4 5.8500000000000005 92.35 9.05Q90.3 12.25 87.775 14.975Q85.25 17.7 82.55 20.0Z M99.30000000000001 0.0V-5.0Q102.20000000000002 -5.0 105.07500000000002 -5.9Q107.95000000000002 -6.800000000000001 110.70000000000002 -8.225000000000001Q113.45000000000002 -9.65 116.00000000000001 -11.225000000000001Q118.55000000000001 -12.8 120.775 -14.225000000000001Q123.00000000000001 -15.65 124.775 -16.55Q126.55000000000001 -17.45 127.80000000000001 -17.45L126.9 -5.95Q124.05000000000001 -5.95 121.55000000000001 -5.35Q119.05000000000001 -4.75 116.60000000000001 -3.875Q114.15 -3.0 111.55000000000001 -2.1Q108.95000000000002 -1.2000000000000002 105.95000000000002 -0.6000000000000001Q102.95000000000002 0.0 99.30000000000001 0.0Z M103.55000000000001 -9.75 101.30000000000001 -21.0Q105.20000000000002 -21.75 108.47500000000002 -21.725Q111.75000000000001 -21.700000000000003 114.775 -21.1Q117.80000000000001 -20.5 120.95000000000002 -19.55Q124.10000000000001 -18.6 127.80000000000001 -17.45L126.15 -13.0Q123.35000000000001 -13.0 120.5 -13.075Q117.65 -13.15 114.775 -12.975000000000001Q111.9 -12.8 109.07500000000002 -12.075000000000001Q106.25000000000001 -11.350000000000001 103.55000000000001 -9.75Z M115.4 9.25Q113.95000000000002 8.3 112.525 7.15Q111.10000000000001 6.0 110.10000000000001 4.75L114.65 -0.15000000000000002Q115.9 1.25 117.15 2.35Q118.4 3.45 120.00000000000001 4.55Z M133.65 1.55Q133.65 -4.65 133.47500000000002 -10.400000000000002Q133.3 -16.150000000000002 132.8 -21.650000000000002Q132.3 -27.150000000000002 131.3 -32.6L144.10000000000002 -34.35Q144.20000000000002 -30.1 143.90000000000003 -25.5Q143.60000000000002 -20.900000000000002 143.02500000000003 -16.3Q142.45000000000002 -11.700000000000001 141.65000000000003 -7.525Q140.85000000000002 -3.35 139.85000000000002 0.05Z M137.45000000000002 -39.050000000000004 136.55 -39.35Q134.15 -39.35 132.95 -40.375Q131.75 -41.400000000000006 131.75 -42.800000000000004Q131.75 -44.45 133.2 -45.35Q134.65 -46.25 136.5 -46.25Q137.65 -46.25 138.875 -45.95Q140.10000000000002 -45.650000000000006 141.05 -44.650000000000006L137.95000000000002 -41.650000000000006Q137.45000000000002 -42.050000000000004 136.925 -42.22500000000001Q136.4 -42.400000000000006 135.85000000000002 -42.400000000000006Q135.35000000000002 -42.400000000000006 134.95000000000002 -42.22500000000001Q134.55 -42.050000000000004 134.55 -41.5Q134.55 -40.95 135.32500000000002 -40.475Q136.10000000000002 -40.0 138.05 -40.35Q139.35000000000002 -40.6 140.10000000000002 -40.875Q140.85000000000002 -41.150000000000006 142.10000000000002 -41.7V-39.150000000000006Z M131.35000000000002 -34.4V-38.95Q133.5 -39.400000000000006 135.2 -39.75Q136.9 -40.1 138.55 -40.400000000000006Q140.20000000000002 -40.7 142.10000000000002 -41.0V-38.15Q140.10000000000002 -37.550000000000004 138.55 -37.025000000000006Q137.0 -36.5 135.35000000000002 -35.900000000000006Q133.70000000000002 -35.300000000000004 131.35000000000002 -34.4Z M156.35 20.0 147.79999999999998 10.450000000000001Q150.79999999999998 8.65 153.625 6.775Q156.45 4.9 158.64999999999998 2.825Q160.85 0.75 162.14999999999998 -1.65Q163.45 -4.05 163.45 -6.95Q163.45 -8.15 162.95 -8.925Q162.45 -9.700000000000001 161.64999999999998 -10.075000000000001Q160.85 -10.450000000000001 160.0 -10.450000000000001Q158.85 -10.450000000000001 157.77499999999998 -9.75Q156.7 -9.05 156.7 -7.8500000000000005Q156.7 -6.65 157.77499999999998 -6.050000000000001Q158.85 -5.45 160.5 -5.225Q162.15 -5.0 163.85 -5.0L163.29999999999998 0.2Q158.6 0.2 155.075 -1.15Q151.54999999999998 -2.5 149.575 -4.875Q147.6 -7.25 147.6 -10.25Q147.6 -13.05 148.925 -15.25Q150.25 -17.45 152.6 -18.700000000000003Q154.95 -19.950000000000003 157.9 -19.950000000000003Q161.65 -19.950000000000003 164.5 -18.300000000000004Q167.35 -16.650000000000002 168.975 -13.525000000000002Q170.6 -10.4 170.6 -5.95Q170.6 -1.6 169.39999999999998 2.125Q168.2 5.8500000000000005 166.14999999999998 9.05Q164.1 12.25 161.575 14.975Q159.04999999999998 17.7 156.35 20.0Z M203.65000000000003 15.5Q200.60000000000002 15.5 197.35000000000002 14.425Q194.10000000000002 13.350000000000001 191.27500000000003 11.125Q188.45000000000002 8.9 186.52500000000003 5.4750000000000005Q184.60000000000002 2.0500000000000003 184.10000000000002 -2.6L195.45000000000002 -7.1000000000000005Q195.90000000000003 -2.2 197.07500000000005 0.8Q198.25000000000003 3.8000000000000003 199.87500000000003 5.375Q201.50000000000003 6.95 203.37500000000003 7.525Q205.25000000000003 8.1 207.15000000000003 8.1Q209.05 8.1 210.82500000000002 7.575Q212.60000000000002 7.050000000000001 213.77500000000003 6.2250000000000005Q214.95000000000002 5.4 214.95000000000002 4.55Q214.95000000000002 3.35 213.0 2.825Q211.05 2.3000000000000003 207.82500000000002 2.3500000000000005Q204.60000000000002 2.4000000000000004 200.70000000000002 3.0L205.60000000000002 -7.0Q208.35000000000002 -7.0 210.60000000000002 -6.725Q212.85000000000002 -6.45 214.60000000000002 -5.875Q216.35000000000002 -5.300000000000001 217.55 -4.300000000000001Q218.75000000000003 -3.3000000000000003 219.35000000000002 -1.8750000000000002Q219.95000000000002 -0.45 219.95000000000002 1.5Q219.95000000000002 3.85 219.02500000000003 6.325Q218.10000000000002 8.8 216.15000000000003 10.875Q214.20000000000002 12.950000000000001 211.10000000000002 14.225000000000001Q208.00000000000003 15.5 203.65000000000003 15.5Z M200.70000000000002 3.0Q200.70000000000002 -1.9500000000000002 201.52500000000003 -6.225Q202.35000000000002 -10.5 204.12500000000003 -13.725Q205.90000000000003 -16.95 208.65000000000003 -18.75Q211.40000000000003 -20.55 215.3 -20.55Q217.70000000000002 -20.55 219.22500000000002 -19.475Q220.75000000000003 -18.400000000000002 221.60000000000002 -16.700000000000003Q222.45000000000002 -15.0 222.77500000000003 -13.0Q223.10000000000002 -11.0 223.10000000000002 -9.1L212.05 -8.4Q212.05 -8.8 211.925 -9.55Q211.8 -10.3 211.425 -10.950000000000001Q211.05 -11.600000000000001 210.25000000000003 -11.600000000000001Q209.70000000000002 -11.600000000000001 208.925 -10.925Q208.15000000000003 -10.25 207.40000000000003 -8.775Q206.65000000000003 -7.300000000000001 206.15000000000003 -4.925000000000001Q205.65000000000003 -2.5500000000000003 205.65000000000003 0.8Z M200.40000000000003 25.8Q199.00000000000003 24.900000000000002 197.675 23.825000000000003Q196.35000000000002 22.75 195.35000000000002 21.5L199.70000000000002 16.85Q200.85000000000002 18.150000000000002 202.05 19.225Q203.25000000000003 20.3 204.8 21.3Z M206.65000000000003 25.8Q205.25000000000003 24.900000000000002 203.925 23.825000000000003Q202.60000000000002 22.75 201.60000000000002 21.5L205.95000000000002 16.85Q207.10000000000002 18.150000000000002 208.3 19.225Q209.50000000000003 20.3 211.05 21.3Z M234.8 -28.800000000000004Q233.35000000000002 -28.800000000000004 232.375 -30.1Q231.4 -31.400000000000002 231.4 -33.800000000000004L235.25000000000003 -34.5Q235.20000000000002 -33.85 235.07500000000002 -33.1Q234.95000000000002 -32.35 234.95000000000002 -31.75Q234.95000000000002 -31.250000000000004 235.10000000000002 -30.900000000000006Q235.25000000000003 -30.550000000000004 235.70000000000002 -30.550000000000004Q236.10000000000002 -30.550000000000004 236.27500000000003 -30.825000000000003Q236.45000000000002 -31.1 236.45000000000002 -31.500000000000004Q236.45000000000002 -32.0 236.3 -32.625Q236.15 -33.25 236.00000000000003 -33.85L239.20000000000002 -34.6Q239.15 -34.1 239.125 -33.650000000000006Q239.10000000000002 -33.2 239.10000000000002 -32.800000000000004Q239.10000000000002 -32.300000000000004 239.22500000000002 -31.950000000000003Q239.35000000000002 -31.6 239.75000000000003 -31.6Q240.15 -31.6 240.32500000000002 -31.875000000000004Q240.50000000000003 -32.150000000000006 240.50000000000003 -32.550000000000004Q240.50000000000003 -33.150000000000006 240.27500000000003 -34.10000000000001Q240.05 -35.050000000000004 239.65 -35.95L243.50000000000003 -36.6Q243.70000000000002 -35.2 243.57500000000002 -33.975Q243.45000000000002 -32.75 243.0 -31.8Q242.55 -30.85 241.675 -30.300000000000004Q240.8 -29.750000000000004 239.50000000000003 -29.750000000000004Q238.60000000000002 -29.750000000000004 237.95000000000002 -30.275000000000006Q237.3 -30.800000000000004 237.10000000000002 -31.550000000000004L238.10000000000002 -31.75Q238.10000000000002 -30.6 237.22500000000002 -29.700000000000003Q236.35000000000002 -28.800000000000004 234.8 -28.800000000000004Z M246.75000000000003 0.0V-5.0Q248.10000000000002 -5.0 249.425 -5.0Q250.75000000000003 -5.0 252.10000000000002 -5.050000000000001L253.10000000000002 -2.5500000000000003L252.10000000000002 -0.05Q250.75000000000003 -0.05 249.425 -0.025Q248.10000000000002 0.0 246.75000000000003 0.0Z M235.35000000000002 20.0 226.8 10.450000000000001Q229.8 8.65 232.625 6.775Q235.45000000000002 4.9 237.65000000000003 2.825Q239.85000000000002 0.75 241.15000000000003 -1.65Q242.45000000000002 -4.05 242.45000000000002 -6.95Q242.45000000000002 -8.15 241.95000000000002 -8.925Q241.45000000000002 -9.700000000000001 240.65000000000003 -10.075000000000001Q239.85000000000002 -10.450000000000001 239.00000000000003 -10.450000000000001Q237.85000000000002 -10.450000000000001 236.77500000000003 -9.75Q235.70000000000002 -9.05 235.70000000000002 -7.8500000000000005Q235.70000000000002 -6.65 236.77500000000003 -6.050000000000001Q237.85000000000002 -5.45 239.50000000000003 -5.225Q241.15000000000003 -5.0 242.85000000000002 -5.0L242.3 0.2Q237.60000000000002 0.2 234.07500000000002 -1.15Q230.55 -2.5 228.57500000000002 -4.875Q226.60000000000002 -7.25 226.60000000000002 -10.25Q226.60000000000002 -13.05 227.925 -15.25Q229.25000000000003 -17.45 231.60000000000002 -18.700000000000003Q233.95000000000002 -19.950000000000003 236.90000000000003 -19.950000000000003Q240.65000000000003 -19.950000000000003 243.50000000000003 -18.300000000000004Q246.35000000000002 -16.650000000000002 247.97500000000002 -13.525000000000002Q249.60000000000002 -10.4 249.60000000000002 -5.95Q249.60000000000002 -1.6 248.40000000000003 2.125Q247.20000000000002 5.8500000000000005 245.15000000000003 9.05Q243.10000000000002 12.25 240.57500000000002 14.975Q238.05 17.7 235.35000000000002 20.0Z M252.10000000000002 0.0V-5.0Q255.00000000000003 -5.0 257.875 -5.9Q260.75 -6.800000000000001 263.5 -8.225000000000001Q266.25 -9.65 268.8 -11.225000000000001Q271.35 -12.8 273.57500000000005 -14.225000000000001Q275.8 -15.65 277.57500000000005 -16.55Q279.35 -17.45 280.6 -17.45L279.70000000000005 -5.95Q276.85 -5.95 274.35 -5.35Q271.85 -4.75 269.40000000000003 -3.875Q266.95000000000005 -3.0 264.35 -2.1Q261.75 -1.2000000000000002 258.75 -0.6000000000000001Q255.75000000000003 0.0 252.10000000000002 0.0Z M256.35 -9.75 254.10000000000002 -21.0Q258.0 -21.75 261.275 -21.725Q264.55 -21.700000000000003 267.57500000000005 -21.1Q270.6 -20.5 273.75 -19.55Q276.90000000000003 -18.6 280.6 -17.45L278.95000000000005 -13.0Q276.15000000000003 -13.0 273.30000000000007 -13.075Q270.45000000000005 -13.15 267.57500000000005 -12.975000000000001Q264.70000000000005 -12.8 261.875 -12.075000000000001Q259.05 -11.350000000000001 256.35 -9.75Z M268.20000000000005 9.25Q266.75 8.3 265.32500000000005 7.15Q263.90000000000003 6.0 262.90000000000003 4.75L267.45000000000005 -0.15000000000000002Q268.70000000000005 1.25 269.95000000000005 2.35Q271.20000000000005 3.45 272.8 4.55Z"/></g></svg></div>
@@ -712,6 +748,7 @@ html.lock body{position:fixed;left:0;right:0;width:100%}
   <button class="btn w" id="jGo" style="margin-top:16px">أرسل الطلب</button>
 </div></div>
 <div class="toast" id="toast"></div>
+<div class="tip" id="tip" role="status" hidden></div>
 <div class="updbar" id="updBar"><span>تحديث جديد لڤايبز جاهز</span><button data-act="doUpdate">حدّث</button></div>
 <div class="modal" id="mStart"><div class="sheet">
   <h3>شلون تحب تبدأ؟</h3>
@@ -2874,7 +2911,7 @@ async function joinFam2(code) {
     const d = s.data();
     if ((S.groups || []).some(g => g.code === code)) { const g = S.groups.find(x => x.code === code); S.mode = g.kind === 'friends' ? 'friends' : 'family'; setActive(g); return toast('إنت موجود بهذي المجموعة.'); }
     if (d.kind !== 'friends' && famGroup()) return toast('لكل شخص حساب عائلة واحد. غادر حسابك الحالي أول إذا تحب تنضم لعائلة ثانية.');
-    try { const ms = await DB.collection('fams/'+code+'/m').get(); const n = (ms.docs || []).length; if (n >= (d.kind === 'friends' ? MAXF : MAXG)) return toast(d.kind === 'friends' ? 'الشلة مليانة، حدها 15 شخص.' : 'العائلة مليانة، حدها 7 أشخاص.'); } catch(e) {}
+    try { const ms = await DB.collection('fams/'+code+'/m').get(); const n = (ms.docs || []).length; if (n >= (d.kind === 'friends' ? Math.min(MAXF, d.cap || MAXF) : MAXG)) return toast(d.kind === 'friends' ? (d.cap ? 'اكتملت، ما بيها مكان.' : 'الشلة مليانة، حدها 15 شخص.') : 'العائلة مليانة، حدها 7 أشخاص.'); } catch(e) {}
     if (d.kind !== 'friends') { pendingJoin = {code, d}; openJoin(); return; }
     await finishJoin(code, d, {});
   } catch(e) { toast('ما گدرنا نوصل للمجموعة، حاول بعد شوية.'); }
@@ -2887,7 +2924,7 @@ let joinNote = '';
 async function finishJoin(code, d, extra) {
   // try to save the membership first: a viewer of the shared link can read but not save
   const probe = Object.assign(memBase(), extra || {}, {name: S.profile?.name || 'فرد', role: S.profile?.role || '', color: S.profile?.color || COLORS[0], phone: (S.profile?.phoneOn && S.profile?.phone) || '', phoneV: !!(S.profile?.phoneOn && S.profile?.phone && S.profile.phoneV === S.profile.phone), photo: okPhoto(S.profile?.photo) ? S.profile.photo : '', av: okEmo(S.profile?.av) ? S.profile.av : '', t: Date.now()});
-  try { await DB.doc('fams/'+code+'/m/'+ME).set(probe); } catch(e) { return joinBlocked('editor'); }
+  try { await DB.doc('fams/'+code+'/m/'+ME).set(probe); } catch(e) { if (d && d.cap) return toast('اكتملت، ما بيها مكان.'); return joinBlocked('editor'); }
   joinNote = '';
   const g = {code, name: String(d.name||'').slice(0,30) || 'العائلة', kind: d.kind === 'friends' ? 'friends' : 'family', owner: d.owner};
   addGroup(g); S.fam = g; S.mode = g.kind; if (g.kind === 'friends') S.lastFr = code; showNew = false; save(); watchFam();
@@ -3018,6 +3055,95 @@ function cancelPlan(type) {
   if (type === 'friends') { S.plan = null; save(); writeMe({plan: null}); }
   toast('تم إلغاء الاشتراك.'); render();
 }
+
+/* ---------- Explore: outings open to anyone; joining makes a shilla named after the outing ---------- */
+const EXT = [['padel','بادل','🎾'],['football','طوبة','⚽'],['escape','Escape Room','🔐'],['family','تجمع عائلي','👨‍👩‍👧'],['event','إيفنت','🎉'],['other','غيرها','✨']];
+const exT = k => EXT.find(x => x[0] === k) || EXT[5];
+let EX = null, exUnsub = null, exCat = 'all', exType = 'padel', exDayN = 0, exMaxN = 10, exTitleTouched = false;
+function watchEx(on) {
+  if (!on) { if (exUnsub) { try { exUnsub(); } catch(e) {} } exUnsub = null; return; }
+  if (exUnsub || !DB) return;
+  exUnsub = DB.collection('ex').onSnapshot(sn => { EX = sn.docs.map(d => Object.assign({id: d.id}, d.data())).filter(x => x && x.title).sort((a, b) => a.when - b.when); if (view === 'explore') renderExplore(); }, () => { EX = EX || []; if (view === 'explore') renderExplore(); });
+}
+function exMine(x) { return !!x.mine || (S.groups || []).some(g => g.code === x.code); }
+function renderExplore() {
+  if (!$('exList')) return;
+  if (DB && !exUnsub) watchEx(true);
+  $('exCats').innerHTML = '<button data-exc="all" class="'+(exCat === 'all' ? 'on' : '')+'">الكل</button>'+EXT.map(([k, n, e]) => '<button data-exc="'+k+'" class="'+(exCat === k ? 'on' : '')+'">'+e+' '+n+'</button>').join('');
+  if (!DB) { $('exList').innerHTML = '<div class="card empty2"><h3>اكتشف يحتاج النسخة الكاملة</h3><div class="mut">افتح ڤايبز من الرابط حتى تشوف طلعات الناس.</div></div>'; return; }
+  if (EX === null) { $('exList').innerHTML = '<div class="card mut">جاري التحميل…</div>'; return; }
+  const list = EX.filter(x => exCat === 'all' || x.type === exCat);
+  $('exList').innerHTML = list.length ? list.map(exCard).join('') : '<div class="card empty2"><h3>ماكو طلعات هنا بعد</h3><div class="mut">اقترح وحدة، وخلّي الناس ينضمون.</div><button class="btn w" style="margin-top:10px" data-act="exNew">اقترح طلعة</button></div>';
+}
+function exCard(x) {
+  const t = exT(x.type), n = Math.max(0, x.n || 0), max = Math.min(15, x.max || 15), left = Math.max(0, max - n), mine = exMine(x), own = x.by === ME;
+  const btn = mine ? '<button class="btn ghost" data-exopen="'+esc(x.code)+'">افتح الشلة</button>' : (left ? '<button class="btn" data-exj="'+esc(x.id)+'">انضم</button>' : '<button class="btn ghost" disabled>اكتملت</button>');
+  return '<div class="excard'+(left || mine ? '' : ' full')+'"><div class="ic" aria-hidden="true">'+t[2]+'</div><div class="bd"><h4>'+esc(x.title)+'</h4>'+
+    '<div class="ln">'+esc(t[1])+' · '+esc(x.place || '')+' · '+esc(fmtWhen(x.when))+'</div><div class="ln">يقترحها '+esc(x.byName || 'واحد من ڤايبز')+'</div>'+
+    (x.note ? '<div class="nt">'+esc(x.note)+'</div>' : '')+
+    '<div class="bar"><i style="width:'+Math.round(100 * n / max)+'%"></i></div>'+
+    '<div class="ft"><span>'+(left ? 'باقي '+left+' من '+max : 'اكتملت، '+max+' من '+max)+'</span>'+(own ? '<button class="btn ghost" data-exdel="'+esc(x.id)+'">شيلها</button>' : '')+btn+'</div></div></div>';
+}
+function openEx() {
+  if (!DB || !ME) return toast('اكتشف يشتغل بالنسخة الكاملة.');
+  exType = 'padel'; exDayN = 0; exMaxN = 10; exTitleTouched = false;
+  $('exTitle').value = ''; $('exPlace').value = ''; $('exNote').value = '';
+  $('exHr').innerHTML = [12,1,2,3,4,5,6,7,8,9,10,11].map(h => '<option value="'+h+'"'+(h === 7 ? ' selected' : '')+'>'+h+'</option>').join('');
+  $('exMn').innerHTML = [0,15,30,45].map(m => '<option value="'+m+'">'+String(m).padStart(2, '0')+'</option>').join('');
+  [...$('exAP').children].forEach(b => b.classList.toggle('on', b.dataset.xap === 'pm'));
+  drawExOpts(); $('mEx').classList.add('on');
+}
+function drawExOpts() {
+  $('exType').innerHTML = EXT.map(([k, n, e]) => '<button type="button" data-ext="'+k+'" class="'+(exType === k ? 'on' : '')+'">'+e+' '+n+'</button>').join('');
+  const days = ['اليوم','باچر'], names = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  for (let i = 2; i < 7; i++) { const d = new Date(); d.setDate(d.getDate() + i); days.push(names[d.getDay()]); }
+  $('exDay').innerHTML = days.map((n, i) => '<button type="button" data-exd="'+i+'" class="'+(exDayN === i ? 'on' : '')+'">'+n+'</button>').join('');
+  $('exMax').innerHTML = [4,6,8,10,12,15].map(k => '<button type="button" data-exm="'+k+'" class="'+(exMaxN === k ? 'on' : '')+'">'+k+'</button>').join('');
+  if (!exTitleTouched) $('exTitle').placeholder = exT(exType)[1] + ' ' + (exDayN === 0 ? 'اليوم' : exDayN === 1 ? 'باچر' : '');
+}
+$('mEx').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.ext) { exType = b.dataset.ext; drawExOpts(); }
+  else if (b.dataset.exd) { exDayN = +b.dataset.exd; drawExOpts(); }
+  else if (b.dataset.exm) { exMaxN = +b.dataset.exm; drawExOpts(); }
+  else if (b.dataset.xap) [...$('exAP').children].forEach(x => x.classList.toggle('on', x === b));
+});
+$('exTitle').addEventListener('input', () => { exTitleTouched = true; });
+let exBusy = false;
+$('exGo').onclick = async () => {
+  if (exBusy) return;
+  const title = norm($('exTitle').value) || norm($('exTitle').placeholder), place = norm($('exPlace').value), note = norm($('exNote').value);
+  if (!place) { $('exPlace').focus(); return toast('اكتب وين.'); }
+  const h = +$('exHr').value, m = +$('exMn').value, pm = $('exAP').querySelector('.on')?.dataset.xap === 'pm';
+  const d = new Date(); d.setDate(d.getDate() + exDayN); d.setHours((h % 12) + (pm ? 12 : 0), m, 0, 0);
+  if (d.getTime() < Date.now() - 60000) return toast('هذا الوقت فات، اختار وقت جاي.');
+  exBusy = true;
+  try {
+    const code = mkCode(), id = newId(), oid = newId(), when = d.getTime();
+    const fam = {name: title.slice(0, 30), kind: 'friends', owner: ME, ok: {}, plan: null, t: Date.now(), ex: id, cap: exMaxN};
+    await DB.doc('fams/'+code).set(fam);
+    await finishJoin(code, fam, {});
+    await DB.doc('fams/'+code+'/o/'+oid).set({place: title.slice(0, 40), venue: null, when, meet: {n: place}, by: ME, byName: S.profile?.name || '', t: Date.now(), note});
+    await vote(oid, 'y');
+    await DB.doc('ex/'+id).set({by: ME, byName: S.profile?.name || '', title: title.slice(0, 40), type: exType, place, when, max: exMaxN, code, oid, note, t: Date.now()});
+    $('mEx').classList.remove('on'); EX = null; watchEx(false);
+    toast('نشرناها باكتشف. اللي ينضمون يصيرون وياك بشلة '+fam.name+'.'); show('home');
+  } catch(e) { toast('ما انتشرت، حاول مرة ثانية.'); }
+  finally { exBusy = false; }
+};
+async function joinEx(id) {
+  const x = (EX || []).find(y => y.id === id); if (!x) return;
+  if (exMine(x)) return openExGroup(x.code);
+  if ((x.n || 0) >= Math.min(15, x.max || 15)) return toast('اكتملت، ما بيها مكان.');
+  const before = (S.groups || []).length;
+  await joinFam(x.code);
+  if ((S.groups || []).length > before && S.fam && S.fam.code === x.code) {
+    if (x.oid) { try { await vote(x.oid, 'y'); } catch(e) {} }
+    toast('انضميت لـ'+x.title+'. سولفوا بدردشة الطلعة.'); EX = null; watchEx(false); show('home');
+  }
+}
+function openExGroup(code) { const g = (S.groups || []).find(x => x.code === code); if (!g) return; S.mode = 'friends'; setActive(g); show('home'); }
+async function delEx(id) { try { await DB.doc('ex/'+id).delete(); EX = (EX || []).filter(x => x.id !== id); renderExplore(); toast('شلناها من اكتشف. الشلة تظل موجودة.'); } catch(e) { toast('ما انشالت، حاول مرة ثانية.'); } }
 
 /* ---------- outings ---------- */
 async function addOuting(o) { if (!DB || !S.fam || busy.out) return; busy.out = 1; try { return await addOuting2(o); } finally { busy.out = 0; } }
@@ -3264,8 +3390,8 @@ function applyMode() {
   if (!S.fam) newKind = S.mode === 'friends' ? 'friends' : 'family';
 }
 let view = 'home';
-function render() { applyMode(); renderHome(); if (view === 'home') { renderFam(); renderNear(); renderInvites(); } renderContacts(); renderPeople(); rememberPeople(); drawGroup(); groupNotes(); appBadge(); if ($('mOutDet').classList.contains('on')) drawOutDet(); if (view === 'offers') renderOffers(); if (view === 'mine') renderMine(); if (view === 'me') renderMe(); if (qrOn) drawQR(); }
-const NAVO = ['home','offers','mine','me'];
+function render() { applyMode(); renderHome(); if (view === 'home') { renderFam(); renderNear(); renderInvites(); } renderContacts(); renderPeople(); rememberPeople(); drawGroup(); groupNotes(); appBadge(); if ($('mOutDet').classList.contains('on')) drawOutDet(); if (view === 'offers') renderOffers(); if (view === 'mine') renderMine(); if (view === 'explore') renderExplore(); if (view === 'me') renderMe(); if (qrOn) drawQR(); }
+const NAVO = ['home','explore','offers','mine','me'];
 let outT = null;
 let locAsked = false;
 function autoLocate() {
@@ -3274,6 +3400,7 @@ function autoLocate() {
 }
 function show(v) {
   if (v === 'offers') autoLocate();
+  if (typeof watchEx === 'function' && v !== 'explore') watchEx(false);
   const from = view, a = NAVO.indexOf(from), b = NAVO.indexOf(v), old = $('v-'+from), nw = $('v-'+v);
   document.querySelectorAll('section.out').forEach(x => { x.classList.remove('out'); x.style.top = ''; });
   if (nw) nw.classList.remove('slide');
@@ -3288,6 +3415,19 @@ function show(v) {
   }
   view = v; if (typeof syncBack === 'function') syncBack(); document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === 'v-'+v)); document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); window.scrollTo(0,0); render(); }
 let tt = null;
+/* a small note that shows over the spot you tapped, then fades away by itself */
+let tipT = null;
+function hideTip() { const p = $('tip'); p.classList.remove('on'); clearTimeout(tipT); tipT = setTimeout(() => { p.hidden = true; }, 250); }
+function tipAt(el, html) {
+  const p = $('tip'), r = el.getBoundingClientRect(); clearTimeout(tipT);
+  p.innerHTML = html; p.hidden = false; p.classList.remove('on');
+  const w = Math.min(300, window.innerWidth - 24), h = p.offsetHeight || 56;
+  let top = r.top - h - 10; if (top < 60) top = r.bottom + 10;
+  const left = Math.max(12, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 12));
+  p.style.width = w + 'px'; p.style.top = top + 'px'; p.style.left = left + 'px';
+  void p.offsetWidth; p.classList.add('on');
+  tipT = setTimeout(hideTip, 4200);
+}
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3400); }
 async function copy(text, ok) {
   try { await navigator.clipboard.writeText(text); return toast(ok); } catch(e) {}
@@ -3462,11 +3602,16 @@ document.addEventListener('click', e => {
   if (t.dataset.c && t.closest('#offCats')) { cat = t.dataset.c; renderOffers(); return; }
   if (t.dataset.k && t.closest('#newKind')) { const n = $('famName')?.value || '', f = $('famFull')?.value || ''; newKind = t.dataset.k; renderFam(); if ($('famName')) $('famName').value = n; if ($('famFull')) $('famFull').value = f || (S.profile?.full || ''); return; }
   if (t.dataset.g && t.closest('.gcards')) { const g = frGroups().find(x => x.code === t.dataset.g); if (g) setActive(g); return; }
-  if (t.dataset.vote) { if (t.dataset.vote === 'n') { toast('خليناها للمرة الجاية. تلگاها بماي ڤايبز إذا غيّرت رأيك.'); closeOD(); } return vote(t.dataset.o, t.dataset.vote); }
+  if (t.dataset.vote) { if (t.dataset.vote === 'n') { tipAt(t, 'إذا غيّرت رأيك ارفع إيدك مرة ثانية، تلگاها بـ<button class="tlink" data-go="mine">ماي ڤايبز</button>'); closeOD(); } return vote(t.dataset.o, t.dataset.vote); }
+  if (t.dataset.go) { hideTip(); return show(t.dataset.go); }
   if (t.dataset.st) return setStatus(t.dataset.o, t.dataset.st);
   if (t.dataset.ap) return approve(t.dataset.ap);
   if (t.dataset.own) { if (t.dataset.sure) transferOwner(t.dataset.own); else { t.dataset.sure = 1; t.textContent = 'للتأكيد اضغط مرة ثانية'; } return; }
   if (t.dataset.edm) return openEdm(t.dataset.edm);
+  if (t.dataset.exc) { exCat = t.dataset.exc; return renderExplore(); }
+  if (t.dataset.exj) return joinEx(t.dataset.exj);
+  if (t.dataset.exopen) return openExGroup(t.dataset.exopen);
+  if (t.dataset.exdel) { if (t.dataset.sure) delEx(t.dataset.exdel); else { t.dataset.sure = 1; t.textContent = 'متأكد؟'; } return; }
   if (t.dataset.rm) { if (t.dataset.sure) removeMember(t.dataset.rm); else { t.dataset.sure = 1; t.textContent = 'للتأكيد اضغط مرة ثانية'; } return; }
   if (t.dataset.qr) { $('mOutDet').classList.remove('on'); return openRedeem(t.dataset.qr); }
   if (t.dataset.start) { $('mStart').classList.remove('on'); if (t.dataset.start === 'code') openCode(); else openNew(t.dataset.start); return; }
@@ -3497,6 +3642,7 @@ document.addEventListener('click', e => {
   else if (a === 'grClose') $('mGroup').classList.remove('on');
   else if (a === 'odClose') closeOD();
   else if (a === 'newOut') openNewOut();
+  else if (a === 'exNew') openEx();
   else if (a === 'biz') openBiz();
   else if (a === 'unpin') { chatO = ''; drawPin(); }
   else if (a === 'edmSave') saveEdm();
@@ -3535,7 +3681,7 @@ document.addEventListener('click', e => {
   else if (a === 'suggest') { $('mVenue').classList.remove('on'); openNewOut(curV?.id); }
   else if (a === 'close') $('mVenue').classList.remove('on');
 });
-const SBAR = {mOtp: 'تأكيد الرقم', mOut: 'طلعة جديدة', mCallO: 'اتصال', mCall: 'اتصال', mSw: 'المجموعات', mBiz: 'سجّل محلك', mJoin: 'الانضمام', mStart: 'البداية', mNew: 'مجموعة جديدة', mCode: 'رمز دعوة', mInvite: 'الدعوة'};
+const SBAR = {mOtp: 'تأكيد الرقم', mOut: 'طلعة جديدة', mEx: 'طلعة للكل', mCallO: 'اتصال', mCall: 'اتصال', mSw: 'المجموعات', mBiz: 'سجّل محلك', mJoin: 'الانضمام', mStart: 'البداية', mNew: 'مجموعة جديدة', mCode: 'رمز دعوة', mInvite: 'الدعوة'};
 Object.keys(SBAR).forEach(id => { const m = $(id), sh = m && m.querySelector('.sheet'); if (!sh || sh.querySelector(':scope > .sbar')) return;
   const bar = document.createElement('div'); bar.className = 'sbar auto'; bar.innerHTML = '<button class="sback" data-close="'+id+'">رجوع</button><div class="stt"><b></b></div><span class="sact"></span>';
   const h3 = sh.querySelector(':scope > h3'); bar.querySelector('b').textContent = h3 ? h3.textContent : SBAR[id]; if (h3) h3.classList.add('sh3');
