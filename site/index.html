@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="ad643a792235";</script>
+<script>window.VZ_VERSION="adb8c568b368";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -4469,7 +4469,7 @@ function introTone() {
 }
 (function intro() {
   const el = $('intro'); if (!el) return;
-  const mk = document.querySelector('header .logo svg'); if (mk) el.querySelector('.imark').appendChild(mk.cloneNode(true));
+  const mk = document.querySelector('header .logo svg'); if (mk) { const c = mk.cloneNode(true); c.innerHTML = c.innerHTML.replace(/MH([bw])/g, 'MI$1'); el.querySelector('.imark').appendChild(c); }
   let played = false, done = false;
   const play = () => { if (played) return; unlockAudio(); if (actx && actx.state === 'running') { played = true; introTone(); } };
   const end = () => { if (done) return; done = true; el.classList.add('out'); setTimeout(() => el.remove(), 500); };
