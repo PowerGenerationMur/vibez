@@ -12,14 +12,19 @@ const at = `accounts/${accounts[0].id}/`; console.log('::add-mask::' + accounts[
 const db = (await api(at + 'd1/database?per_page=100')).find(x => x.name === NAME + '-data') || await api(at + 'd1/database', { name: NAME + '-data' });
 await api(at + `d1/database/${db.uuid}/query`, { sql: 'CREATE TABLE IF NOT EXISTS docs (path TEXT PRIMARY KEY, parent TEXT NOT NULL, data TEXT NOT NULL, t INTEGER NOT NULL)' });
 await api(at + `d1/database/${db.uuid}/query`, { sql: 'CREATE INDEX IF NOT EXISTS docs_parent ON docs (parent, t)' });
-const settings = { compatibility_date: '2026-12-01', d1_databases: { DATA: { id: db.uuid } } }, deployment_configs = { production: settings, preview: settings };
+await api(at + `d1/database/${db.uuid}/query`, { sql: 'CREATE TABLE IF NOT EXISTS otp (phone TEXT PRIMARY KEY, h TEXT NOT NULL, exp INTEGER NOT NULL, tries INTEGER NOT NULL, sent INTEGER NOT NULL, n INTEGER NOT NULL, win INTEGER NOT NULL)' });
+await api(at + `d1/database/${db.uuid}/query`, { sql: 'CREATE TABLE IF NOT EXISTS phones (uid TEXT PRIMARY KEY, phone TEXT NOT NULL, t INTEGER NOT NULL)' });
+const { WHATSAPP_TOKEN: waToken, WHATSAPP_PHONE_ID: waPhone, WHATSAPP_TEMPLATE: waTpl } = process.env;
+const env_vars = waToken && waPhone ? { WA_TOKEN: { type: 'secret_text', value: waToken }, WA_PHONE_ID: { type: 'plain_text', value: waPhone }, WA_TEMPLATE: { type: 'plain_text', value: waTpl || 'vibez_code' } } : null;
+if (!env_vars) console.log('::notice::WhatsApp codes are off: add the secrets WHATSAPP_TOKEN and WHATSAPP_PHONE_ID to turn them on.');
+const settings = { compatibility_date: '2026-12-01', d1_databases: { DATA: { id: db.uuid } }, ...(env_vars && { env_vars }) }, deployment_configs = { production: settings, preview: settings };
 const there = await api(at + 'pages/projects/' + NAME).catch(e => { if (e.status !== 404) throw e; return null; });
 const project = there ? await api(at + 'pages/projects/' + NAME, { deployment_configs }, 'PATCH') : await api(at + 'pages/projects', { name: NAME, production_branch: 'main', deployment_configs });
 execFileSync('npx', ['--yes', 'wrangler@4.177.0', 'pages', 'deploy', 'site', '--project-name=' + NAME, '--branch=main', '--commit-dirty=true'], { stdio: 'inherit', env: { ...process.env, CLOUDFLARE_ACCOUNT_ID: accounts[0].id } });
 const base = `https://${project.subdomain}/`; console.log('::notice::The app is at ' + base);
 // The page and the data answer.
 let bad = 0;
-for (const [path, want] of [['', 200], ['manifest.webmanifest', 200], ['icon-512.png', 200], ['api/me', 401]]) {
+for (const [path, want] of [['', 200], ['manifest.webmanifest', 200], ['icon-512.png', 200], ['api/me', 401], ['api/otp/status', 401]]) {
   let r; for (let i = 0; i < 12; i++) { try { r = await fetch(base + path); if (r.status === want) break; } catch { } await new Promise(x => setTimeout(x, 10000)); }
   const good = r?.status === want; console.log(good ? 'ok  ' : 'BAD ', '/' + path, r?.status); if (!good) bad++;
 }

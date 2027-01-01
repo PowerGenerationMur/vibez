@@ -42,8 +42,8 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
   N.d.getElementById('oName').value = 'مرتضى'; click(N.w, N.d.getElementById('onbGo')); await sleep(300);
   ok(N.d.getElementById('mStart').classList.contains('on'), 'one start choice after profile');
   click(N.w, qs(N, '[data-start="family"]'));
-  ok(N.d.getElementById('mNew').classList.contains('on') && !N.d.getElementById('famFullW').hidden && /افتح حساب العائلة/.test(T(N, 'newT')), 'family sheet asks family name and full name');
-  N.d.getElementById('famName').value = 'عائلة مرتضى'; N.d.getElementById('famFull').value = 'مرتضى علي حسين';
+  ok(N.d.getElementById('mNew').classList.contains('on') && !N.d.getElementById('famFullW') && /افتح حساب العائلة/.test(T(N, 'newT')), 'family sheet asks only the family name');
+  N.d.getElementById('famName').value = 'عائلة مرتضى';
   click(N.w, qs(N, '[data-act="mkFam"]')); await sleep(400);
   ok(!N.d.getElementById('mNew').classList.contains('on'), 'sheet closes after creating');
   ok(!!qs(N, '#homeTop .gbar') && /عائلة مرتضى/.test(T(N, 'homeTop')), 'home starts with the group bar');
@@ -82,7 +82,7 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
   // friends tab
   click(N.w, qs(N, '#modeTabs button[data-m="friends"]')); await sleep(100); nav(N, 'home');
   ok(!!qs(N, '#famBody [data-act="mkNew"]') && /افتح شلتك/.test(RAW(N, 'famBody')), 'friends tab without a group: clear start card');
-  click(N.w, qs(N, '#famBody [data-act="mkNew"]')); ok(N.d.getElementById('famFullW').hidden && /شلة/.test(T(N, 'newT')), 'shilla sheet: no full name needed');
+  click(N.w, qs(N, '#famBody [data-act="mkNew"]')); ok(/شلة/.test(T(N, 'newT')), 'shilla sheet opens');
   N.d.getElementById('famName').value = 'شلة الجمعة'; click(N.w, qs(N, '[data-act="mkFam"]')); await sleep(400);
   ok(/شلة الجمعة/.test(T(N, 'homeTop')) && N.w.getComputedStyle(N.d.getElementById('famSw')).display !== 'none', 'shilla made, switcher chip shows in friends mode');
   // code sheet

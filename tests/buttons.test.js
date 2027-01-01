@@ -43,7 +43,7 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
 
 (async () => {
   const H = await open('head', 'أبو علي');
-  nav(H,'home'); H.d.getElementById('famName').value='عائلة'; H.d.getElementById('famFull').value='مرتضى علي حسين'; click(H.w, qs(H,'[data-act="mkFam"]')); await sleep(300);
+  nav(H,'home'); H.d.getElementById('famName').value='عائلة'; click(H.w, qs(H,'[data-act="mkFam"]')); await sleep(300);
   click(H.w, qs(H,'#famBody [data-act="newOut"]')); H.d.getElementById('oPlace').value='شواية دجلة'; H.d.getElementById('oPlace').dispatchEvent(new H.w.Event('input')); click(H.w, qs(H,'#oSug button[data-i="0"]')); click(H.w, qs(H,'#oDay button[data-d="1"]')); click(H.w, H.d.getElementById('oGo')); await sleep(300);
   const errs = [];
   H.w.addEventListener('error', e => errs.push(e.message));

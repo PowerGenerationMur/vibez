@@ -12,6 +12,7 @@
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
   if (window.claude && window.claude.use) return;
+  window.VZ_STANDALONE = true;
   var K = 'vibez.key', key = localStorage.getItem(K);
   if (!/^[0-9a-f]{64}$/.test(key || '')) { var a = new Uint8Array(32); crypto.getRandomValues(a); key = Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); localStorage.setItem(K, key); }
   var H = { 'x-vz-key': key, 'content-type': 'application/json' };
@@ -340,29 +341,21 @@ nav button.on svg{stroke-width:2.2}
 /* page and mode transitions */
 /* page change like Brief: the new page slides in from the side of its tab while the old one slides out the other way */
 main{position:relative;overflow-x:clip}
-section.on.slide{animation:pgIn .78s cubic-bezier(.33,.9,.28,1) both;will-change:transform;position:relative;z-index:2;background:var(--bg);margin:0 -16px;padding:0 16px;min-height:calc(100vh - 150px);box-shadow:0 0 40px rgba(0,0,0,.14)}
-section.out{display:block;position:absolute;z-index:1;left:16px;right:16px;top:4px;pointer-events:none;transform-origin:50% 30%;animation:pgOut .78s cubic-bezier(.33,.9,.28,1) both;will-change:transform,opacity}
-/* new page: fast in with a small settle. old page: slower, smaller, darker and fading (the Brief feel) */
-@keyframes pgIn{0%{transform:translateX(var(--pin,0))}100%{transform:none}}
-@keyframes pgOut{0%{transform:none;opacity:1;filter:none}100%{transform:translateX(calc(var(--pout,0) * .3)) scale(.95);opacity:.25;filter:brightness(.45) blur(2px)}}
-/* cards of the new page arrive one after another */
-section.on.slide > *, section.on.slide #famBody > *, section.on.slide #mineBody > *{animation:cardIn .8s cubic-bezier(.33,.9,.28,1) both}
-section.on.slide > *:nth-child(2), section.on.slide #famBody > *:nth-child(2), section.on.slide #mineBody > *:nth-child(2){animation-delay:.09s}
-section.on.slide > *:nth-child(3), section.on.slide #famBody > *:nth-child(3), section.on.slide #mineBody > *:nth-child(3){animation-delay:.18s}
-section.on.slide > *:nth-child(4), section.on.slide #famBody > *:nth-child(4), section.on.slide #mineBody > *:nth-child(4){animation-delay:.27s}
-section.on.slide > *:nth-child(n+5), section.on.slide #famBody > *:nth-child(n+5), section.on.slide #mineBody > *:nth-child(n+5){animation-delay:.34s}
-@keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-nav button.on svg{animation:navPop .6s cubic-bezier(.3,1.35,.5,1)}
-@keyframes navPop{0%{transform:scale(.7) translateY(3px)}100%{transform:none}}
-main.swap{animation:swapIn .5s ease both}
-@keyframes swapIn{0%{filter:blur(12px);opacity:.3;transform:scale(.985)}100%{filter:blur(0);opacity:1;transform:none}}
-.mtabs{animation:tabsIn .5s cubic-bezier(.2,.9,.3,1.2) both}
-.mtabs button{animation:tabIn .55s cubic-bezier(.2,.9,.3,1.3) both}
-.mtabs button:nth-child(1){animation-delay:.18s}.mtabs button:nth-child(2){animation-delay:.34s}
-.mtabs .pill{animation:tabIn .6s .5s both}
-@keyframes tabsIn{from{opacity:0;transform:translateY(-14px) scale(.9)}to{opacity:1;transform:none}}
-@keyframes tabIn{from{opacity:0;transform:translateY(-10px);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
-@media (prefers-reduced-motion:reduce){section.on.slide,section.on.slide *,section.out,nav button.on svg,main.swap,.mtabs,.mtabs button,.mtabs .pill{animation:none}}
+/* V3: firm, short transitions like native apps. No bounce, no blur, no staggered cards. */
+section.on.slide{animation:pgIn .2s cubic-bezier(.2,0,0,1) both;position:relative}
+section.out{display:none!important}
+@keyframes pgIn{0%{transform:translateX(calc(var(--pin,0) * .06));opacity:.55}100%{transform:none;opacity:1}}
+main.swap{animation:swapIn .16s linear both}
+@keyframes swapIn{0%{opacity:.55}100%{opacity:1}}
+.modal.on{animation:fadeIn .14s linear both}
+.modal.on .sheet{animation:sheetIn .2s cubic-bezier(.2,0,0,1) both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes sheetIn{from{transform:translateY(28px)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){section.on.slide,main.swap,.modal.on,.modal.on .sheet{animation:none}}
+/* fixed top: header and the family / friends tabs never move */
+header{position:sticky!important;top:0;z-index:7;background:var(--bg)}
+.mtabs{top:var(--hh,70px)!important;z-index:6}
+.floaters{display:none}
 /* photos and avatars */
 .av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .av.emo{background:var(--card)!important;font-size:calc(18.5px * var(--fs,1));border:1.5px solid var(--edge)}
@@ -509,6 +502,7 @@ html[lang=en] .sbar .sback::before{content:"‹"}
 .tpick{display:flex;align-items:center;gap:6px;margin-top:8px}
 .tpick select{width:auto;min-width:64px;font-size:16px;padding:8px}
 .tpick .ap{margin:0}
+.phst{margin-top:6px;font-size:calc(11px * var(--fs,1));display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 </style>
 </head>
 <body>
@@ -551,6 +545,7 @@ html[lang=en] .sbar .sback::before{content:"‹"}
     <div class="mut" style="margin-top:8px">أو اختار أفتار</div><div class="emos" id="meEmos"></div>
     <label for="fName">اسمك</label><input id="fName" maxlength="20">
     <label for="fPhone">رقم موبايلك</label><input id="fPhone" maxlength="15" inputmode="tel" placeholder="07xxxxxxxxx" style="direction:ltr;text-align:end">
+    <div class="phst" id="phSt"></div>
     <button class="btn w" style="margin-top:12px" data-act="saveMe">احفظ</button>
     <div class="share" style="margin-top:12px"><div class="n"><b>يتصلون بيك من التطبيق</b><br><span class="mut">رقمك يظهر فقط لأفراد مجموعاتك</span></div><button class="sw" id="fPhoneOn" aria-label="إظهار رقمي لمجموعاتي"></button></div>
   </div>
@@ -561,6 +556,7 @@ html[lang=en] .sbar .sback::before{content:"‹"}
     <label>المظهر</label><div class="opts" id="fTheme"><button data-th="auto">تلقائي</button><button data-th="light">فاتح</button><button data-th="dark">داكن</button></div>
     <div class="note">التلقائي يتبع إعداد موبايلك، ويصير داكن من 7 المسا لـ 6 الصبح.</div>
     <div class="share" style="margin-top:12px"><div class="n"><b>الإشعارات</b><br><span class="mut">رسائل الدردشة وتغيير وقت أو مكان الطلعة، لكل مجموعة</span></div><button class="sw" id="fNotif" aria-label="الإشعارات"></button></div>
+    <div class="share" style="margin-top:10px"><div class="n"><b>نغمة ڤايبز</b><br><span class="mut">للدعوات والانضمام والرسائل</span></div><button class="chip" data-act="testTone">اسمعها</button><button class="sw" id="fSound" aria-label="نغمة ڤايبز"></button></div>
   </div>
   <div class="card biz"><h3>عندك محل؟ مطعم؟ متنزه؟ مدينة ألعاب؟</h3><div class="mut">ادخل هنا للاشتراك وتسجيل عملك التجاري<br>واربح من خلال كسب الزبائن الجدد يومياً</div><div id="bizDone" class="note" hidden></div><button class="btn w" style="margin-top:12px" data-act="biz">سجّل معلوماتك هسة!</button></div>
   <div class="card"><h3>خصوصيتك</h3><div class="mut">موقعك خاص. يظهر لمجموعتك فقط إذا إنت فعّلته، ويتوقف تلقائياً بعد 3 ساعات.</div></div>
@@ -668,8 +664,7 @@ html[lang=en] .sbar .sback::before{content:"‹"}
 </div></div>
 <div class="modal" id="mJoin"><div class="sheet">
   <h3>الانضمام للعائلة</h3>
-  <div class="mut">رب الأسرة يراجع اسمك وصلتك ويوافق عليك، وبعدها تتفعل لك عروض العائلة.</div>
-  <label for="jFull">اسمك الثلاثي</label><input id="jFull" maxlength="40" placeholder="مثلاً: علي مرتضى حسين">
+  <div class="mut">رب الأسرة يشوف اسمك وصلتك ويوافق عليك، وبعدها تتفعل لك عروض العائلة.</div>
   <label>صلتك برب الأسرة</label><div class="opts" id="jRel"></div>
   <button class="btn w" id="jGo" style="margin-top:16px">أرسل الطلب</button>
 </div></div>
@@ -688,7 +683,6 @@ html[lang=en] .sbar .sback::before{content:"‹"}
   <h3 id="newT">افتح حساب العائلة</h3>
   <div class="mut" id="newSub"></div>
   <label for="famName" id="famNameL">اسم العائلة</label><input id="famName" maxlength="30">
-  <div id="famFullW"><label for="famFull">اسمك الثلاثي (إنت رب الأسرة)</label><input id="famFull" maxlength="40" placeholder="مثلاً: مرتضى علي حسين"><div class="note">نطابق أسماء أفراد العائلة ويا اسمك حتى توافق عليهم بثقة.</div></div>
   <button class="btn w" style="margin-top:14px" data-act="mkFam">افتح</button>
 </div></div>
 <div class="modal" id="mCode"><div class="sheet">
@@ -701,6 +695,14 @@ html[lang=en] .sbar .sback::before{content:"‹"}
 <div class="modal" id="mGroup"><div class="sheet">
   <div id="grBody"></div>
   <div id="grFoot"></div>
+</div></div>
+<div class="modal" id="mOtp"><div class="sheet">
+  <h3>تأكيد رقمك</h3>
+  <div class="mut" id="otpSub">دزّينا رمز من 6 أرقام على واتساب رقمك.</div>
+  <input id="otpIn" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="••••••" style="direction:ltr;text-align:center;letter-spacing:8px;font-size:22px;margin-top:12px">
+  <div class="note" id="otpNote" style="color:var(--red)"></div>
+  <button class="btn w" style="margin-top:10px" data-act="otpGo">تأكيد</button>
+  <button class="btn ghost w" style="margin-top:8px" data-act="otpAgain" id="otpAgain">ارسل الرمز مرة ثانية</button>
 </div></div>
 <div class="modal" id="mDM"><div class="sheet"><div class="sbar"><button class="sback" data-act="dmClose">رجوع</button><div class="stt"><b>محادثاتك</b><small>خاصة بينك وبين كل شخص</small></div><span class="sact"></span></div><div id="dmList"></div></div></div>
 <div class="modal" id="mOutDet"><div class="sheet"><div id="odBody"></div></div></div>
@@ -2420,7 +2422,7 @@ const lockSvg = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" str
 const okColor = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#888';
 
 const newId = () => Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
-const blank = () => ({v:3, t:0, mode:'family', profile:null, plan:null, used:[], fam:null, groups:[], lastFr:null, places:[]});
+const blank = () => ({v:3, t:0, notif:true, sound:true, mode:'family', profile:null, plan:null, used:[], fam:null, groups:[], lastFr:null, places:[]});
 let S = blank();
 const LK = 'vibez.v1';
 try { const r = localStorage.getItem(LK); if (r) S = Object.assign(blank(), JSON.parse(r)); } catch(e) {}
@@ -2526,7 +2528,8 @@ function openDMs() { drawDM(); $('mDM').classList.add('on'); }
 function dmNotes() {
   const fresh = (DMS || []).filter(pr => pr.last && pr.last.by !== ME && (pr.last.t || 0) > dmSince && pr.id !== chatDM);
   if (!fresh.length) return; dmSince = Math.max(...fresh.map(pr => pr.last.t || 0));
-  notify(fresh.length === 1 ? dmName(fresh[0]) : 'ڤايبز', fresh.length === 1 ? String(fresh[0].last.x || '') : fresh.length+' محادثات جديدة');
+  const one = fresh.length === 1 ? fresh[0] : null;
+  notify(one ? dmName(one) : 'ڤايبز', one ? String(one.last.x || '') : fresh.length+' محادثات جديدة', one ? () => openDM(dmOther(one)) : () => openDMs());
 }
 function watchDMs() {
   if (!DB || !ME || watchDMs.on) return; watchDMs.on = true;
@@ -2679,7 +2682,7 @@ function writeMe(patch) {
   if (!DB || !ME || !S.fam) return Promise.resolve();
   if (seenMe === S.fam.code && MEM && !MEM.some(m => m.id === ME)) return Promise.resolve(); // removed: never write yourself back in
   const cur = (MEM || []).find(m => m.id === ME);
-  myMem = Object.assign(memBase(), cur ? stripId(cur) : {}, myMem || {}, patch, {name: S.profile?.name || 'فرد', role: S.profile?.role || '', color: S.profile?.color || COLORS[0], phone: (S.profile?.phoneOn && S.profile?.phone) || '', photo: okPhoto(S.profile?.photo) ? S.profile.photo : '', av: okEmo(S.profile?.av) ? S.profile.av : '', t: Date.now()});
+  myMem = Object.assign(memBase(), cur ? stripId(cur) : {}, myMem || {}, patch, {name: S.profile?.name || 'فرد', role: S.profile?.role || '', color: S.profile?.color || COLORS[0], phone: (S.profile?.phoneOn && S.profile?.phone) || '', phoneV: !!(S.profile?.phoneOn && S.profile?.phone && S.profile.phoneV === S.profile.phone), photo: okPhoto(S.profile?.photo) ? S.profile.photo : '', av: okEmo(S.profile?.av) ? S.profile.av : '', t: Date.now()});
   return DB.doc('fams/'+S.fam.code+'/m/'+ME).set(myMem).catch(() => toast('ما تم الحفظ، حاول مرة ثانية.'));
 }
 function writeFam(patch) {
@@ -2741,7 +2744,7 @@ function joinBlocked(why) {
 let joinNote = '';
 async function finishJoin(code, d, extra) {
   // try to save the membership first: a viewer of the shared link can read but not save
-  const probe = Object.assign(memBase(), extra || {}, {name: S.profile?.name || 'فرد', role: S.profile?.role || '', color: S.profile?.color || COLORS[0], phone: (S.profile?.phoneOn && S.profile?.phone) || '', photo: okPhoto(S.profile?.photo) ? S.profile.photo : '', av: okEmo(S.profile?.av) ? S.profile.av : '', t: Date.now()});
+  const probe = Object.assign(memBase(), extra || {}, {name: S.profile?.name || 'فرد', role: S.profile?.role || '', color: S.profile?.color || COLORS[0], phone: (S.profile?.phoneOn && S.profile?.phone) || '', phoneV: !!(S.profile?.phoneOn && S.profile?.phone && S.profile.phoneV === S.profile.phone), photo: okPhoto(S.profile?.photo) ? S.profile.photo : '', av: okEmo(S.profile?.av) ? S.profile.av : '', t: Date.now()});
   try { await DB.doc('fams/'+code+'/m/'+ME).set(probe); } catch(e) { return joinBlocked('editor'); }
   joinNote = '';
   const g = {code, name: String(d.name||'').slice(0,30) || 'العائلة', kind: d.kind === 'friends' ? 'friends' : 'family', owner: d.owner};
@@ -2750,15 +2753,13 @@ async function finishJoin(code, d, extra) {
   toast(S.fam.kind === 'friends' ? 'أهلاً بيك بـ'+S.fam.name+'.' : 'وصل طلبك. بعد موافقة رب الأسرة تتفعل لك العروض.'); render();
 }
 let jRel = 'ابن';
-function openJoin() { $('jFull').value = S.profile?.full || ''; $('jRel').innerHTML = RELS.map(r => '<button data-r="'+r+'" class="'+(jRel === r ? 'on' : '')+'">'+r+'</button>').join(''); $('mJoin').classList.add('on'); }
+function openJoin() { $('jRel').innerHTML = RELS.map(r => '<button data-r="'+r+'" class="'+(jRel === r ? 'on' : '')+'">'+r+'</button>').join(''); $('mJoin').classList.add('on'); }
 $('jRel').onclick = e => { const r = e.target.closest('button')?.dataset.r; if (r) { jRel = r; [...$('jRel').children].forEach(x => x.classList.toggle('on', x.dataset.r === r)); } };
 $('jGo').onclick = async () => {
-  const full = $('jFull').value.trim().replace(/\s+/g, ' ');
-  if (full.split(' ').length < 3) { $('jFull').focus(); return toast('اكتب اسمك الثلاثي، مثل ما بالهوية.'); }
   if (!pendingJoin) return;
-  S.profile.full = full; save(); $('mJoin').classList.remove('on');
+  $('mJoin').classList.remove('on');
   const p = pendingJoin; pendingJoin = null;
-  await finishJoin(p.code, p.d, {full, rel: jRel});
+  await finishJoin(p.code, p.d, {rel: jRel});
 };
 function kicked(code) {
   const g = (S.groups || []).find(x => x.code === code);
@@ -3030,12 +3031,12 @@ function drawGroup() {
   if (fam) {
     const ap = approved(), pe = pending();
     h += '<div class="card"><div class="row"><h3 style="flex:1;margin:0">أفراد العائلة</h3><span class="badge'+(FAM.plan ? '' : ' wait')+'">'+(FAM.plan ? 'الباقة شغالة' : 'بدون باقة')+'</span></div><div class="mut" style="margin:6px 0">'+ap.length+' من 7 معتمدين.</div>';
-    ap.forEach(m => { h += '<div class="mem">'+avatar(m)+'<div class="n">'+esc(m.name)+(m.id === ME ? ' (إنت)' : '')+'<small>'+esc(m.full || '')+' · '+esc(m.id === FAM.owner ? 'رب الأسرة' : (m.rel || ''))+'</small></div>'+callBtn(m)+(head && m.id !== ME ? '<button class="btn ghost" style="min-height:38px;padding:0 10px;font-size:calc(11px * var(--fs,1))" data-own="'+esc(m.id)+'">اجعله رب الأسرة</button><button class="btn ghost" style="min-height:38px;padding:0 12px" data-rm="'+esc(m.id)+'">إزالة</button>' : '')+'</div>'; });
+    ap.forEach(m => { h += '<div class="mem">'+avatar(m)+'<div class="n">'+esc(m.name)+(m.id === ME ? ' (إنت)' : '')+'<small>'+esc(m.id === FAM.owner ? 'رب الأسرة' : (m.rel || ''))+'</small></div>'+callBtn(m)+(head && m.id !== ME ? '<button class="btn ghost" style="min-height:38px;padding:0 10px;font-size:calc(11px * var(--fs,1))" data-own="'+esc(m.id)+'">اجعله رب الأسرة</button><button class="btn ghost" style="min-height:38px;padding:0 12px" data-rm="'+esc(m.id)+'">إزالة</button>' : '')+'</div>'; });
     if (pe.length) {
       h += '<div class="mut" style="margin-top:10px">بانتظار موافقة رب الأسرة</div>';
-      pe.forEach(m => { const c = nameCheck(m.rel, m.full, (MEM.find(x => x.id === FAM.owner) || {}).full);
-        const hint = c === 'yes' ? 'الاسم يطابق اسم رب الأسرة' : c === 'no' ? 'الاسم ما يطابق، تأكد منه' : 'هذي الصلة ما تنطابق بالاسم';
-        h += '<div class="mem">'+avatar(m)+'<div class="n">'+esc(m.name)+'<small>'+esc(m.full || '')+' · '+esc(m.rel || '')+'<br><span class="'+(c === 'yes' ? 'ok' : '')+'">'+hint+'</span></small></div>'+
+      pe.forEach(m => { const c = '';
+        const hint = m.phoneV ? 'رقمه مؤكد: '+esc(m.phone || '') : 'تأكد منه قبل الموافقة';
+        h += '<div class="mem">'+avatar(m)+'<div class="n">'+esc(m.name)+'<small>يگول إنه '+esc(m.rel || 'من العائلة')+'<br><span class="'+(m.phoneV ? 'ok' : '')+'">'+hint+'</span></small></div>'+
           (head ? '<button class="btn palm" style="min-height:38px;padding:0 12px" data-ap="'+esc(m.id)+'">موافقة</button><button class="btn ghost" style="min-height:38px;padding:0 10px" data-rm="'+esc(m.id)+'">رفض</button>' : '<span class="badge wait">بالانتظار</span>')+'</div>'; });
     }
     h += '</div>';
@@ -3054,7 +3055,6 @@ function openNew(kind) {
   $('newSub').textContent = kind === 'family' ? 'إنت رب الأسرة. تضيف أهلك وتوافق عليهم بالاسم.' : 'تدعو أصدقاءك برمز، وتگدر تفتح أكثر من شلة.';
   $('famNameL').textContent = kind === 'family' ? 'اسم العائلة' : 'اسم الشلة';
   $('famName').value = ''; $('famName').placeholder = kind === 'family' ? 'مثلاً: عائلة أبو علي' : 'مثلاً: شلة الجمعة';
-  $('famFullW').hidden = kind !== 'family'; $('famFull').value = S.profile?.full || '';
   $('mNew').classList.add('on'); setTimeout(() => $('famName').focus(), 50);
 }
 function openCode() { $('famCode').value = ''; $('codeNote').textContent = ''; $('mCode').classList.add('on'); setTimeout(() => $('famCode').focus(), 50); }
@@ -3079,8 +3079,10 @@ function renderMe() {
   $('bizDone').hidden = !S.biz; if (S.biz) $('bizDone').innerHTML = bizCardHtml({n: S.biz.n, a: S.biz.area, o: S.biz.offer, c: S.biz.c || bCat(S.biz.type), img: S.biz.img, id: S.biz.n})+'<div style="margin-top:8px">سجّلت '+esc(S.biz.n)+'. فريق ڤايبز يتواصل وياك قريباً.</div><button class="btn ghost w" style="margin-top:8px" data-act="biz">عدّل معلومات المحل وصورته</button>';
   if (document.activeElement !== $('fName')) $('fName').value = p.name || '';
   if (document.activeElement !== $('fPhone')) $('fPhone').value = p.phone || '';
+  drawPhoneState(); otpCheckReady();
   $('fPhoneOn').classList.toggle('on', !!p.phoneOn);
   $('fNotif').classList.toggle('on', !!S.notif);
+  $('fSound').classList.toggle('on', S.sound !== false);
   drawPicks();
   [...$('fTheme').children].forEach(b => b.classList.toggle('on', b.dataset.th === (S.theme || 'auto')));
   [...$('fLang').children].forEach(b => b.classList.toggle('on', b.dataset.lang === (S.lang || 'ar')));
@@ -3094,7 +3096,7 @@ function applyMode() {
   if (!S.fam) newKind = S.mode === 'friends' ? 'friends' : 'family';
 }
 let view = 'home';
-function render() { applyMode(); renderHome(); if (view === 'home') { renderFam(); renderNear(); renderInvites(); } renderContacts(); renderPeople(); rememberPeople(); drawGroup(); if ($('mOutDet').classList.contains('on')) drawOutDet(); if (view === 'offers') renderOffers(); if (view === 'mine') renderMine(); if (view === 'me') renderMe(); if (qrOn) drawQR(); }
+function render() { applyMode(); renderHome(); if (view === 'home') { renderFam(); renderNear(); renderInvites(); } renderContacts(); renderPeople(); rememberPeople(); drawGroup(); groupNotes(); appBadge(); if ($('mOutDet').classList.contains('on')) drawOutDet(); if (view === 'offers') renderOffers(); if (view === 'mine') renderMine(); if (view === 'me') renderMe(); if (qrOn) drawQR(); }
 const NAVO = ['home','offers','mine','me'];
 let outT = null;
 let locAsked = false;
@@ -3112,9 +3114,9 @@ function show(v) {
     const toward = (b > a) === (document.documentElement.lang !== 'en') ? -1 : 1;
     document.documentElement.style.setProperty('--pin', (toward * 100)+'%');
     document.documentElement.style.setProperty('--pout', (-toward * 100)+'%');
-    old.style.top = (4 - (window.scrollY || 0))+'px'; old.classList.add('out');
+
     void nw.offsetWidth; nw.classList.add('slide');
-    clearTimeout(outT); outT = setTimeout(() => { old.classList.remove('out'); old.style.top = ''; nw.classList.remove('slide'); }, 1250);
+    clearTimeout(outT); outT = setTimeout(() => { old.classList.remove('out'); old.style.top = ''; nw.classList.remove('slide'); }, 240);
   }
   view = v; document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === 'v-'+v)); document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); window.scrollTo(0,0); render(); }
 let tt = null;
@@ -3149,7 +3151,7 @@ function openRedeem(oid) {
   curV = v; qrO = out ? out.id : '';
   $('mVenue').classList.remove('on');
   $('rArea').textContent = v.a + (out ? ' · طلعة '+out.place : ''); $('rName').textContent = v.n; $('rOffer').textContent = v.o;
-  $('rWho').innerHTML = '<span style="display:inline-block;vertical-align:middle">'+avatar(S.profile, true)+'</span> <b>'+esc(S.profile?.full || S.profile?.name || '')+'</b>'+(S.fam ? ' · '+esc(S.fam.name) : '');
+  $('rWho').innerHTML = '<span style="display:inline-block;vertical-align:middle">'+avatar(S.profile, true)+'</span> <b>'+esc(S.profile?.name || '')+'</b>'+(S.fam ? ' · '+esc(S.fam.name) : '');
   const tick = () => { const d = new Date(); $('rClock').textContent = ((d.getHours() % 12) || 12)+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())+' '+(d.getHours() < 12 ? 'ص' : 'م'); };
   tick(); clearInterval(clockT); clockT = setInterval(tick, 1000);
   qrOn = true; drawQR(); clearInterval(qrT); qrT = setInterval(drawQR, 20000);
@@ -3281,7 +3283,7 @@ function onboard() { drawPicks(); $('mOnb').classList.remove('step2'); $('mOnb')
 $('onbGo').onclick = () => { const n = $('oName').value.trim(); if (!n) { $('oName').focus(); return toast('اكتب اسمك حتى يعرفوك.'); }
   const ph = $('oPhone').value.replace(/[^0-9+]/g, ''); if (ph && !phoneOk(ph)) { $('oPhone').focus(); return toast('اكتب رقم موبايل عراقي صحيح، مثل 07xxxxxxxxx.'); }
   S.profile = Object.assign({name: n, role: '', color: COLORS[Math.floor(Math.random()*COLORS.length)], full: ''}, draftPic, {phone: ph, phoneOn: !!ph}); draftPic = {};
-  save(); $('mOnb').classList.remove('on'); invChecked = ''; render(); if (!(S.groups || []).length) $('mStart').classList.add('on'); };
+  save(); $('mOnb').classList.remove('on'); invChecked = ''; render(); if (!(S.groups || []).length) $('mStart').classList.add('on'); if (ph) otpStart(ph, true); };
 
 /* ---------- events ---------- */
 document.querySelector('nav').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (v) show(v); };
@@ -3317,7 +3319,7 @@ document.addEventListener('click', e => {
   if (t.dataset.del) { if (t.dataset.sure) delOuting(t.dataset.del); else { t.dataset.sure = 1; t.textContent = 'للتأكيد اضغط مرة ثانية'; } return; }
   const a = t.dataset.act;
   if (a === 'goFam') show('home');
-  else if (a === 'goPlans') { show('me'); setTimeout(() => { const p = $('plans'); if (p && p.scrollIntoView) p.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 400); }
+  else if (a === 'goPlans') { show('me'); setTimeout(() => { const p = $('plans'); if (p && p.scrollIntoView) p.scrollIntoView({block: 'start'}); }, 400); }
   else if (a === 'onbNext') { $('mOnb').classList.add('step2'); setTimeout(() => $('oName').focus(), 50); }
   else if (a === 'startLater') $('mStart').classList.remove('on');
   else if (a === 'mkNew') openNew(S.mode === 'friends' ? 'friends' : 'family');
@@ -3330,13 +3332,15 @@ document.addEventListener('click', e => {
   else if (a === 'unpin') { chatO = ''; drawPin(); }
   else if (a === 'chatClose') { $('mChat').classList.remove('on'); const wasDM = chatDM; chatO = null; chatDM = null; closeDMSub(); $('chIn').blur(); render(); if (wasDM) openDMs(); }
   else if (a === 'dms') openDMs();
+  else if (a === 'otpStart') otpStart();
+  else if (a === 'testTone') { unlockAudio(); const was = S.sound; S.sound = true; vibezTone(); S.sound = was; }
+  else if (a === 'otpGo') otpVerify();
+  else if (a === 'otpAgain') otpSend();
   else if (a === 'dmClose') $('mDM').classList.remove('on');
   else if (a === 'newGroup') { showNew = true; renderFam(); }
   else if (a === 'mkFam') {
     const n = $('famName').value.trim(); if (!n) { $('famName').focus(); return toast('اكتب الاسم.'); }
-    let full = '';
-    if (newKind === 'family') { full = $('famFull').value.trim().replace(/\s+/g, ' '); if (full.split(' ').length < 3) { $('famFull').focus(); return toast('اكتب اسمك الثلاثي، مثل ما بالهوية.'); } }
-    createFam(n, full).then(() => { if (S.fam && S.fam.name === n) $('mNew').classList.remove('on'); });
+    createFam(n, '').then(() => { if (S.fam && S.fam.name === n) $('mNew').classList.remove('on'); });
   }
   else if (a === 'joinFam') { const code = String($('famCode').value || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); joinFam(code).then(() => { if ((S.groups || []).some(g => g.code === code)) $('mCode').classList.remove('on'); else if (joinNote) $('codeNote').textContent = joinNote; else if ($('mJoin').classList.contains('on')) $('mCode').classList.remove('on'); }); }
   else if (a === 'invite') openInvite();
@@ -3355,11 +3359,11 @@ document.addEventListener('click', e => {
   else if (a === 'leave') { if (t.dataset.sure) { leaveFam(); $('mGroup').classList.remove('on'); } else { t.dataset.sure = 1; t.textContent = 'للتأكيد اضغط مرة ثانية'; } }
   else if (a === 'share') { (watchId !== null || sharing(myMem)) ? stopShare() : startShare(); }
   else if (a === 'redeem') openRedeem();
-  else if (a === 'toPlans') { $('mVenue').classList.remove('on'); show('me'); setTimeout(() => { const p = $('plans'); if (p && p.scrollIntoView) p.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 400); }
+  else if (a === 'toPlans') { $('mVenue').classList.remove('on'); show('me'); setTimeout(() => { const p = $('plans'); if (p && p.scrollIntoView) p.scrollIntoView({block: 'start'}); }, 400); }
   else if (a === 'suggest') { $('mVenue').classList.remove('on'); openNewOut(curV?.id); }
   else if (a === 'close') $('mVenue').classList.remove('on');
 });
-const SBAR = {mOut: 'طلعة جديدة', mCallO: 'اتصال', mCall: 'اتصال', mSw: 'المجموعات', mBiz: 'سجّل محلك', mJoin: 'الانضمام', mStart: 'البداية', mNew: 'مجموعة جديدة', mCode: 'رمز دعوة', mInvite: 'الدعوة'};
+const SBAR = {mOtp: 'تأكيد الرقم', mOut: 'طلعة جديدة', mCallO: 'اتصال', mCall: 'اتصال', mSw: 'المجموعات', mBiz: 'سجّل محلك', mJoin: 'الانضمام', mStart: 'البداية', mNew: 'مجموعة جديدة', mCode: 'رمز دعوة', mInvite: 'الدعوة'};
 Object.keys(SBAR).forEach(id => { const m = $(id), sh = m && m.querySelector('.sheet'); if (!sh || sh.querySelector(':scope > .sbar')) return;
   const bar = document.createElement('div'); bar.className = 'sbar auto'; bar.innerHTML = '<button class="sback" data-close="'+id+'">رجوع</button><div class="stt"><b></b></div><span class="sact"></span>';
   const h3 = sh.querySelector(':scope > h3'); bar.querySelector('b').textContent = h3 ? h3.textContent : SBAR[id]; if (h3) h3.classList.add('sh3');
@@ -3367,6 +3371,8 @@ Object.keys(SBAR).forEach(id => { const m = $(id), sh = m && m.querySelector('.s
 document.addEventListener('click', e => { const b = e.target.closest('[data-close]'); if (!b) return; const m = $(b.dataset.close); if (m) m.classList.remove('on'); if (b.dataset.close === 'mVenue') curV = null; });
 /* keep sheets inside the visible area when the keyboard opens */
 function fitVV() { const vv = window.visualViewport; const h = vv ? vv.height : window.innerHeight, t = vv ? vv.offsetTop : 0; document.documentElement.style.setProperty('--vvh', h+'px'); document.documentElement.style.setProperty('--vvt', t+'px'); if ($('mChat').classList.contains('on')) { const l = $('chList'); l.scrollTop = l.scrollHeight; } }
+function fitHead() { const h = document.querySelector('header'); if (h) document.documentElement.style.setProperty('--hh', Math.round(h.getBoundingClientRect().height)+'px'); }
+window.addEventListener('resize', fitHead); setTimeout(fitHead, 0); setTimeout(fitHead, 600);
 if (window.visualViewport) { visualViewport.addEventListener('resize', fitVV); visualViewport.addEventListener('scroll', fitVV); } window.addEventListener('resize', fitVV); fitVV();
 document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m && m.id !== 'mOnb') { m.classList.remove('on'); if (m.id === 'mChat') { chatO = null; render(); } } }));
 $('q').oninput = e => { q = e.target.value; renderOffers(); };
@@ -3467,15 +3473,50 @@ $('photoIn').onchange = e => {
     img.onerror = () => toast('ما گدرنا نفتح الصورة.'); img.src = r.result; };
   r.readAsDataURL(f);
 };
+/* ---------- phone check by a one-time code on WhatsApp (needs the WhatsApp service on the server) ---------- */
+let otpPh = '', otpReady = null, otpT = 0;
+const vzKey = () => { try { return localStorage.getItem('vibez.key') || ''; } catch(e) { return ''; } };
+async function otpApi(path, body) {
+  const k = vzKey(); if (!k) throw new Error('no-server');
+  const r = await fetch('/api/otp/' + path, {method: body ? 'POST' : 'GET', headers: {'x-vz-key': k, 'content-type': 'application/json'}, body: body ? JSON.stringify(body) : undefined, cache: 'no-store'});
+  let x = {}; try { x = await r.json(); } catch(e) {} if (!r.ok) throw Object.assign(new Error(x.error || r.status), {code: x.error, status: r.status}); return x;
+}
+async function otpCheckReady() { if (otpReady !== null) return otpReady; try { otpReady = !!(await otpApi('status')).ready; } catch(e) { otpReady = false; } drawPhoneState(); return otpReady; }
+function drawPhoneState() {
+  const el = $('phSt'); if (!el || !S.profile) return; const ph = S.profile.phone;
+  if (!ph) { el.innerHTML = ''; return; }
+  if (S.profile.phoneV === ph) { el.innerHTML = '<span class="ok">✓ رقمك مؤكد</span>'; return; }
+  el.innerHTML = otpReady ? '<span>رقمك بعده غير مؤكد.</span> <button class="chip" data-act="otpStart">أكّده برمز واتساب</button>' : '<span class="mut">تأكيد الرقم برمز واتساب يشتغل بعد ما يرتبط التطبيق بخدمة واتساب.</span>';
+}
+async function otpStart(ph, quiet) {
+  ph = ph || (S.profile && S.profile.phone); if (!ph) return;
+  if (!(await otpCheckReady())) { if (!quiet) toast('تأكيد الرقم يشتغل بعد ما يرتبط التطبيق بخدمة واتساب.'); return; }
+  otpPh = ph; $('otpIn').value = ''; $('otpNote').textContent = '';
+  $('otpSub').textContent = 'دزّينا رمز من 6 أرقام على واتساب ' + ph + '. اكتبه هنا.';
+  $('mOtp').classList.add('on'); otpSend();
+}
+async function otpSend() {
+  if (Date.now() < otpT) return; otpT = Date.now() + 60000; $('otpAgain').disabled = true; setTimeout(() => { $('otpAgain').disabled = false; }, 60000);
+  try { await otpApi('send', {phone: otpPh}); setTimeout(() => { try { $('otpIn').focus(); } catch(e) {} }, 80); }
+  catch(e) { $('otpNote').textContent = e.code === 'too_many' ? 'طلبت رموز هواية. جرّب بعد شوية.' : e.code === 'bad_phone' ? 'الرقم لازم يكون عراقي، مثل 07xxxxxxxxx.' : 'ما گدرنا ندز الرمز هسه، جرّب بعد دقيقة.'; }
+}
+async function otpVerify() {
+  const code = $('otpIn').value.replace(/[^0-9]/g, ''); if (code.length !== 6) { $('otpNote').textContent = 'الرمز 6 أرقام.'; return; }
+  try { await otpApi('verify', {phone: otpPh, code}); S.profile.phoneV = otpPh; save(); writeMe({}); $('mOtp').classList.remove('on'); render(); toast('تم تأكيد رقمك.'); }
+  catch(e) { $('otpNote').textContent = e.code === 'expired' ? 'الرمز انتهى. اطلب رمز جديد.' : e.code === 'too_many' ? 'حاولت هواية. اطلب رمز جديد.' : 'الرمز غلط، تأكد منه.'; }
+}
+$('otpIn').addEventListener('input', () => { const v = $('otpIn').value.replace(/[^0-9]/g, ''); if (v !== $('otpIn').value) $('otpIn').value = v; if (v.length === 6) otpVerify(); });
 function saveMe() {
   if (!S.profile) return;
   const n = $('fName').value.trim(), ph = $('fPhone').value.replace(/[^0-9+]/g, '');
   if (!n) { $('fName').focus(); return toast('اكتب اسمك.'); }
   if (ph && !phoneOk(ph)) { $('fPhone').focus(); return toast('اكتب رقم موبايل عراقي صحيح، مثل 07xxxxxxxxx.'); }
   const newPh = ph !== (S.profile.phone || '');
-  S.profile.name = n; S.profile.phone = ph; if (newPh) S.profile.phoneOn = !!ph; if (newPh) invChecked = '';
+  S.profile.name = n; S.profile.phone = ph; if (newPh) { S.profile.phoneOn = !!ph; invChecked = ''; if (S.profile.phoneV !== ph) S.profile.phoneV = ''; }
   save(); writeMe({}); render(); toast('تم الحفظ.');
+  if (newPh && ph) otpStart(ph);
 }
+$('fSound').onclick = () => { S.sound = S.sound === false; save(); renderMe(); if (S.sound) { unlockAudio(); vibezTone(); } };
 $('fNotif').onclick = async () => {
   if (!S.notif && 'Notification' in window && Notification.permission === 'default') { try { await Notification.requestPermission(); } catch(e) {} }
   S.notif = !S.notif; save(); renderMe();
@@ -3485,18 +3526,65 @@ $('fNotif').onclick = async () => {
 /* ---------- notifications (grouped per group) ---------- */
 let bnT = null;
 function banner(t, b) { $('bnT').textContent = t; $('bnB').textContent = b; $('banner').classList.add('on'); clearTimeout(bnT); bnT = setTimeout(() => $('banner').classList.remove('on'), 4200); }
-$('banner').onclick = () => { $('banner').classList.remove('on'); if (S.fam) { show('home'); openChat(''); } };
-function notify(title, body) {
-  if (!S.notif) return;
-  if ('Notification' in window && Notification.permission === 'granted' && document.hidden) { try { new Notification(title, {body, tag: 'vibez-'+title}); return; } catch(e) {} }
-  banner(title, body);
+/* ---------- ڤايبز tone: an original short chime (vi · bez · zz), made in the app with Web Audio ---------- */
+let actx = null;
+function unlockAudio() { if (actx) { if (actx.state === 'suspended') actx.resume().catch(() => {}); return; } try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) { actx = null; } }
+['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, unlockAudio, {capture: true, passive: true}));
+function vibezTone() {
+  if (S.sound === false || !actx) return;
+  try {
+    if (actx.state === 'suspended') actx.resume();
+    const t = actx.currentTime + .02, out = actx.createGain(); out.gain.value = .9; out.connect(actx.destination);
+    [[659.25, 0, .13], [987.77, .11, .15], [1318.51, .23, .2]].forEach(([f, st, d]) => {
+      const o = actx.createOscillator(), g = actx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(f, t + st);
+      g.gain.setValueAtTime(0, t + st); g.gain.linearRampToValueAtTime(.24, t + st + .012); g.gain.exponentialRampToValueAtTime(.001, t + st + d);
+      o.connect(g); g.connect(out); o.start(t + st); o.stop(t + st + d + .03); });
+    const z = actx.createOscillator(), zg = actx.createGain(), l = actx.createOscillator(), lg = actx.createGain();
+    z.type = 'sine'; z.frequency.value = 1760; l.frequency.value = 26; lg.gain.value = 22; l.connect(lg); lg.connect(z.frequency);
+    zg.gain.setValueAtTime(0, t + .3); zg.gain.linearRampToValueAtTime(.07, t + .34); zg.gain.exponentialRampToValueAtTime(.001, t + .66);
+    z.connect(zg); zg.connect(out); z.start(t + .3); l.start(t + .3); z.stop(t + .7); l.stop(t + .7);
+  } catch(e) {}
+  try { if (navigator.vibrate) navigator.vibrate([25, 40, 25]); } catch(e) {}
+}
+let swReg = null;
+if ('serviceWorker' in navigator && window.VZ_STANDALONE) navigator.serviceWorker.register('/sw.js').then(r => { swReg = r; }).catch(() => {});
+function appBadge() {}
+let bnAct = null;
+$('banner').onclick = () => { $('banner').classList.remove('on'); const f = bnAct; bnAct = null; if (f) f(); else if (S.fam) show('home'); };
+function notify(title, body, act) {
+  bnAct = act || null; appBadge();
+  if (document.hidden && S.notif && 'Notification' in window && Notification.permission === 'granted') {
+    const o = {body, tag: 'vibez-'+title, icon: '/icon-192.png', badge: '/icon-192.png', renotify: true};
+    try { if (swReg && swReg.showNotification) { swReg.showNotification(title, o); return; } new Notification(title, o); return; } catch(e) {}
+  }
+  banner(title, body); vibezTone();
+}
+/* joins, requests and approvals: tell the people it concerns */
+function groupNotes() {
+  if (!S.fam || !FAM || !MEM) return;
+  const code = S.fam.code, K = Object.assign({}, S.known || {}), prev = K[code], ids = MEM.map(m => m.id);
+  const fam = FAM.kind !== 'friends', head = FAM.owner === ME, gname = S.fam.name || '';
+  if (prev) {
+    const fresh = MEM.filter(m => m.id !== ME && !prev.includes(m.id));
+    fresh.forEach(m => {
+      if (fam && head && !(FAM.ok && FAM.ok[m.id])) notify(gname, m.name+' يريد ينضم للعائلة. افتح العائلة ووافق عليه.', () => { show('home'); openGroup(); });
+      else notify(gname, m.name+' انضم لـ'+gname+'.', () => show('home'));
+    });
+  }
+  if (!prev || ids.some(id => !prev.includes(id)) || prev.some(id => !ids.includes(id))) { K[code] = ids; S.known = K; save(); }
+  if (fam && !head) {
+    const O = Object.assign({}, S.okSeen || {}), now = !!(FAM.ok && FAM.ok[ME]);
+    if (O[code] === false && now) notify(gname, 'رب الأسرة وافق عليك. عروض العائلة تفعّلت إلك.', () => show('offers'));
+    if (O[code] !== now) { O[code] = now; S.okSeen = O; save(); }
+  }
 }
 function chatNotes(list) {
   const fresh = list.filter(m => m.by !== ME && (m.t || 0) > noteSince);
   if (!fresh.length) return; noteSince = Math.max(...fresh.map(m => m.t || 0));
   if (chatO !== null) return;
   const g = S.fam ? S.fam.name : 'ڤايبز';
-  notify(g, fresh.length === 1 ? (fresh[0].name || '')+': '+String(fresh[0].text).slice(0, 80) : fresh.length+' رسائل جديدة');
+  const oo = fresh[fresh.length - 1].o;
+  notify(g + (oo ? ' · ' + outName(oo) : ''), fresh.length === 1 ? (fresh[0].name || '')+': '+String(fresh[0].text).slice(0, 80) : fresh.length+' رسائل جديدة', oo ? () => openChat(oo) : null);
 }
 function outNotes(list) {
   const prev = outSeen; outSeen = {}; list.forEach(o => { outSeen[o.id] = (o.place || '')+'|'+o.when; });
@@ -3552,16 +3640,18 @@ async function addContact(i) {
   c.g = Object.assign({}, c.g || {}); c.g[S.fam.code] = Date.now(); save(); renderContacts();
   toast(c.n+' يوصله الطلب أول ما يفتح التطبيق برقمه.');
 }
+setInterval(() => { if (document.hidden) return; invChecked = ''; renderInvites(); }, 45000);
 async function renderInvites() {
   const b = $('inviteBanner'); if (!b) return;
   const ph = S.profile && phoneOk(S.profile.phone) ? intl(S.profile.phone) : '';
   if (ph && DB && invChecked !== ph) { invChecked = ph; try { const d = await DB.doc('invites/'+(await h256('vibez-inv:'+ph)).slice(0, 40)).get(); myInv = d.exists && d.data().x ? await unseal(ph, d.data().x) : null; } catch(e) { myInv = null; } }
   const inv = myInv && /^[A-Z0-9]{6}$/.test(myInv.code || '') && !(S.groups || []).some(g => g.code === myInv.code) && !(S.skipInv || {})[myInv.code] ? myInv : null;
+  if (inv && !(S.invNoted || {})[inv.code]) { S.invNoted = Object.assign({}, S.invNoted || {}, {[inv.code]: 1}); save(); notify('دعوة جديدة', (inv.from || 'أحد')+' ضافك لـ'+(inv.gn || 'مجموعة')+'. افتح ڤايبز وانضم.', () => show('home')); }
   b.innerHTML = inv ? '<div class="card" style="border-color:var(--palm)!important"><b>'+esc(inv.from || 'أحد')+' ضافك لـ'+esc(inv.gn || 'مجموعة')+'</b><div class="mut">'+(inv.kind === 'friends' ? 'شلة أصدقاء' : 'حساب عائلة')+'</div><div class="row" style="margin-top:10px"><button class="btn palm" style="flex:1" data-act="joinInv" data-code="'+esc(inv.code)+'">انضم</button><button class="btn ghost" data-act="skipInv" data-code="'+esc(inv.code)+'">مو هسه</button></div></div>' : '';
 }
 
 /* ---------- invite sheet ---------- */
-const APP_URL = 'https://claude.ai/artifact/KREUbD3dt6o7KCe3FUJTJw';
+const APP_URL = window.VZ_STANDALONE ? location.origin + '/' : 'https://claude.ai/artifact/KREUbD3dt6o7KCe3FUJTJw';
 const invText = () => 'انضم لنا على ڤايبز (Vibezzz) ونرتب طلعاتنا سوا.\nافتح التطبيق: '+APP_URL+'\nرمز الدعوة: '+(S.fam ? S.fam.code : '');
 function openInvite() {
   if (!S.fam) return;
@@ -3578,6 +3668,27 @@ async function shareInvite() {
 
 /* ---------- English ---------- */
 const EN = {
+'نغمة ڤايبز':'Vibez tone',
+'للدعوات والانضمام والرسائل':'For invites, joins and messages',
+'اسمعها':'Play',
+'دعوة جديدة':'New invite',
+' يريد ينضم للعائلة. افتح العائلة ووافق عليه.':' wants to join the family. Open the family and approve.',
+'رب الأسرة وافق عليك. عروض العائلة تفعّلت إلك.':'The head of family approved you. Family offers are on for you.',
+' محادثات جديدة':' new chats',
+'تأكيد رقمك':'Confirm your number',
+'تأكيد الرقم':'Confirm number',
+'دزّينا رمز من 6 أرقام على واتساب رقمك.':'We sent a 6-digit code to your WhatsApp.',
+'تأكيد':'Confirm',
+'ارسل الرمز مرة ثانية':'Send the code again',
+'✓ رقمك مؤكد':'✓ Number confirmed',
+'رقمك بعده غير مؤكد.':'Your number is not confirmed yet.',
+'أكّده برمز واتساب':'Confirm with a WhatsApp code',
+'تأكيد الرقم برمز واتساب يشتغل بعد ما يرتبط التطبيق بخدمة واتساب.':'Confirming your number by WhatsApp code works once the app is linked to a WhatsApp service.',
+'تم تأكيد رقمك.':'Your number is confirmed.',
+'الرمز غلط، تأكد منه.':'Wrong code, check it.',
+'الرمز 6 أرقام.':'The code is 6 digits.',
+'تأكد منه قبل الموافقة':'Check before approving',
+'يگول إنه ':'Says they are ',
 'محادثاتك':'Your chats',
 'خاصة بينك وبين كل شخص':'Private, one to one',
 'ناسك':'Your people',
@@ -3729,7 +3840,7 @@ const EN = {
 'طلعاتكم أحلى، والعروض بنص السعر':'Better outings, offers at half price',
 'دردشة':'Chat','اكتب رسالة…':'Write a message…'
 };
-const EN_EXACT = new Set(['أهلك','شلتك','ناسك','جديد','اتصال','العرض','الدعوة','البداية',' د','سينما','مسبح','وكالة','متنزه','احذفها','هسه','قريباً','عائلة','شلة','بعدها','رجوع','افتح','انضم','ادعو','بعدين','صوّت','رافع إيدي','عندي رمز','الإعدادات','اسم العائلة','اسم الشلة']);
+const EN_EXACT = new Set(['تأكيد','أهلك','شلتك','ناسك','جديد','اتصال','العرض','الدعوة','البداية',' د','سينما','مسبح','وكالة','متنزه','احذفها','هسه','قريباً','عائلة','شلة','بعدها','رجوع','افتح','انضم','ادعو','بعدين','صوّت','رافع إيدي','عندي رمز','الإعدادات','اسم العائلة','اسم الشلة']);
 const ENP = Object.keys(EN).filter(k => k.length >= 5 && !EN_EXACT.has(k)).sort((a, b) => b.length - a.length);
 const orig = new WeakMap(), origAttr = new WeakMap();
 function trText(t) { const k = t.trim(); if (!k) return t; if (EN[k]) return t.replace(k, EN[k]); let r = t; ENP.forEach(p => { if (r.includes(p)) r = r.split(p).join(EN[p]); }); return r; }

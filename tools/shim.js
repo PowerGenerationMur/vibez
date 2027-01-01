@@ -1,6 +1,7 @@
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
   if (window.claude && window.claude.use) return;
+  window.VZ_STANDALONE = true;
   var K = 'vibez.key', key = localStorage.getItem(K);
   if (!/^[0-9a-f]{64}$/.test(key || '')) { var a = new Uint8Array(32); crypto.getRandomValues(a); key = Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); localStorage.setItem(K, key); }
   var H = { 'x-vz-key': key, 'content-type': 'application/json' };

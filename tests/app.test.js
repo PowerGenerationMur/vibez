@@ -32,12 +32,12 @@ const openGr = x => { const b = x.d.querySelector('#homeTop [data-act="group"]')
 const nav = (x, v) => click(x.w, qs(x, 'nav button[data-v="' + (v === 'fam' ? 'home' : v) + '"]'));
 async function makeGroup(x, kind, name, full) {
   nav(x, 'fam'); if (qs(x, '[data-act="newGroup"]')) click(x.w, qs(x, '[data-act="newGroup"]'));
-  x.d.getElementById('famName').value = name; if (full) x.d.getElementById('famFull').value = full;
+  x.d.getElementById('famName').value = name; 
   click(x.w, qs(x, '[data-act="mkFam"]')); await sleep(300);
 }
 async function join(x, code, full, rel) {
   nav(x, 'fam'); x.d.getElementById('famCode').value = code; click(x.w, qs(x, '[data-act="joinFam"]')); await sleep(150);
-  if (full !== undefined) { x.d.getElementById('jFull').value = full; click(x.w, qs(x, '#jRel button[data-r="' + rel + '"]')); click(x.w, x.d.getElementById('jGo')); await sleep(300); }
+  if (full !== undefined) { click(x.w, qs(x, '#jRel button[data-r="' + rel + '"]')); click(x.w, x.d.getElementById('jGo')); await sleep(300); }
 }
 const saved = x => { nav(x, 'mine'); const b = x.d.querySelector('#mineBody .stat b'); return b ? b.textContent : ''; };
 const famCodes = () => [...store.keys()].filter(k => /^fams\/[A-Z0-9]{6}$/.test(k)).map(k => k.split('/')[1]);
@@ -54,11 +54,9 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   // activate family without family -> redirected
   nav(H, 'me'); click(H.w, qs(H, '[data-plan="family"]')); await sleep(50);
   ok(/افتح حساب العائلة/.test(T(H, 'toast')), 'family plan needs a family first');
-  // create family requires triple name
-  nav(H, 'fam'); H.d.getElementById('famName').value = 'عائلة أبو علي'; H.d.getElementById('famFull').value = 'مرتضى علي';
-  click(H.w, qs(H, '[data-act="mkFam"]')); await sleep(50);
-  ok(/الثلاثي/.test(T(H, 'toast')), 'head triple name required');
-  H.d.getElementById('famFull').value = 'مرتضى علي حسين'; click(H.w, qs(H, '[data-act="mkFam"]')); await sleep(300);
+  // create family: name only, no three-part name
+  nav(H, 'fam'); ok(!H.d.getElementById('famFull') && !H.d.getElementById('jFull'), 'no three-part name anywhere');
+  H.d.getElementById('famName').value = 'عائلة أبو علي'; click(H.w, qs(H, '[data-act="mkFam"]')); await sleep(300);
   const fcode = famCodes()[0]; ok(!!fcode, 'family created ' + fcode);
   // free outing works without plan
   click(H.w, qs(H, '#famBody [data-act="newOut"]'));
@@ -92,18 +90,14 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   const SON = await open('son', 'علي', 'ابن');
   nav(SON, 'fam'); SON.d.getElementById('famCode').value = fcode; click(SON.w, qs(SON, '[data-act="joinFam"]')); await sleep(150);
   ok(SON.d.getElementById('mJoin').classList.contains('on'), 'join sheet asks name and relation');
-  SON.d.getElementById('jFull').value = 'علي'; click(SON.w, SON.d.getElementById('jGo')); await sleep(50);
-  ok(/الثلاثي/.test(T(SON, 'toast')), 'member triple name required');
-  SON.d.getElementById('jFull').value = 'علي مرتضى علي'; click(SON.w, qs(SON, '#jRel button[data-r="ابن"]')); click(SON.w, SON.d.getElementById('jGo')); await sleep(300);
+  click(SON.w, qs(SON, '#jRel button[data-r="ابن"]')); click(SON.w, SON.d.getElementById('jGo')); await sleep(300);
   const FAKE = await open('fake', 'سامر', 'غير ذلك'); await join(FAKE, fcode, 'سامر خالد عمر', 'ابن');
   nav(SON, 'offers'); ok(SON.d.querySelectorAll('#offList .lock').length === 16, 'pending member still locked');
   venue(SON, 'v3'); ok(/موافقة رب الأسرة/.test(T(SON, 'venueSheet')), 'pending member told head must approve');
   click(SON.w, qs(SON, '#venueSheet [data-act="close"]'));
   nav(H, 'fam'); await sleep(50);
   const fb = T(H, 'famBody');
-  ok(/بانتظار موافقة/.test(fb) && /الاسم يطابق اسم رب الأسرة/.test(fb), 'head sees son name matches');
-  ok(/الاسم ما يطابق/.test(fb), 'head sees fake name mismatch');
-  ok(/ما تنطابق بالاسم/.test(fb), 'wife relation not name-checked');
+  ok(/بانتظار موافقة/.test(fb) && /يگول إنه ابن/.test(fb) && /تأكد منه قبل الموافقة/.test(fb), 'head sees requests with their relation');
   click(H.w, qs(H, '[data-ap="son"]')); click(H.w, qs(H, '[data-ap="wife"]')); await sleep(300);
   ok(/3 من 7 معتمدين/.test(T(H, 'famBody')), '3 approved');
   nav(SON, 'offers'); await sleep(50);
@@ -186,7 +180,7 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   nav(H, 'fam'); await sleep(50);
   ok(!qs(H, '#famBody [data-act="mkNew"]') && getComputedStyle0(H), 'family has one family, no create button, no switcher');
   const H3 = await open('other', 'أبو حسين', 'أب');
-  nav(H3, 'fam'); H3.d.getElementById('famName').value = 'عائلة أبو حسين'; H3.d.getElementById('famFull').value = 'حسين كاظم جواد'; click(H3.w, qs(H3, '[data-act="mkFam"]')); await sleep(300);
+  nav(H3, 'fam'); H3.d.getElementById('famName').value = 'عائلة أبو حسين'; click(H3.w, qs(H3, '[data-act="mkFam"]')); await sleep(300);
   const f2 = famCodes().find(c => ![fcode, gcode, g2].includes(c) && store.get('fams/' + c).kind === 'family');
   click(H.w, qs(H, '#modeTabs button[data-m="friends"]')); await sleep(100);
   ok(H.d.body.dataset.mode === 'friends', 'head switched to friends interface');

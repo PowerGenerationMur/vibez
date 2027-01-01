@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { JSDOM, VirtualConsole } from 'jsdom';
 const sq = new DatabaseSync(':memory:');
 sq.exec('CREATE TABLE docs (path TEXT PRIMARY KEY, parent TEXT NOT NULL, data TEXT NOT NULL, t INTEGER NOT NULL); CREATE INDEX docs_parent ON docs(parent, t);');
-const D1 = { prepare: sql => { let args = []; const st = sq.prepare(sql); return { bind(...a) { args = a; return this; }, first: async () => st.get(...args) || null, run: async () => st.run(...args), all: async () => ({ results: st.all(...args) }) }; } };
+const D1 = { batch: async list => { const out = []; for (const st of list) out.push(await st.run()); return out; }, prepare: sql => { let args = []; const st = sq.prepare(sql); return { bind(...a) { args = a; return this; }, first: async () => st.get(...args) || null, run: async () => st.run(...args), all: async () => ({ results: st.all(...args) }) }; } };
 const worker = (await import('../site/_worker.js')).default;
 const html = fs.readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
 const env = { DATA: D1, ASSETS: { fetch: async () => new Response(html, { headers: { 'content-type': 'text/html' } }) } };
@@ -21,7 +21,7 @@ async function open(name) {
 }
 const H = await open('أبو علي');
 ok(H.d.getElementById('mStart').classList.contains('on'), 'outside Claude: app boots, start choice shows');
-H.click(H.d.querySelector('[data-start="family"]')); H.d.getElementById('famName').value = 'عائلة أبو علي'; H.d.getElementById('famFull').value = 'مرتضى علي حسين';
+H.click(H.d.querySelector('[data-start="family"]')); H.d.getElementById('famName').value = 'عائلة أبو علي';
 H.click(H.d.querySelector('[data-act="mkFam"]')); await sleep(800);
 const code = sq.prepare("SELECT path FROM docs WHERE path LIKE 'fams/%' AND parent='fams'").get()?.path.split('/')[1];
 ok(!!code && /عائلة أبو علي/.test(H.d.getElementById('homeTop').textContent), 'family created on the server: ' + code);
@@ -32,11 +32,12 @@ ok(sq.prepare(`SELECT count(*) n FROM docs WHERE parent='fams/${code}/o'`).get()
 // second phone joins
 const S = await open('علي');
 S.click(S.d.querySelector('[data-start="code"]')); S.d.getElementById('famCode').value = code; S.click(S.d.querySelector('[data-act="joinFam"]')); await sleep(800);
-S.d.getElementById('jFull').value = 'علي مرتضى علي'; S.click(S.d.querySelector('#jRel button[data-r="ابن"]')); S.click(S.d.getElementById('jGo')); await sleep(1200);
+S.click(S.d.querySelector('#jRel button[data-r="ابن"]')); S.click(S.d.getElementById('jGo')); await sleep(1200);
 ok(sq.prepare(`SELECT count(*) n FROM docs WHERE parent='fams/${code}/m'`).get().n === 2, 'second phone joined the same family');
 await sleep(4600);
 ok(/شواية/.test(S.d.getElementById('famBody').textContent), 'second phone sees the outing');
 ok(/بانتظار موافقتك/.test(H.d.getElementById('famBody').textContent), 'head sees the join request within a few seconds');
+ok(/يريد ينضم/.test(H.d.getElementById('banner').textContent), 'head gets a notification about the request');
 // security
 const call = async (key, m, path, body) => (await worker.fetch(new Request('https://x/api/doc?p=' + encodeURIComponent(path), { method: m, headers: { 'x-vz-key': key }, body }), env)).status;
 const evil = 'ab'.repeat(32);
@@ -59,5 +60,20 @@ const pid = pairRow.path.split('/')[1];
 ok(await call(evil, 'GET', 'dm/' + pid) === 403 && (await worker.fetch(new Request('https://x/api/col?c=' + encodeURIComponent('dm/' + pid + '/c'), { headers: { 'x-vz-key': evil } }), env)).status === 403, 'a stranger cannot read a private chat');
 const lst = await (await worker.fetch(new Request('https://x/api/col?c=dm', { headers: { 'x-vz-key': evil } }), env)).json();
 ok(Array.isArray(lst.docs) && lst.docs.length === 0, 'a stranger\'s inbox is empty');
+// phone code on WhatsApp (the WhatsApp call is faked here)
+{
+  let sentTo = '', sentCode = ''; const realFetch = globalThis.fetch;
+  globalThis.fetch = async (u, o) => { if (String(u).includes('graph.facebook.com')) { const b = JSON.parse(o.body); sentTo = b.to; sentCode = b.template.components[0].parameters[0].text; return new Response('{}', { status: 200 }); } return realFetch(u, o); };
+  const envW = Object.assign({}, env, { WA_TOKEN: 't', WA_PHONE_ID: '1' }), key = 'c'.repeat(64);
+  const post = async (path, body) => { const r = await worker.fetch(new Request('https://x/api/otp/' + path, { method: 'POST', headers: { 'x-vz-key': key, 'content-type': 'application/json' }, body: JSON.stringify(body) }), envW); return { status: r.status, j: await r.json() }; };
+  ok((await (await worker.fetch(new Request('https://x/api/otp/status', { headers: { 'x-vz-key': key } }), env)).json()).ready === false, 'without WhatsApp settings the code is switched off');
+  const s1 = await post('send', { phone: '07701234567' });
+  ok(s1.status === 200 && sentTo === '9647701234567' && /^\d{6}$/.test(sentCode), 'code sent to the number on WhatsApp');
+  ok((await post('send', { phone: '07701234567' })).status === 429, 'no second code within a minute');
+  ok((await post('verify', { phone: '07701234567', code: sentCode === '000000' ? '111111' : '000000' })).j.error === 'wrong', 'wrong code refused');
+  ok((await post('verify', { phone: '07701234567', code: sentCode })).status === 200, 'right code confirms the number');
+  ok((await post('send', { phone: '12345' })).j.error === 'bad_phone', 'only Iraqi numbers');
+  globalThis.fetch = realFetch;
+}
 ok(H.errors.length === 0 && S.errors.length === 0, 'no script errors ' + H.errors.concat(S.errors).join('|'));
 console.log(fails ? 'FAILED ' + fails : 'ALL PASSED'); process.exit(fails ? 1 : 0);

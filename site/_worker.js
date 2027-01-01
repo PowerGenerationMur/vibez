@@ -32,6 +32,53 @@ async function canWrite(db, s, uid, data, del) {
   if (c === 'c' || c === 'u') return !del && !cur;
   return false;
 }
+/* ---------- phone check by a one-time code on WhatsApp ----------
+   Needs Pages variables WA_TOKEN (secret) and WA_PHONE_ID, and an approved authentication template (WA_TEMPLATE, default vibez_code). */
+let otpTables = false;
+async function otpInit(db) { if (otpTables) return; await db.batch([
+  db.prepare('CREATE TABLE IF NOT EXISTS otp (phone TEXT PRIMARY KEY, h TEXT NOT NULL, exp INTEGER NOT NULL, tries INTEGER NOT NULL, sent INTEGER NOT NULL, n INTEGER NOT NULL, win INTEGER NOT NULL)'),
+  db.prepare('CREATE TABLE IF NOT EXISTS phones (uid TEXT PRIMARY KEY, phone TEXT NOT NULL, t INTEGER NOT NULL)')]); otpTables = true; }
+const okIraqi = p => /^07\d{9}$/.test(p);
+const intlOf = p => '964' + p.slice(1);
+async function sha(t) { const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t))); return [...h].map(b => b.toString(16).padStart(2, '0')).join(''); }
+async function sendWhatsApp(env, phone, code) {
+  const r = await fetch(`https://graph.facebook.com/v21.0/${env.WA_PHONE_ID}/messages`, { method: 'POST', headers: { authorization: 'Bearer ' + env.WA_TOKEN, 'content-type': 'application/json' },
+    body: JSON.stringify({ messaging_product: 'whatsapp', to: intlOf(phone), type: 'template', template: { name: env.WA_TEMPLATE || 'vibez_code', language: { code: env.WA_LANG || 'ar' },
+      components: [{ type: 'body', parameters: [{ type: 'text', text: code }] }, { type: 'button', sub_type: 'url', index: '0', parameters: [{ type: 'text', text: code }] }] } }) });
+  return r.ok;
+}
+async function otp(req, env, db, uid, what) {
+  const ready = !!(env.WA_TOKEN && env.WA_PHONE_ID);
+  if (what === 'status') return json({ ready });
+  if (req.method !== 'POST') return no('method', 405);
+  if (!ready) return no('not_ready', 503);
+  await otpInit(db);
+  let b = {}; try { b = await req.json(); } catch { }
+  const phone = String(b.phone || '').replace(/[^0-9]/g, '').replace(/^9647/, '07');
+  if (!okIraqi(phone)) return no('bad_phone', 400);
+  const now = Date.now(), cur = await db.prepare('SELECT * FROM otp WHERE phone = ?').bind(phone).first();
+  if (what === 'send') {
+    if (cur && now - cur.sent < 60000) return no('too_many', 429);
+    const win = cur && now - cur.win < 3600000 ? cur.win : now, n = cur && cur.win === win ? cur.n + 1 : 1;
+    if (n > 5) return no('too_many', 429);
+    const a = new Uint32Array(1); crypto.getRandomValues(a); const code = String(a[0] % 1000000).padStart(6, '0');
+    await db.prepare('INSERT INTO otp (phone, h, exp, tries, sent, n, win) VALUES (?, ?, ?, 0, ?, ?, ?) ON CONFLICT(phone) DO UPDATE SET h = excluded.h, exp = excluded.exp, tries = 0, sent = excluded.sent, n = excluded.n, win = excluded.win')
+      .bind(phone, await sha(uid + ':' + phone + ':' + code), now + 600000, now, n, win).run();
+    if (!(await sendWhatsApp(env, phone, code))) return no('send_failed', 502);
+    return json({ ok: true });
+  }
+  if (what === 'verify') {
+    const code = String(b.code || '').replace(/[^0-9]/g, '');
+    if (!cur) return no('expired', 400);
+    if (cur.exp < now) return no('expired', 400);
+    if (cur.tries >= 5) return no('too_many', 429);
+    if ((await sha(uid + ':' + phone + ':' + code)) !== cur.h) { await db.prepare('UPDATE otp SET tries = tries + 1 WHERE phone = ?').bind(phone).run(); return no('wrong', 400); }
+    await db.batch([db.prepare('DELETE FROM otp WHERE phone = ?').bind(phone), db.prepare('INSERT INTO phones (uid, phone, t) VALUES (?, ?, ?) ON CONFLICT(uid) DO UPDATE SET phone = excluded.phone, t = excluded.t').bind(uid, phone, now)]);
+    return json({ ok: true });
+  }
+  return no('not found', 404);
+}
+async function verifiedPhone(db, uid) { try { await otpInit(db); const r = await db.prepare('SELECT phone FROM phones WHERE uid = ?').bind(uid).first(); return r ? r.phone : ''; } catch { return ''; } }
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -39,6 +86,7 @@ export default {
     const db = env.DATA; if (!db) return no('no database', 503);
     const uid = await uidOf(req.headers.get('x-vz-key')); if (!uid) return no('no key', 401);
     if (url.pathname === '/api/me') return json({ id: uid });
+    if (url.pathname.startsWith('/api/otp/')) return otp(req, env, db, uid, url.pathname.slice(9));
     if (url.pathname === '/api/doc') {
       const s = parts(url.searchParams.get('p')); if (!s || s.length % 2) return no('bad path', 400);
       const path = s.join('/');
@@ -48,7 +96,8 @@ export default {
         let data; try { data = JSON.parse(txt); } catch { return no('bad json', 400); }
         if (!data || typeof data !== 'object' || Array.isArray(data)) return no('bad data', 400);
         if (!(await canWrite(db, s, uid, data, false))) return no('not allowed');
-        await db.prepare('INSERT INTO docs (path, parent, data, t) VALUES (?, ?, ?, ?) ON CONFLICT(path) DO UPDATE SET data = excluded.data, t = excluded.t').bind(path, parentOf(s), txt, Date.now()).run();
+        if (s[0] === 'fams' && s[2] === 'm' && data.phoneV) { if (!data.phone || (await verifiedPhone(db, uid)) !== String(data.phone).replace(/[^0-9]/g, '').replace(/^9647/, '07')) { data.phoneV = false; } }
+        await db.prepare('INSERT INTO docs (path, parent, data, t) VALUES (?, ?, ?, ?) ON CONFLICT(path) DO UPDATE SET data = excluded.data, t = excluded.t').bind(path, parentOf(s), JSON.stringify(data), Date.now()).run();
         return json({ ok: true });
       }
       if (req.method === 'DELETE') {
