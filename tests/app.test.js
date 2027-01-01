@@ -48,7 +48,7 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   // free head of family
   const H = await open('head', 'أبو علي', 'أب');
   ok(!!qs(H,'#famBody [data-act="mkNew"]') && !!qs(H,'#famBody [data-act="haveCode"]'), 'V3 empty home offers create + code');
-  nav(H, 'offers'); ok(H.d.querySelectorAll('#offList .lock').length === 0 && /مجانية/.test(T(H, 'planPill')), 'offers are free for members, nothing locked');
+  nav(H, 'offers'); ok(H.d.querySelectorAll('#offList .lock').length === 0 && !H.d.getElementById('planPill'), 'offers are free for members, nothing locked');
   venue(H, 'v1'); ok(!qs(H, '#venueSheet [data-act="toPlans"]') && !!qs(H, '#venueSheet [data-act="redeem"]'), 'anyone can use an offer, no subscribe button');
   click(H.w, qs(H, '#venueSheet [data-act="close"]'));
   nav(H, 'me'); ok(!qs(H, '[data-plan]') && T(H, 'plans') === '', 'no member plans in the account page');

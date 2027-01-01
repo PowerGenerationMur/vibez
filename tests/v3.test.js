@@ -98,14 +98,14 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
   ok(N.d.getElementById('mGroup').classList.contains('on') && /أفراد العائلة/.test(T(N, 'grBody')) && /1 من 7/.test(T(N, 'grBody')) && !!qs(N, '#grBody [data-act="invite"]') && !!qs(N, '#grBody .sbar .sback'), 'group sheet: back button on top, members, limit, invite');
   click(N.w, qs(N, '[data-act="grClose"]'));
   // chat entry: one on home
-  ok(![...N.d.querySelectorAll('#v-home [data-chat]')].some(b => !b.closest('.next')) && !!qs(N, '#homeTop [data-act="dms"]') && !!qs(N, '#v-home #contacts .card') && N.d.getElementById('contacts').compareDocumentPosition(N.d.getElementById('nearBox')) & 4, 'home: private chats icon, contacts list before the offers');
+  ok(![...N.d.querySelectorAll('#v-home [data-chat]')].some(b => !b.closest('.next')) && !!qs(N, '#homeTop [data-act="dms"]') && !qs(N, '#v-home #contacts') && !qs(N, '#v-home #people') && !!qs(N, '#homeTop .stack[data-act="group"] .add'), 'home: private chats icon, no people or contacts cards, faces open the members page with a +');
   click(N.w, qs(N, '#famBody [data-act="newOut"]')); ok(N.d.querySelectorAll('#oHr option').length === 12 && !!qs(N, '#oAP [data-ap="pm"].on') && N.d.getElementById('oTime').value === '19:00', 'outing time picker is 12-hour (7 PM)'); click(N.w, qs(N, '#oAP [data-ap="am"]')); ok(N.d.getElementById('oTime').value === '07:00', 'AM switch works'); N.d.getElementById('mOut').classList.remove('on');
-  ok([...N.d.querySelectorAll('.modal')].filter(m => m.id !== 'mOnb' && m.id !== 'mOutDet' && m.id !== 'mGroup' && m.id !== 'mVenue' && m.id !== 'mEdm').every(m => m.querySelector('.sbar .sback')), 'every sheet has a back button at the top');
+  ok([...N.d.querySelectorAll('.modal')].filter(m => m.id !== 'mOnb' && m.id !== 'mAsk' && m.id !== 'mOutDet' && m.id !== 'mGroup' && m.id !== 'mVenue' && m.id !== 'mEdm').every(m => m.querySelector('.sbar .sback')), 'every sheet has a back button at the top');
   // offers page shows plan state
-  nav(N, 'offers'); ok(/كل العروض مجانية/.test(T(N, 'planPill')), 'offers page says offers are free');
+  nav(N, 'offers'); ok(!N.d.getElementById('planPill'), 'no free-offers line on offers');
   // account order: profile, plans, settings
   const meIds = [...N.d.querySelectorAll('#v-me > *')].map(e => e.id || (e.querySelector('h3') || {}).textContent);
-  ok(meIds[0] === 'حسابي' && meIds[1] === 'plans' && meIds[2] === 'الإعدادات', 'account order: profile, plan, settings: ' + meIds.slice(0, 3).join(','));
+  ok(meIds[0] === 'حسابي' && !!qs(N, '#v-me [data-act="settings"]') && !!qs(N, '#mSet #fLang') && !!qs(N, '#mSet #fNotif') && !!qs(N, '#mSet #fPhoneOn') && !qs(N, '#v-me #fLang'), 'account: profile first, settings moved to their own page');
   // friends tab
   click(N.w, qs(N, '#modeTabs button[data-m="friends"]')); await sleep(100); nav(N, 'home');
   ok(!!qs(N, '#famBody [data-act="mkNew"]') && /افتح شلتك/.test(RAW(N, 'famBody')), 'friends tab without a group: clear start card');
@@ -122,6 +122,28 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
   ok(/Explore/.test(qs(N, 'nav').textContent) && /All deals are free/.test(N.d.body.textContent), 'English covers Explore and the free deals line');
   ok(!/[\u0600-\u06FF]/.test(qs(N, 'nav').textContent) && !/[\u0600-\u06FF]/.test(qs(N, '#modeTabs').textContent), 'nav and fam/squad tabs fully English');
   ok(/Next outing|Suggest an outing/.test(RAW(N, 'famBody')) && /شلة الجمعة/.test(T(N, 'homeTop')), 'English covers the new home, group names untouched');
+  // v4: header, settings, developer page, avatar tile, swipes, intro
+  click(N.w, qs(N, '#fLang [data-lang="ar"]')); await sleep(50);
+  ok(/ڤايبز/.test(qs(N, 'header .hname').textContent) && !!qs(N, 'header [data-act="settings"]'), 'app name beside the logo and a settings button in the header');
+  click(N.w, qs(N, 'header [data-act="settings"]')); ok(N.d.getElementById('mSet').classList.contains('on') && /تفعيل الإشعارات/.test(T(N, 'mSet')) && /تفعيل صوت النغمة للتطبيق/.test(T(N, 'mSet')) && /إظهار رقم هاتفي/.test(T(N, 'mSet')), 'settings page with the new names');
+  click(N.w, qs(N, '#mSet [data-act="dev"]')); ok(N.d.getElementById('mDev').classList.contains('on') && N.d.querySelectorAll('#stars button').length === 5, 'developer page with five stars');
+  click(N.w, qs(N, '#stars [data-star="4"]')); await sleep(50); ok(N.d.querySelectorAll('#stars button.on').length === 4 && /شكراً/.test(T(N, 'rateNote')), 'rating fills four stars and thanks');
+  click(N.w, qs(N, '#mDev [data-act="policy"]')); ok(N.d.getElementById('mPol').classList.contains('on') && /موقعك/.test(T(N, 'mPol')), 'privacy policy opens');
+  ['mPol','mDev','mSet'].forEach(id => N.d.getElementById(id).classList.remove('on'));
+  ok(!!qs(N, '#v-me .avtile[data-act="pickAv"]'), 'avatar is a tile beside the photo button');
+  ok(!N.d.getElementById('intro') || N.d.getElementById('intro').classList.contains('out'), 'intro is gone after a moment');
+  // swipes on the next outing
+  nav(N, 'home'); await sleep(50); click(N.w, qs(N, '#modeTabs button[data-m="family"]')); await sleep(100); nav(N, 'home'); await sleep(50);
+  const nx4 = qs(N, "#famBody .out.next");
+  if (nx4) {
+    const oid = nx4.dataset.open;
+    N.w.vzSwipe(nx4, "r"); ok(N.d.getElementById('mAsk').classList.contains('on') && /المرة الجاية/.test(T(N, 'mAsk')), 'swipe right asks before next time');
+    click(N.w, N.d.getElementById('askYes')); await sleep(300);
+    N.w.vzSwipe(qs(N, '[data-open="'+oid+'"][data-swl]')|| nx4, 'l'); await sleep(300);
+    ok(/رفعت إيدك/.test(T(N, 'toast')), 'swipe left raises your hand');
+    N.w.vzSwipe(qs(N, '[data-open="'+oid+'"][data-hold]')|| nx4, 'h'); ok(N.d.getElementById('mAsk').classList.contains('on') && /تحذف الطلعة/.test(T(N, 'mAsk')), 'long press asks before deleting');
+    N.d.getElementById('mAsk').classList.remove('on');
+  } else ok(false, 'a next outing to swipe');
   const all = [N.errors].flat(); ok(all.length === 0, 'no script errors ' + all.join(' | '));
   console.log(fails ? 'FAILED ' + fails : 'ALL PASSED'); process.exit(fails ? 1 : 0);
 })().catch(e => { console.log('CRASH', e); process.exit(1); });
