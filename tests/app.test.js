@@ -95,9 +95,10 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   nav(SON, 'offers'); ok(SON.d.querySelectorAll('#offList .lock').length === 16, 'pending member still locked');
   venue(SON, 'v3'); ok(/موافقة رب الأسرة/.test(T(SON, 'venueSheet')), 'pending member told head must approve');
   click(SON.w, qs(SON, '#venueSheet [data-act="close"]'));
+  { const sg = SON.d.getElementById('grBody').textContent; ok(/ينتظرون موافقة أبو علي/.test(sg) && !/تأكد/.test(sg) && !qs(SON, '#grBody [data-ap]'), 'other members see who must accept, with no accept button'); }
   nav(H, 'fam'); await sleep(50);
   const fb = T(H, 'famBody');
-  ok(/بانتظار موافقة/.test(fb) && /يگول إنه ابن/.test(fb) && /تأكد منه قبل الموافقة/.test(fb), 'head sees requests with their relation');
+  ok(/ينتظرون موافقتك/.test(fb) && /يگول إنه ابن/.test(fb) && /تأكد إنه من أهلك/.test(fb) && /قبول/.test(fb), 'head sees requests with their relation and an accept button');
   click(H.w, qs(H, '[data-ap="son"]')); click(H.w, qs(H, '[data-ap="wife"]')); await sleep(300);
   ok(/3 من 7 معتمدين/.test(T(H, 'famBody')), '3 approved');
   nav(SON, 'offers'); await sleep(50);

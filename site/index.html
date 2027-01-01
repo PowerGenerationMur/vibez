@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="68ee6560a545";</script>
+<script>window.VZ_VERSION="1cbb72a84d92";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -3199,11 +3199,12 @@ function drawGroup() {
     h += '<div class="card"><div class="row"><h3 style="flex:1;margin:0">أفراد العائلة</h3><span class="badge'+(FAM.plan ? '' : ' wait')+'">'+(FAM.plan ? 'الباقة شغالة' : 'بدون باقة')+'</span></div><div class="mut" style="margin:6px 0">'+ap.length+' من 7 معتمدين.</div>';
     ap.forEach(m => { h += '<div class="mem">'+avatar(m)+'<div class="n">'+esc(m.name)+(m.id === ME ? ' (إنت)' : '')+'<small>'+esc(m.id === FAM.owner ? 'رب الأسرة' : (m.rel || ''))+'</small></div>'+callBtn(m)+(head && m.id !== ME ? '<button class="btn ghost" style="min-height:38px;padding:0 12px" data-edm="'+esc(m.id)+'">تعديل</button>' : '')+'</div>'; });
     if (pe.length) {
-      h += '<div class="mut" style="margin-top:10px">بانتظار موافقة رب الأسرة</div>';
-      pe.forEach(m => { const c = '';
-        const hint = m.phoneV ? 'رقمه مؤكد: '+esc(m.phone || '') : 'تأكد منه قبل الموافقة';
-        h += '<div class="mem">'+avatar(m)+'<div class="n">'+esc(m.name)+'<small>يگول إنه '+esc(m.rel || 'من العائلة')+'<br><span class="'+(m.phoneV ? 'ok' : '')+'">'+hint+'</span></small></div>'+
-          (head ? '<button class="btn palm" style="min-height:38px;padding:0 12px" data-ap="'+esc(m.id)+'">موافقة</button><button class="btn ghost" style="min-height:38px;padding:0 10px" data-edm="'+esc(m.id)+'">تعديل</button><button class="btn ghost" style="min-height:38px;padding:0 10px" data-rm="'+esc(m.id)+'">رفض</button>' : '<span class="badge wait">بالانتظار</span>')+'</div>'; });
+      const hd = MEM.find(x => x.id === FAM.owner), hdName = hd ? hd.name : 'رب الأسرة';
+      h += '<div class="mut" style="margin-top:10px">'+(head ? 'ينتظرون موافقتك' : 'ينتظرون موافقة '+esc(hdName)+'، رب الأسرة')+'</div>';
+      pe.forEach(m => {
+        const hint = head ? (m.phoneV ? 'رقمه مؤكد: '+esc(m.phone || '') : 'تأكد إنه من أهلك قبل القبول') : 'ينتظر موافقة '+esc(hdName);
+        h += '<div class="mem">'+avatar(m)+'<div class="n">'+esc(m.name)+'<small>يگول إنه '+esc(m.rel || 'من العائلة')+'<br><span class="'+(head && m.phoneV ? 'ok' : '')+'">'+hint+'</span></small></div>'+
+          (head ? '<button class="btn palm" style="min-height:38px;padding:0 12px" data-ap="'+esc(m.id)+'">قبول</button><button class="btn ghost" style="min-height:38px;padding:0 10px" data-edm="'+esc(m.id)+'">تعديل</button><button class="btn ghost" style="min-height:38px;padding:0 10px" data-rm="'+esc(m.id)+'">رفض</button>' : '')+'</div>'; });
     }
     h += '</div>';
   } else {
@@ -3947,7 +3948,7 @@ const EN = {
 'تم تأكيد رقمك.':'Your number is confirmed.',
 'الرمز غلط، تأكد منه.':'Wrong code, check it.',
 'الرمز 6 أرقام.':'The code is 6 digits.',
-'تأكد منه قبل الموافقة':'Check before approving',
+'تأكد إنه من أهلك قبل القبول':'Check they are family before accepting','قبول':'Accept','ينتظرون موافقتك':'Waiting for you to accept',
 'يگول إنه ':'Says they are ',
 'محادثاتك':'Your chats',
 'خاصة بينك وبين كل شخص':'Private, one to one',
