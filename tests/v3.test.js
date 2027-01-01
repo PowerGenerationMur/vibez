@@ -64,6 +64,21 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
   await new Promise(r => setTimeout(r, 30)); ok(N.d.documentElement.classList.contains('lock'), 'page behind is frozen while a sheet is open');
   click(N.w, qs(N, '[data-act="odClose"]')); ok(!N.d.getElementById('mOutDet').classList.contains('on'), 'details close');
   await new Promise(r => setTimeout(r, 30)); ok(!N.d.documentElement.classList.contains('lock'), 'page unfrozen after closing');
+  { const w8 = ms => new Promise(r => setTimeout(r, ms));
+    // refresh keeps the cards: the last known group shows at once and updates in place
+    await w8(600); const gk = Object.keys(N.w.localStorage).find(k => k.startsWith('vibez.gc.'));
+    ok(!!gk, 'last group data kept on the phone');
+    N.w.watchFam(); ok(/شواية/.test(N.d.getElementById('famBody').textContent) && !/جاري التحميل/.test(N.d.getElementById('famBody').textContent), 'reopening shows the cards at once, no blank');
+    await w8(300);
+    // back goes one level: outing details, then home; tabs go back to home
+    click(N.w, qs(N, '#famBody .next')); await w8(80);
+    ok(N.d.getElementById('mOutDet').classList.contains('on') && N.w.history.state && N.w.history.state.vz === 1, 'an open page owns one back step');
+    N.w.history.back(); await w8(120);
+    ok(!N.d.getElementById('mOutDet').classList.contains('on'), 'back closes the open page, not the app');
+    nav(N, 'offers'); await w8(80); N.w.history.back(); await w8(120);
+    ok(qs(N, 'nav button[data-v="home"]').classList.contains('on'), 'back from another tab goes home');
+    await w8(80); ok(!(N.w.history.state && N.w.history.state.vz), 'on home no extra back step, so back leaves the app as usual');
+  }
   // second outing goes to the list
   click(N.w, qs(N, '#famBody [data-act="newOut"]'));
   N.d.getElementById('oPlace').value = 'بيت جدو'; N.d.getElementById('oPlace').dispatchEvent(new N.w.Event('input'));

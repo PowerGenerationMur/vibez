@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="b57cbbe235d9";</script>
+<script>window.VZ_VERSION="3a97d71d9982";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -358,7 +358,19 @@ main.swap{}
 .modal{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(20,8,6,.42)}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes sheetIn{from{transform:translateY(28px)}to{transform:none}}
-@media (prefers-reduced-motion:reduce){section.on.slide,main.swap,.modal.on,.modal.on .sheet{animation:none}}
+/* gentle page moves: only the new page moves, once, with a smooth ease-out and no bounce; the page behind stays still */
+section.on.slide{animation:tabIn .3s cubic-bezier(.22,.8,.24,1)}
+@keyframes tabIn{from{transform:translateX(calc(var(--pin,0) * .22));opacity:.35}to{transform:none;opacity:1}}
+.modal.on{animation:dimIn .22s ease-out}
+@keyframes dimIn{from{background:rgba(20,8,6,0)}}
+.modal.on .sheet{animation:sheetUp .3s cubic-bezier(.22,.8,.24,1)}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+#mDM.on .sheet,#mChat.on .sheet{animation:pageIn .3s cubic-bezier(.22,.8,.24,1)}
+@keyframes pageIn{from{transform:translateX(-100%);box-shadow:8px 0 24px rgba(0,0,0,.18)}to{transform:none;box-shadow:8px 0 24px rgba(0,0,0,0)}}
+:root[lang=en] #mDM.on .sheet,:root[lang=en] #mChat.on .sheet{animation-name:pageInL}
+@keyframes pageInL{from{transform:translateX(100%);box-shadow:-8px 0 24px rgba(0,0,0,.18)}to{transform:none;box-shadow:-8px 0 24px rgba(0,0,0,0)}}
+#mOnb.on .sheet,#mStart.on .sheet{animation:none}
+@media (prefers-reduced-motion:reduce){section.on.slide,main.swap,.modal.on,.modal.on .sheet{animation:none!important}}
 /* fixed top: header and the family / friends tabs never move */
 header{position:sticky!important;top:0;z-index:7;background:var(--bg)}
 .mtabs{top:var(--hh,70px)!important;z-index:6}
@@ -412,7 +424,10 @@ body:not([data-mode=friends]) #famSw{display:none}
 .gbar{display:flex;align-items:center;gap:10px;margin:8px 0 4px;padding:10px 12px;border-radius:22px;background:var(--card);border:1.5px solid var(--edge);box-shadow:3px 4px 0 var(--edge2)}
 .gbar .gt{flex:1;min-width:0}
 .gbar .gt small{display:block;color:var(--mut);font-size:calc(10.5px * var(--fs,1))}
-.gbar .gt b{display:block;font-size:calc(14.5px * var(--fs,1));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gbar .gt b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:calc(13.5px * var(--fs,1));line-height:1.3;word-break:break-word}
+.gbar .gt b.lg{font-size:calc(12.5px * var(--fs,1))}
+:root.android .gbar .gt b{font-size:calc(12.5px * var(--fs,1))}
+:root.android .gbar .gt b.lg{font-size:calc(11.5px * var(--fs,1))}
 .stack{display:flex;flex-direction:row-reverse}
 .stack .av{width:30px;height:30px;font-size:calc(10px * var(--fs,1));margin-inline-start:-8px;box-shadow:0 0 0 2px var(--card)}
 .stack .more{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-size:calc(10px * var(--fs,1));margin-inline-start:-8px;box-shadow:0 0 0 2px var(--card)}
@@ -2462,7 +2477,29 @@ let FAM = null, MEM = null, OUT = null, RED = null, CHAT = null, unsubs = [];
 let seenMe = '', busy = {}, noteSince = Date.now(), outSeen = null, qrOn = false, myLoc = null, dMax = 0, invChecked = '', myInv = null, draftPic = {};
 const CODE_CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const mkCode = () => Array.from({length:6}, () => CODE_CH[Math.floor(Math.random()*CODE_CH.length)]).join('');
-let myMem = null;
+let myMem = null, myMemCached = false;
+/* last known group data per group, so a refresh or reopening shows the cards at once and updates them in place */
+const gcKey = code => 'vibez.gc.' + code;
+let gcTimer = null;
+function saveGC() {
+  clearTimeout(gcTimer);
+  gcTimer = setTimeout(() => { try {
+    if (!S.fam || FAM === null || MEM === null) return;
+    const j = JSON.stringify({fam: FAM, mem: Object.keys(MEMRAW).map(id => [id, MEMRAW[id]]), out: OUT || [], red: RED || [], t: Date.now()});
+    if (j.length < 1500000) localStorage.setItem(gcKey(S.fam.code), j);
+  } catch(e) {} }, 400);
+}
+function dropGC(code) { try { localStorage.removeItem(gcKey(code)); } catch(e) {} }
+function memFrom(id, data) { const x = Object.assign({id}, data); if (x.nick) { x.own = x.name; x.name = x.nick; } return x; }
+function loadGC(code) {
+  try {
+    const c = JSON.parse(localStorage.getItem(gcKey(code)) || 'null'); if (!c || !c.fam || !Array.isArray(c.mem)) return false;
+    FAM = c.fam; MEMRAW = {}; MEM = c.mem.map(([id, d]) => { MEMRAW[id] = d; return memFrom(id, d); });
+    OUT = (c.out || []).sort((a, b) => a.when - b.when); RED = c.red || [];
+    const me = MEM.find(m => m.id === ME); if (me) { myMem = stripId(me); myMemCached = true; }
+    return true;
+  } catch(e) { return false; }
+}
 const stripId = o => { const x = Object.assign({}, o); delete x.id; return x; };
 const famGroup = () => (S.groups || []).find(g => g.kind !== 'friends') || null;
 const frGroups = () => (S.groups || []).filter(g => g.kind === 'friends');
@@ -2764,15 +2801,16 @@ function watchFam() {
   unsubs.forEach(u => { try { u(); } catch(e) {} }); unsubs = []; FAM = MEM = OUT = RED = CHAT = null; myMem = null; noteSince = Date.now(); outSeen = null; seenMe = '';
   if (!DB || !S.fam) return;
   const code = S.fam.code, base = 'fams/'+code;
+  if (loadGC(code)) render();
   const t = setTimeout(() => { if (MEM === null) { MEM = []; OUT = OUT || []; RED = RED || []; render(); } }, 10000);
   const famRef = DB.doc(base);
-  const onFam = s => { if (s.exists && S.fam && S.fam.code === code) { FAM = s.data(); S.fam.kind = FAM.kind === 'friends' ? 'friends' : 'family'; } render(); };
+  const onFam = s => { if (s.exists && S.fam && S.fam.code === code) { FAM = s.data(); S.fam.kind = FAM.kind === 'friends' ? 'friends' : 'family'; saveGC(); } render(); };
   if (typeof famRef.onSnapshot === 'function') unsubs.push(famRef.onSnapshot(onFam, () => {}));
   else { famRef.get().then(onFam).catch(() => {}); const iv = setInterval(() => famRef.get().then(onFam).catch(() => {}), 15000); unsubs.push(() => clearInterval(iv)); }
-  unsubs.push(DB.collection(base+'/m').onSnapshot(s => { clearTimeout(t); MEMRAW = {}; MEM = s.docs.map(d => { const x = Object.assign({id: d.id}, d.data()); MEMRAW[d.id] = d.data(); if (x.nick) { x.own = x.name; x.name = x.nick; } return x; }); const me = MEM.find(m => m.id === ME); if (me) seenMe = code; else if (seenMe === code && S.fam && S.fam.code === code) return kicked(code); if (me && !myMem) myMem = stripId(me); if (me && FAM && FAM.kind === 'friends' && S.plan?.type === 'friends' && me.plan !== 'friends') writeMe({plan: 'friends'}); else if (me && me.plan === 'friends' && S.plan?.type !== 'friends') writeMe({plan: null}); else if (me && ((me.phone || '') !== ((S.profile?.phoneOn && S.profile?.phone) || '') || (me.photo || '') !== (okPhoto(S.profile?.photo) ? S.profile.photo : '') || (me.av || '') !== (okEmo(S.profile?.av) ? S.profile.av : ''))) writeMe({}); render(); }, () => { MEM = []; render(); }));
-  unsubs.push(DB.collection(base+'/o').onSnapshot(s => { OUT = s.docs.map(d => Object.assign({id: d.id}, d.data())).sort((a,b) => a.when - b.when); logOuts(); outNotes(OUT); render(); }, () => { OUT = []; render(); }));
+  unsubs.push(DB.collection(base+'/m').onSnapshot(s => { clearTimeout(t); MEMRAW = {}; MEM = s.docs.map(d => { MEMRAW[d.id] = d.data(); return memFrom(d.id, d.data()); }); saveGC(); const me = MEM.find(m => m.id === ME); if (me) seenMe = code; else if (seenMe === code && S.fam && S.fam.code === code) return kicked(code); if (me && (!myMem || myMemCached)) { myMem = stripId(me); myMemCached = false; } if (me && FAM && FAM.kind === 'friends' && S.plan?.type === 'friends' && me.plan !== 'friends') writeMe({plan: 'friends'}); else if (me && me.plan === 'friends' && S.plan?.type !== 'friends') writeMe({plan: null}); else if (me && ((me.phone || '') !== ((S.profile?.phoneOn && S.profile?.phone) || '') || (me.photo || '') !== (okPhoto(S.profile?.photo) ? S.profile.photo : '') || (me.av || '') !== (okEmo(S.profile?.av) ? S.profile.av : ''))) writeMe({}); render(); }, () => { MEM = []; render(); }));
+  unsubs.push(DB.collection(base+'/o').onSnapshot(s => { OUT = s.docs.map(d => Object.assign({id: d.id}, d.data())).sort((a,b) => a.when - b.when); saveGC(); logOuts(); outNotes(OUT); render(); }, () => { OUT = []; render(); }));
   unsubs.push(DB.collection(base+'/c').onSnapshot(s => { CHAT = s.docs.map(d => Object.assign({id: d.id}, d.data())).filter(m => m && m.text).sort((a,b) => (a.t||0) - (b.t||0)).slice(-300); chatNotes(CHAT); render(); if (chatO !== null) drawChat(); }, () => { CHAT = []; }));
-  unsubs.push(DB.collection(base+'/u').onSnapshot(s => { RED = s.docs.map(d => Object.assign({id: d.id}, d.data())); render(); }, () => { RED = []; render(); }));
+  unsubs.push(DB.collection(base+'/u').onSnapshot(s => { RED = s.docs.map(d => Object.assign({id: d.id}, d.data())); saveGC(); render(); }, () => { RED = []; render(); }));
 }
 let newKind = 'family';
 async function createFam(name, full) {
@@ -2834,7 +2872,7 @@ $('jGo').onclick = async () => {
 function kicked(code) {
   const g = (S.groups || []).find(x => x.code === code);
   unsubs.forEach(u => { try { u(); } catch(e) {} }); unsubs = [];
-  S.groups = (S.groups || []).filter(x => x.code !== code); S.fam = null; FAM = MEM = OUT = RED = CHAT = null; myMem = null; seenMe = '';
+  dropGC(code); S.groups = (S.groups || []).filter(x => x.code !== code); S.fam = null; FAM = MEM = OUT = RED = CHAT = null; myMem = null; seenMe = '';
   if (watchId !== null) { try { navigator.geolocation.clearWatch(watchId); } catch(e) {} watchId = null; shareUntil = 0; }
   syncActive(); save(); if (S.fam) watchFam(); render();
   notify('ڤايبز', (g && g.kind === 'friends' ? 'صاحب الشلة' : 'رب الأسرة')+' شال عضويتك من '+(g ? g.name : 'المجموعة')+'.');
@@ -2850,6 +2888,7 @@ function leaveFam() {
   stopShare();
   if (DB && ME && S.fam) DB.doc('fams/'+S.fam.code+'/m/'+ME).delete().catch(() => {});
   const gone = S.fam ? S.fam.code : null;
+  if (gone) dropGC(gone);
   S.groups = (S.groups || []).filter(g => g.code !== gone);
   if (S.plan?.type === 'friends' && !frGroups().length) S.plan = null;
   unsubs.forEach(u => { try { u(); } catch(e) {} }); unsubs = []; S.fam = null; FAM = MEM = OUT = RED = CHAT = null; myMem = null;
@@ -2999,7 +3038,7 @@ function renderHome() {
   const t = $('homeTop'); if (!t) return;
   if (!S.fam) { t.innerHTML = '<div class="hello">'+esc(hi)+'<small>'+(S.mode === 'friends' ? 'شلتك هنا، ترتبون طلعاتكم وتوفّرون سوا.' : 'عائلتك هنا، ترتبون طلعاتكم وتوفّرون سوا.')+'</small></div>'; return; }
   const ms = (MEM || []), shown = ms.slice(0, 4), n = dmUnread();
-  t.innerHTML = '<div class="gbar"><div class="gt"><small>'+esc(hi)+'</small><b>'+esc(S.fam.name)+'</b></div>'+
+  t.innerHTML = '<div class="gbar"><div class="gt"><small>'+esc(hi)+'</small><b'+(String(S.fam.name).length > 16 ? ' class="lg"' : '')+'>'+esc(S.fam.name)+'</b></div>'+
     '<div class="stack">'+shown.map(m => avatar(m, true)).join('')+(ms.length > 4 ? '<span class="more">+'+(ms.length - 4)+'</span>' : '')+'</div>'+
     '<button class="ib gchat" data-act="dms" aria-label="محادثاتك">'+chatSvg+(n ? '<span class="unread">'+n+'</span>' : '')+'</button>'+
     '<button class="ib" data-act="group" aria-label="'+(isFamily() ? 'العائلة' : 'الشلة')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M2 20c.5-4 3-6 6-6s5.5 2 6 6M14 15c3 0 5.5 1.5 6 5"/></svg></button></div>';
@@ -3212,7 +3251,7 @@ function show(v) {
     void nw.offsetWidth; nw.classList.add('slide');
     clearTimeout(outT); outT = setTimeout(() => { old.classList.remove('out'); old.style.top = ''; nw.classList.remove('slide'); }, 240);
   }
-  view = v; document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === 'v-'+v)); document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); window.scrollTo(0,0); render(); }
+  view = v; if (typeof syncBack === 'function') syncBack(); document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === 'v-'+v)); document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); window.scrollTo(0,0); render(); }
 let tt = null;
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3400); }
 async function copy(text, ok) {
@@ -3478,7 +3517,67 @@ function syncLock() {
   else if (!any && h.classList.contains('lock')) { h.classList.remove('lock'); document.body.style.top = ''; window.scrollTo(0, lockY); }
   fitVV();
 }
-if (typeof MutationObserver === 'function') { const mo = new MutationObserver(syncLock); document.querySelectorAll('.modal').forEach(m => mo.observe(m, {attributes: true, attributeFilter: ['class']})); }
+/* ---------- back: Android's back gesture/button and an edge swipe on iPhone go back one level, and from home leave the app ----------
+   every open page (sheet, chat, tab other than home) owns one history entry, so the system back closes it instead of leaving the app */
+const NOBACK = new Set(['mOnb', 'mStart']);
+var layerOrder = [], backIgnore = 0, backTimer = null;
+const openLayers = () => layerOrder.filter(id => { const m = $(id); return m && m.classList.contains('on'); });
+const wantDepth = () => openLayers().length + (view !== 'home' ? 1 : 0);
+const haveDepth = () => (history.state && history.state.vz) || 0;
+function trackLayers() {
+  document.querySelectorAll('.modal').forEach(m => { if (NOBACK.has(m.id)) return; const on = m.classList.contains('on'), i = layerOrder.indexOf(m.id);
+    if (on && i < 0) layerOrder.push(m.id); else if (!on && i >= 0) layerOrder.splice(i, 1); });
+  syncBack();
+}
+function syncBack() {
+  clearTimeout(backTimer);
+  backTimer = setTimeout(() => {
+    if (backIgnore) return;
+    const want = wantDepth(); let have = haveDepth();
+    try {
+      if (want > have) { while (have < want) { have++; history.pushState({vz: have}, ''); } }
+      else if (want < have) { backIgnore++; history.go(want - have); }
+    } catch(e) {}
+  }, 30);
+}
+function backStep() {
+  const top = openLayers().slice(-1)[0];
+  if (top) { const m = $(top), b = m.querySelector('.sbar .sback') || m.querySelector('[data-close]'); if (b) b.click(); else m.classList.remove('on'); if (m.classList.contains('on')) m.classList.remove('on'); return true; }
+  if (view !== 'home') { show('home'); return true; }
+  return false;
+}
+window.addEventListener('popstate', () => {
+  if (backIgnore) { backIgnore--; syncBack(); return; }
+  let steps = Math.max(1, wantDepth() - haveDepth());
+  while (steps-- > 0 && backStep()) {}
+  syncBack();
+});
+/* iPhone home-screen app has no back gesture of its own: drag the page from either edge to go back */
+if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add('android');
+var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+(function edgeSwipe() {
+  if (!IOS) return;
+  let sx = 0, sy = 0, el = null, dir = 0, live = false;
+  const target = () => { const top = openLayers().slice(-1)[0]; return top ? $(top).querySelector('.sheet') : (view !== 'home' ? document.querySelector('section.on') : null); };
+  document.addEventListener('touchstart', e => {
+    const t = e.touches[0]; if (!t || e.touches.length > 1) return; const w = window.innerWidth;
+    dir = t.clientX < 24 ? 1 : (t.clientX > w - 24 ? -1 : 0); if (!dir) return;
+    el = target(); if (!el) { dir = 0; return; } sx = t.clientX; sy = t.clientY; live = false;
+  }, {passive: true});
+  document.addEventListener('touchmove', e => {
+    if (!dir || !el) return; const t = e.touches[0], dx = (t.clientX - sx) * dir, dy = Math.abs(t.clientY - sy);
+    if (!live) { if (dy > 14 && dy > dx) { dir = 0; return; } if (dx < 10) return; live = true; }
+    e.preventDefault(); el.style.transition = 'none'; el.style.transform = 'translateX(' + (Math.max(0, dx) * dir) + 'px)';
+  }, {passive: false});
+  document.addEventListener('touchend', e => {
+    if (!dir || !el) return; const t = e.changedTouches[0], dx = (t.clientX - sx) * dir, node = el; dir = 0; el = null;
+    if (!live) return;
+    if (dx > Math.min(110, window.innerWidth * .28)) { node.style.transition = 'transform .14s ease-out'; node.style.transform = 'translateX(' + (100 * Math.sign(t.clientX - sx)) + '%)';
+      setTimeout(() => { node.style.transition = ''; node.style.transform = ''; if (haveDepth() > 0) history.back(); else backStep(); }, 140); }
+    else { node.style.transition = 'transform .16s ease-out'; node.style.transform = ''; setTimeout(() => { node.style.transition = ''; }, 170); }
+  });
+})();
+if (typeof MutationObserver === 'function') { const mo = new MutationObserver(() => { syncLock(); trackLayers(); }); document.querySelectorAll('.modal').forEach(m => mo.observe(m, {attributes: true, attributeFilter: ['class']})); }
 function fitHead() { const h = document.querySelector('header'); if (h) document.documentElement.style.setProperty('--hh', Math.round(h.getBoundingClientRect().height)+'px'); }
 window.addEventListener('resize', fitHead); setTimeout(fitHead, 0); setTimeout(fitHead, 600);
 if (window.visualViewport) { visualViewport.addEventListener('resize', fitVV); visualViewport.addEventListener('scroll', fitVV); } window.addEventListener('resize', fitVV); fitVV();
