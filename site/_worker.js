@@ -82,7 +82,13 @@ async function verifiedPhone(db, uid) { try { await otpInit(db); const r = await
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
-    if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
+    if (!url.pathname.startsWith('/api/')) {
+      const r = await env.ASSETS.fetch(req), p = url.pathname;
+      if (p === '/' || p.endsWith('.html') || p === '/version.json' || p === '/sw.js' || p === '/manifest.webmanifest') {
+        const h = new Headers(r.headers); h.set('cache-control', p === '/version.json' ? 'no-store' : 'no-cache, must-revalidate'); return new Response(r.body, { status: r.status, headers: h });
+      }
+      return r;
+    }
     const db = env.DATA; if (!db) return no('no database', 503);
     const uid = await uidOf(req.headers.get('x-vz-key')); if (!uid) return no('no key', 401);
     if (url.pathname === '/api/me') return json({ id: uid });

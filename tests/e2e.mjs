@@ -6,7 +6,8 @@ sq.exec('CREATE TABLE docs (path TEXT PRIMARY KEY, parent TEXT NOT NULL, data TE
 const D1 = { batch: async list => { const out = []; for (const st of list) out.push(await st.run()); return out; }, prepare: sql => { let args = []; const st = sq.prepare(sql); return { bind(...a) { args = a; return this; }, first: async () => st.get(...args) || null, run: async () => st.run(...args), all: async () => ({ results: st.all(...args) }) }; } };
 const worker = (await import('../site/_worker.js')).default;
 const html = fs.readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
-const env = { DATA: D1, ASSETS: { fetch: async () => new Response(html, { headers: { 'content-type': 'text/html' } }) } };
+const VER = (html.match(/VZ_VERSION="([0-9a-f]+)"/) || [])[1]; let newVer = false;
+const env = { DATA: D1, ASSETS: { fetch: async rq => new URL(rq.url).pathname === '/version.json' ? new Response(JSON.stringify({ v: newVer ? 'fresh123' : VER }), { headers: { 'content-type': 'application/json' } }) : new Response(html, { headers: { 'content-type': 'text/html' } }) } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 async function open(name) {
@@ -75,5 +76,12 @@ ok(Array.isArray(lst.docs) && lst.docs.length === 0, 'a stranger\'s inbox is emp
   ok((await post('send', { phone: '12345' })).j.error === 'bad_phone', 'only Iraqi numbers');
   globalThis.fetch = realFetch;
 }
+// a new deploy reaches the phone: while typing, a one-tap update bar shows
+newVer = true; S.d.getElementById('chIn').value = 'أكتب…'; S.w.dispatchEvent(new S.w.Event('focus')); await sleep(300);
+ok(S.d.getElementById('updBar').classList.contains('on'), 'new version found: update bar shows while typing (no lost text)');
+const vr = await worker.fetch(new Request('https://x/version.json'), env);
+ok(vr.headers.get('cache-control') === 'no-store', 'version file is never cached');
+const hr = await worker.fetch(new Request('https://x/'), env);
+ok(/no-cache/.test(hr.headers.get('cache-control') || ''), 'the page is always checked for a newer copy');
 ok(H.errors.length === 0 && S.errors.length === 0, 'no script errors ' + H.errors.concat(S.errors).join('|'));
 console.log(fails ? 'FAILED ' + fails : 'ALL PASSED'); process.exit(fails ? 1 : 0);

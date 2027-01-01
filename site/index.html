@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
+<script>window.VZ_VERSION="006ee8ef9619";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -503,6 +504,8 @@ html[lang=en] .sbar .sback::before{content:"‹"}
 .tpick select{width:auto;min-width:64px;font-size:16px;padding:8px}
 .tpick .ap{margin:0}
 .phst{margin-top:6px;font-size:calc(11px * var(--fs,1));display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.updbar{position:fixed;inset-inline:12px;top:calc(8px + env(safe-area-inset-top));z-index:40;display:none;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:var(--palm);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.2);font-weight:600}
+.updbar.on{display:flex}.updbar span{flex:1}.updbar button{background:#fff;color:var(--palm);border-radius:12px;min-height:34px;padding:0 14px;font-weight:700}
 </style>
 </head>
 <body>
@@ -669,6 +672,7 @@ html[lang=en] .sbar .sback::before{content:"‹"}
   <button class="btn w" id="jGo" style="margin-top:16px">أرسل الطلب</button>
 </div></div>
 <div class="toast" id="toast"></div>
+<div class="updbar" id="updBar"><span>تحديث جديد لڤايبز جاهز</span><button data-act="doUpdate">حدّث</button></div>
 <div class="modal" id="mStart"><div class="sheet">
   <h3>شلون تحب تبدأ؟</h3>
   <div class="mut">تگدر تغيّر أو تضيف بعدين من التابين فوگ.</div>
@@ -3333,6 +3337,7 @@ document.addEventListener('click', e => {
   else if (a === 'chatClose') { $('mChat').classList.remove('on'); const wasDM = chatDM; chatO = null; chatDM = null; closeDMSub(); $('chIn').blur(); render(); if (wasDM) openDMs(); }
   else if (a === 'dms') openDMs();
   else if (a === 'otpStart') otpStart();
+  else if (a === 'doUpdate') applyUpdate();
   else if (a === 'testTone') { unlockAudio(); const was = S.sound; S.sound = true; vibezTone(); S.sound = was; }
   else if (a === 'otpGo') otpVerify();
   else if (a === 'otpAgain') otpSend();
@@ -3548,6 +3553,26 @@ function vibezTone() {
 }
 let swReg = null;
 if ('serviceWorker' in navigator && window.VZ_STANDALONE) navigator.serviceWorker.register('/sw.js').then(r => { swReg = r; }).catch(() => {});
+/* updates reach phones by themselves: check for a new version on open, on return and every few minutes */
+let updPending = false;
+function busyTyping() {
+  const a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) return true;
+  if ($('chIn') && $('chIn').value.trim()) return true;
+  return !!document.querySelector('.modal.on:not(#mDM)') || $('redeem').classList.contains('on');
+}
+function applyUpdate() { try { if (S) save(); } catch(e) {} location.reload(); }
+async function checkUpdate() {
+  if (!window.VZ_STANDALONE || !window.VZ_VERSION || updPending) return;
+  try {
+    const r = await fetch('/version.json?t=' + Date.now(), {cache: 'no-store'}); if (!r.ok) return;
+    const v = (await r.json()).v; if (!v || v === window.VZ_VERSION) return;
+    if (swReg && swReg.update) swReg.update().catch(() => {});
+    if (!busyTyping()) return applyUpdate();
+    updPending = true; $('updBar').classList.add('on');
+  } catch(e) {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
+window.addEventListener('focus', checkUpdate); setInterval(checkUpdate, 5 * 60000); setTimeout(checkUpdate, 4000);
 function appBadge() {}
 let bnAct = null;
 $('banner').onclick = () => { $('banner').classList.remove('on'); const f = bnAct; bnAct = null; if (f) f(); else if (S.fam) show('home'); };
@@ -3668,6 +3693,7 @@ async function shareInvite() {
 
 /* ---------- English ---------- */
 const EN = {
+'تحديث جديد لڤايبز جاهز':'A new Vibez update is ready','حدّث':'Update',
 'نغمة ڤايبز':'Vibez tone',
 'للدعوات والانضمام والرسائل':'For invites, joins and messages',
 'اسمعها':'Play',
@@ -3840,7 +3866,7 @@ const EN = {
 'طلعاتكم أحلى، والعروض بنص السعر':'Better outings, offers at half price',
 'دردشة':'Chat','اكتب رسالة…':'Write a message…'
 };
-const EN_EXACT = new Set(['تأكيد','أهلك','شلتك','ناسك','جديد','اتصال','العرض','الدعوة','البداية',' د','سينما','مسبح','وكالة','متنزه','احذفها','هسه','قريباً','عائلة','شلة','بعدها','رجوع','افتح','انضم','ادعو','بعدين','صوّت','رافع إيدي','عندي رمز','الإعدادات','اسم العائلة','اسم الشلة']);
+const EN_EXACT = new Set(['حدّث','تأكيد','أهلك','شلتك','ناسك','جديد','اتصال','العرض','الدعوة','البداية',' د','سينما','مسبح','وكالة','متنزه','احذفها','هسه','قريباً','عائلة','شلة','بعدها','رجوع','افتح','انضم','ادعو','بعدين','صوّت','رافع إيدي','عندي رمز','الإعدادات','اسم العائلة','اسم الشلة']);
 const ENP = Object.keys(EN).filter(k => k.length >= 5 && !EN_EXACT.has(k)).sort((a, b) => b.length - a.length);
 const orig = new WeakMap(), origAttr = new WeakMap();
 function trText(t) { const k = t.trim(); if (!k) return t; if (EN[k]) return t.replace(k, EN[k]); let r = t; ENP.forEach(p => { if (r.includes(p)) r = r.split(p).join(EN[p]); }); return r; }
