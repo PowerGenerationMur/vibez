@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="b3578dc8d62f";</script>
+<script>window.VZ_VERSION="597083aa7e8c";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -367,15 +367,16 @@ main.swap{}
 @keyframes sheetIn{from{transform:translateY(28px)}to{transform:none}}
 /* gentle page moves: only the new page moves, once, with a smooth ease-out and no bounce; the page behind stays still */
 section.on.slide{animation:tabIn .3s cubic-bezier(.22,.8,.24,1)}
-@keyframes tabIn{from{transform:translateX(calc(var(--pin,0) * .22));opacity:.35}to{transform:none;opacity:1}}
-.modal.on{animation:dimIn .22s ease-out}
-@keyframes dimIn{from{background:rgba(20,8,6,0)}}
+@keyframes tabIn{from{transform:translateX(calc(var(--pin,0) * .12));opacity:.4;filter:blur(6px)}to{transform:none;opacity:1;filter:blur(0)}}
+.modal.on{animation:dimIn .28s ease-out;-webkit-backdrop-filter:blur(3px)!important;backdrop-filter:blur(3px)!important}
+@keyframes dimIn{from{background:rgba(20,8,6,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}}
 .modal.on .sheet{animation:sheetUp .3s cubic-bezier(.22,.8,.24,1)}
-@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes sheetUp{from{transform:translateY(60%);opacity:.5;filter:blur(5px)}to{transform:none;opacity:1;filter:blur(0)}}
 #mDM.on .sheet,#mChat.on .sheet{animation:pageIn .3s cubic-bezier(.22,.8,.24,1)}
-@keyframes pageIn{from{transform:translateX(-100%);box-shadow:8px 0 24px rgba(0,0,0,.18)}to{transform:none;box-shadow:8px 0 24px rgba(0,0,0,0)}}
+#mDM,#mChat{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@keyframes pageIn{from{transform:translateX(-40%);opacity:.4;filter:blur(6px);box-shadow:8px 0 24px rgba(0,0,0,.18)}to{transform:none;opacity:1;filter:blur(0);box-shadow:8px 0 24px rgba(0,0,0,0)}}
 :root[lang=en] #mDM.on .sheet,:root[lang=en] #mChat.on .sheet{animation-name:pageInL}
-@keyframes pageInL{from{transform:translateX(100%);box-shadow:-8px 0 24px rgba(0,0,0,.18)}to{transform:none;box-shadow:-8px 0 24px rgba(0,0,0,0)}}
+@keyframes pageInL{from{transform:translateX(40%);opacity:.4;filter:blur(6px);box-shadow:-8px 0 24px rgba(0,0,0,.18)}to{transform:none;opacity:1;filter:blur(0);box-shadow:-8px 0 24px rgba(0,0,0,0)}}
 #mOnb.on .sheet,#mStart.on .sheet{animation:none}
 @media (prefers-reduced-motion:reduce){section.on.slide,main.swap,.modal.on,.modal.on .sheet{animation:none!important}}
 /* fixed top: header and the family / friends tabs never move */
