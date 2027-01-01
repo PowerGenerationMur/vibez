@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="88d276a21551";</script>
+<script>window.VZ_VERSION="eea292878b70";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -656,6 +656,18 @@ header .hset{width:40px;height:40px;border-radius:14px}
 .popask .btn.danger{background:#c23b3b;border-color:#c23b3b;color:#fff}
 #odBody .sbar .stt{min-width:0}#odBody .sbar .stt b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #odBody .sbar .sdanger{white-space:nowrap}
+
+.hs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px;margin:0 -2px;-webkit-overflow-scrolling:touch}
+.hs::-webkit-scrollbar{display:none}
+.hs button,.hs .datechip{flex:none;border:1.5px solid var(--edge);border-radius:14px;padding:0 14px;min-height:44px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;white-space:nowrap;font-size:calc(12.5px * var(--fs,1));position:relative}
+.hs button small{font-size:calc(11px * var(--fs,1));color:var(--mut);line-height:1}
+.hs button.on,.hs .datechip.on{background:var(--red);background-image:var(--btnGrad);color:#fff;border-color:var(--red)}
+.hs button.on small{color:rgba(255,255,255,.85)}
+.hs button.add{border-style:dashed;color:var(--red)}.hs button.add.on{color:#fff}
+#exDays button{min-width:62px;min-height:52px}
+.datechip{cursor:pointer;min-height:52px!important}
+.datechip input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;margin:0;padding:0;border:0}
+.opts.mins{margin-top:4px}.opts.mins button{min-width:56px;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -739,11 +751,14 @@ header .hset{width:40px;height:40px;border-radius:14px}
   <h3>طلعة مفتوحة للكل</h3>
   
   <label>شنو نوعها؟</label><div class="opts" id="exType"></div>
-  <label for="exTitle">اسم الطلعة</label><input id="exTitle" maxlength="40" placeholder="مثلاً: بادل الجمعة العصر" autocomplete="off">
-  <label for="exPlaceSel">وين؟</label><select id="exPlaceSel"></select>
+  <label>اسم الطلعة</label><div class="hs" id="exNames"></div>
+  <input id="exTitle" maxlength="40" placeholder="اكتب اسم الطلعة" autocomplete="off" style="margin-top:8px" hidden>
+  <label>وين؟</label><div class="hs" id="exPlaceChips"></div><select id="exPlaceSel" hidden></select>
   <input id="exPlace" maxlength="40" placeholder="اكتب اسم المكان الجديد" autocomplete="off" style="margin-top:8px" hidden>
-  <label for="exDate">شوكت؟</label><input id="exDate" type="date">
-  <div class="tpick" dir="rtl"><select id="exHr" aria-label="الساعة"></select><span>:</span><select id="exMn" aria-label="الدقيقة"></select><div class="opts ap" id="exAP"><button type="button" data-xap="am">صباحاً</button><button type="button" data-xap="pm" class="on">مساءً</button></div></div>
+  <label>شوكت؟</label><div class="hs" id="exDays"></div><input id="exDate" type="date" hidden>
+  <div class="hs" id="exHours" style="margin-top:8px"></div>
+  <div class="opts mins" id="exMins"></div>
+  <div class="tpick" hidden><select id="exHr"></select><select id="exMn"></select><div id="exAP"><button type="button" data-xap="am">صباحاً</button><button type="button" data-xap="pm" class="on">مساءً</button></div></div>
   <label>كم شخص تحتاجون، وياك؟</label><div class="opts" id="exMax"></div>
   <label for="exNote">ملاحظة (اختياري)</label><input id="exNote" maxlength="120" placeholder="مثلاً: نقسم الحجز بيناتنا" autocomplete="off">
   <button class="btn w" id="exGo" style="margin-top:16px">انشرها</button>
@@ -3189,9 +3204,13 @@ function cancelPlan(type) {
 const EXT = [['padel','بادل','🎾'],['football','طوبة','⚽'],['other','غيرها','✨'],['escape','Escape Room','🔐']];
 const exKind = t => EXT.some(x => x[0] === t) ? t : 'other'; // older outings (تجمع عائلي) count as غيرها
 const exT = k => EXT.find(x => x[0] === k) || [k, 'طلعة', '✨'];
-let EXP = [];
-const exPlaces = () => { const seen = new Set(), out = []; [...EXP, ...(EX || []).map(x => x.place), ...V.map(v => v.n)].forEach(n => { n = norm(n); if (n && !seen.has(n)) { seen.add(n); out.push(n); } }); return out; };
-const slugOf = t => { let h = 0; for (const c of String(t)) h = (h * 31 + c.codePointAt(0)) >>> 0; return 'p' + h.toString(36); };
+let EXP = [], EXN = [];
+/* near-identical names count as one: same letters once hamza, taa marbuta, alif maqsura, tatweel, marks and spaces are set aside */
+const nkey = t => String(t || '').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[\s\-_.،,]+/g, '');
+const uniq = list => { const seen = new Set(), out = []; list.forEach(n => { n = norm(n); const k = nkey(n); if (n && k && !seen.has(k)) { seen.add(k); out.push(n); } }); return out; };
+const exPlaces = () => uniq([...EXP, ...(EX || []).map(x => x.place), ...V.map(v => v.n)]);
+const exNames = () => uniq([...EXN, ...(EX || []).map(x => x.title)]);
+const slugOf = t => { let h = 0; for (const c of nkey(t)) h = (h * 31 + c.codePointAt(0)) >>> 0; return 'p' + h.toString(36); };
 const isoDay = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 let EX = null, exUnsub = null, exCat = 'all', exType = 'padel', exMaxN = 10, exTitleTouched = false;
 /* the family tab and the shilla tab each have their own Explore list */
@@ -3226,24 +3245,54 @@ function exCard(x) {
 function openEx() {
   if (!DB || !ME) return toast('اكتشف يشتغل بالنسخة الكاملة.');
   exType = 'padel'; exMaxN = 10; exTitleTouched = false;
-  $('exTitle').value = ''; $('exPlace').value = ''; $('exPlace').hidden = true; $('exNote').value = '';
+  $('exTitle').value = ''; $('exTitle').hidden = true; exNameSel = ''; $('exPlace').value = ''; $('exPlace').hidden = true; $('exNote').value = '';
   const td = new Date(), last = new Date(); last.setDate(last.getDate() + 60);
   $('exDate').min = isoDay(td); $('exDate').max = isoDay(last); $('exDate').value = isoDay(td);
+  drawExNames(); DB.collection('exn').get().then(sn => { EXN = sn.docs.map(d => d.data().n).filter(Boolean); if ($('mEx').classList.contains('on')) drawExNames(); }).catch(() => {});
   drawExPlaces(); DB.collection('exp').get().then(sn => { EXP = sn.docs.map(d => d.data().n).filter(Boolean); if ($('mEx').classList.contains('on')) drawExPlaces(); }).catch(() => {});
   $('exHr').innerHTML = [1,2,3,4,5,6,7,8,9,10,11,12].map(h => '<option value="'+h+'"'+(h === 7 ? ' selected' : '')+'>'+h+'</option>').join('');
   $('exMn').innerHTML = [0,15,30,45].map(m => '<option value="'+m+'">'+String(m).padStart(2, '0')+'</option>').join('');
   [...$('exAP').children].forEach(b => b.classList.toggle('on', b.dataset.xap === 'pm'));
-  drawExOpts(); $('mEx').classList.add('on');
+  drawExOpts(); drawExWhen(); $('mEx').classList.add('on');
 }
 function drawExOpts() {
   $('exType').innerHTML = EXT.map(([k, n, e]) => '<button type="button" data-ext="'+k+'" class="'+(exType === k ? 'on' : '')+'">'+e+' '+n+'</button>').join('');
   $('exMax').innerHTML = [4,6,8,10,12,15].map(k => '<button type="button" data-exm="'+k+'" class="'+(exMaxN === k ? 'on' : '')+'">'+k+'</button>').join('');
   if (!exTitleTouched) $('exTitle').placeholder = exT(exType)[1] + ' ويانا';
+  if ($('exNames')) drawExNames();
+}
+/* وين and شوكت as taps: place chips with a new-place chip, day chips with a calendar chip, hour chips and quarter-hour chips */
+const AR_H = h => h === 24 ? '12 بالليل' : h === 12 ? '12 الظهر' : (h % 12)+' '+(h < 12 ? 'ص' : 'م');
+function exSetTime(h24, mm) {
+  const pm = h24 >= 12 && h24 !== 24 ? true : h24 === 24, h12 = h24 === 24 ? 12 : (h24 % 12 || 12);
+  $('exHr').value = String(h24 === 12 ? 12 : h12); $('exMn').value = String(mm);
+  [...$('exAP').children].forEach(b => b.classList.toggle('on', b.dataset.xap === (h24 === 12 ? 'am' : (pm ? 'pm' : 'am'))));
+}
+function exCurH() { const h = +$('exHr').value, pm = $('exAP').querySelector('.on')?.dataset.xap === 'pm'; return hr24(h, pm); }
+function drawExWhen() {
+  const td = new Date(), cur = $('exDate').value; let h = '', inList = false;
+  for (let i = 0; i < 7; i++) { const d = new Date(td); d.setDate(td.getDate() + i); const v = isoDay(d), on = v === cur; if (on) inList = true;
+    h += '<button type="button" data-exday="'+v+'" class="'+(on ? 'on' : '')+'"><b>'+(i === 0 ? 'اليوم' : i === 1 ? 'باچر' : DAYS[d.getDay()])+'</b><small>'+d.getDate()+'/'+(d.getMonth() + 1)+'</small></button>'; }
+  const other = !inList && cur ? cur.split('-').map(Number) : null;
+  h += '<label class="datechip'+(other ? ' on' : '')+'"><b>📅 '+(other ? other[2]+'/'+other[1] : 'تاريخ ثاني')+'</b><input type="date" id="exDatePick" min="'+$('exDate').min+'" max="'+$('exDate').max+'" value="'+esc(cur)+'" aria-label="تاريخ ثاني"></label>';
+  $('exDays').innerHTML = h;
+  $('exDatePick').onchange = e => { if (e.target.value) { $('exDate').value = e.target.value; drawExWhen(); } };
+  const ch = exCurH(), cm = +$('exMn').value;
+  $('exHours').innerHTML = [9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24].map(x => '<button type="button" data-exh="'+x+'" class="'+(x === ch ? 'on' : '')+'">'+AR_H(x)+'</button>').join('');
+  $('exMins').innerHTML = [0,15,30,45].map(m => '<button type="button" data-exmn="'+m+'" class="'+(m === cm ? 'on' : '')+'">:'+String(m).padStart(2, '0')+'</button>').join('');
+  const hb = $('exHours').querySelector('.on'); if (hb && hb.scrollIntoView) try { hb.scrollIntoView({block: 'nearest', inline: 'center'}); } catch(e) {}
+}
+let exNameSel = '';
+function drawExNames() {
+  const auto = exT(exType)[1] + ' ويانا', v = exNameSel || auto, list = uniq([auto, ...exNames()]).slice(0, 20);
+  $('exNames').innerHTML = list.map(n => '<button type="button" data-exnm="'+esc(n)+'" class="'+(n === v ? 'on' : '')+'">'+esc(n)+'</button>').join('')+'<button type="button" data-exnm="__new" class="add'+(v === '__new' ? ' on' : '')+'">+ اسم جديد</button>';
 }
 function drawExPlaces() {
   const cur = $('exPlaceSel').value;
   $('exPlaceSel').innerHTML = '<option value="">اختار المكان</option>'+exPlaces().map(n => '<option'+(n === cur ? ' selected' : '')+'>'+esc(n)+'</option>').join('')+'<option value="__new">+ مكان جديد</option>';
   if (cur === '__new') $('exPlaceSel').value = '__new';
+  const v = $('exPlaceSel').value;
+  $('exPlaceChips').innerHTML = exPlaces().slice(0, 20).map(n => '<button type="button" data-expl="'+esc(n)+'" class="'+(n === v ? 'on' : '')+'">'+esc(n)+'</button>').join('')+'<button type="button" data-expl="__new" class="add'+(v === '__new' ? ' on' : '')+'">+ مكان جديد</button>';
 }
 $('exPlaceSel').onchange = () => { const nw = $('exPlaceSel').value === '__new'; $('exPlace').hidden = !nw; if (nw) setTimeout(() => $('exPlace').focus(), 30); };
 $('mEx').addEventListener('click', e => {
@@ -3251,6 +3300,11 @@ $('mEx').addEventListener('click', e => {
   if (b.dataset.ext) { exType = b.dataset.ext; drawExOpts(); }
   else if (b.dataset.exm) { exMaxN = +b.dataset.exm; drawExOpts(); }
   else if (b.dataset.xap) [...$('exAP').children].forEach(x => x.classList.toggle('on', x === b));
+  else if (b.dataset.exnm) { exNameSel = b.dataset.exnm; const nw = exNameSel === '__new'; $('exTitle').hidden = !nw; $('exTitle').value = nw ? '' : exNameSel; exTitleTouched = true; if (nw) setTimeout(() => $('exTitle').focus(), 30); drawExNames(); }
+  else if (b.dataset.expl) { $('exPlaceSel').value = b.dataset.expl; $('exPlaceSel').onchange(); drawExPlaces(); }
+  else if (b.dataset.exday) { $('exDate').value = b.dataset.exday; drawExWhen(); }
+  else if (b.dataset.exh) { exSetTime(+b.dataset.exh, +$('exMn').value); drawExWhen(); }
+  else if (b.dataset.exmn) { $('exMn').value = b.dataset.exmn; drawExWhen(); }
 });
 $('exTitle').addEventListener('input', () => { exTitleTouched = true; });
 let exBusy = false;
@@ -3264,7 +3318,8 @@ async function exCheck(d) {
 $('exGo').onclick = async () => {
   if (exBusy) return;
   const sel = $('exPlaceSel').value, isNew = sel === '__new';
-  const title = norm($('exTitle').value) || norm($('exTitle').placeholder), place = isNew ? norm($('exPlace').value) : norm(sel), note = norm($('exNote').value);
+  if (exNameSel === '__new' && !norm($('exTitle').value)) { $('exTitle').focus(); return toast('اكتب اسم الطلعة.'); }
+  const title = norm($('exTitle').value) || (exNameSel && exNameSel !== '__new' ? exNameSel : exT(exType)[1] + ' ويانا'), place = isNew ? norm($('exPlace').value) : norm(sel), note = norm($('exNote').value);
   if (!place) { if (isNew) $('exPlace').focus(); return toast(isNew ? 'اكتب اسم المكان.' : 'اختار المكان.'); }
   const h = +$('exHr').value, m = +$('exMn').value, pm = $('exAP').querySelector('.on')?.dataset.xap === 'pm';
   const dv = ($('exDate').value || isoDay(new Date())).split('-').map(Number);
@@ -3280,7 +3335,8 @@ $('exGo').onclick = async () => {
     await finishJoin(code, fam, {});
     await DB.doc('fams/'+code+'/o/'+oid).set({place: title.slice(0, 40), venue: null, when, meet: {n: place}, by: ME, byName: S.profile?.name || '', t: Date.now(), note});
     await vote(oid, 'y');
-    if (!exPlaces().includes(place)) { EXP.unshift(place); DB.doc('exp/'+slugOf(place)).set({n: place, t: Date.now()}).catch(() => {}); }
+    if (!exPlaces().some(n => nkey(n) === nkey(place))) { EXP.unshift(place); DB.doc('exp/'+slugOf(place)).set({n: place, t: Date.now()}).catch(() => {}); }
+    if (!exNames().some(n => nkey(n) === nkey(title))) { EXN.unshift(title); DB.doc('exn/'+slugOf(title)).set({n: title.slice(0, 40), t: Date.now()}).catch(() => {}); }
     await DB.doc(col+'/'+id).set({by: ME, byName: S.profile?.name || '', title: title.slice(0, 40), type: exType, place, when, max: exMaxN, code, oid, note, t: Date.now()});
     $('mEx').classList.remove('on'); EX = null; watchEx(false);
     toast('نشرناها باكتشف. كل واحد يطلب ينضم يوصلك إشعار، وإنت تقبله أو ترفضه.'); show('home');
@@ -5182,7 +5238,14 @@ const EN = {
 'إلى أقصى حد يسمح به القانون، لا يكون التطبيق أو مالكوه أو ممثلوه القانونيون مسؤولين عن أي أضرار مباشرة أو غير مباشرة أو عرضية أو تبعية تنشأ عن استخدام التطبيق أو تعذّر استخدامه.':'To the fullest extent permitted by law, Vibez, its owners and its legal representatives are not liable for any direct, indirect, incidental or consequential damages arising from the use of, or inability to use, the app.',
 'يلتزم المستخدم بتعويض التطبيق ومالكيه وممثليه القانونيين وإبراء ذمتهم من أي مطالبة أو دعوى أو خسارة أو مصاريف، بما فيها أتعاب المحاماة، تنشأ عن استخدامه للتطبيق أو مخالفته لهذه الشروط أو لحقوق الغير.':'Users agree to indemnify and hold harmless Vibez, its owners and its legal representatives from any claim, action, loss or expense, including legal fees, arising from their use of the app or their breach of these terms or of anyone\'s rights.',
 'يحق للتطبيق تعديل هذه السياسة والشروط في أي وقت، ويُعدّ استمرار المستخدم في استخدام التطبيق بعد التعديل قبولاً بها.':'Vibez may change this policy and these terms at any time. Continuing to use the app after a change means accepting it.',
-'تخضع هذه الشروط وتُفسَّر وفقاً للقوانين النافذة في جمهورية العراق، وتختص المحاكم العراقية بالنظر في أي نزاع يتعلق بها.':'These terms are governed by and construed under the laws in force in the Republic of Iraq, and Iraqi courts have jurisdiction over any dispute relating to them.'
+'تخضع هذه الشروط وتُفسَّر وفقاً للقوانين النافذة في جمهورية العراق، وتختص المحاكم العراقية بالنظر في أي نزاع يتعلق بها.':'These terms are governed by and construed under the laws in force in the Republic of Iraq, and Iraqi courts have jurisdiction over any dispute relating to them.',
+'+ اسم جديد':'+ New name',
+'اكتب اسم الطلعة':'Type the outing name',
+'اكتب اسم الطلعة.':'Type the outing name.',
+'تاريخ ثاني':'Other date',
+'📅 تاريخ ثاني':'📅 Other date',
+'12 بالليل':'12 AM',
+'12 الظهر':'12 PM'
 };
 const EN_EXACT = new Set(['التعويض','النزاعات','غيرها','رقمك','موقعك','الخصوصية','الإشعارات','شنو نحفظ','تمسح حسابك','الإعدادات','الاسم','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت','كافيه','بعدها','الرئيسية','العروض','الدردشة','التفاصيل','المنطقة','المجموعة','مجموعة','الشلة','العائلة','اكتشف','مطعم','صديقة','مغادرة','تعديل','مدينة ألعاب','حدّث','تأكيد','أهلك','شلتك','ناسك','جديد','اتصال','العرض','الدعوة','البداية',' د','سينما','مسبح','وكالة','متنزه','احذفها','هسه','قريباً','عائلة','شلة','بعدها','رجوع','افتح','انضم','ادعو','بعدين','صوّت','رافع إيدي','عندي رمز','الإعدادات','اسم العائلة','اسم الشلة']);
 const ENP = Object.keys(EN).filter(k => k.length >= 5 && !EN_EXACT.has(k)).sort((a, b) => b.length - a.length);
@@ -5193,7 +5256,7 @@ function trText(t) {
   let r = t;
   if (EN[k]) r = t.replace(k, EN[k]); else ENP.forEach(p => { if (r.includes(p)) r = r.split(p).join(EN[p]); });
   // times, distances and the odd short word that sits inside a longer line
-  r = r.replace(/(\d{1,2}:\d{2}) بالليل/g, '$1 AM').replace(/(\d{1,2}:\d{2}(?::\d{2})?) ?ص(?![\u0600-\u06FF])/g, '$1 AM').replace(/(\d{1,2}:\d{2}(?::\d{2})?) ?م(?![\u0600-\u06FF])/g, '$1 PM')
+  r = r.replace(/(\d{1,2}:\d{2}) بالليل/g, '$1 AM').replace(/^(\s*)(\d{1,2}) ص(\s*)$/, '$1$2 AM$3').replace(/^(\s*)(\d{1,2}) م(\s*)$/, '$1$2 PM$3').replace(/(\d{1,2}:\d{2}(?::\d{2})?) ?ص(?![\u0600-\u06FF])/g, '$1 AM').replace(/(\d{1,2}:\d{2}(?::\d{2})?) ?م(?![\u0600-\u06FF])/g, '$1 PM')
        .replace(/(\d[\d.,]*) كم(?![\u0600-\u06FF])/g, '$1 km').replace(/(\d[\d.,]*) م(?![\u0600-\u06FF])/g, '$1 m')
        .replace(/ منك(?![\u0600-\u06FF])/g, ' from you').replace(/\(من /g, '(from ')
        .replace(/(^|\s)(الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت|اليوم|باچر)(?= \d)/g, (x, a, d) => a + ENDAY[d])

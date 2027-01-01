@@ -27,7 +27,7 @@ async function okCount(db, code, fam) {
 }
 const inPair = (pair, uid) => { const p = String(pair).split('_'); return p.length === 2 && p[0] < p[1] && p.includes(uid); };
 function canRead(s, uid) { if (s[0] === 'dm') return inPair(s[1], uid); return s[0] !== 'data' || s[2] === uid; }
-function canList(s, uid) { if (s[0] === 'ex' || s[0] === 'exf' || s[0] === 'exp') return s.length === 1; if (s[0] === 'dm') return s.length === 1 || (s.length === 3 && s[2] === 'c' && inPair(s[1], uid)); return s.length === 3 && s[0] === 'fams' && ['m', 'o', 'u', 'c'].includes(s[2]); }
+function canList(s, uid) { if (s[0] === 'ex' || s[0] === 'exf' || s[0] === 'exp' || s[0] === 'exn') return s.length === 1; if (s[0] === 'dm') return s.length === 1 || (s.length === 3 && s[2] === 'c' && inPair(s[1], uid)); return s.length === 3 && s[0] === 'fams' && ['m', 'o', 'u', 'c'].includes(s[2]); }
 /* chat messages: the sender may edit or delete their own message for 15 minutes after it reached the server */
 const EDIT_MS = 15 * 60 * 1000, HEAD_EDIT = new Set(['nick', 'rel', 'relH']);
 function msgOk(cur, data, uid, del) {
@@ -43,7 +43,8 @@ async function canWrite(db, s, uid, data, del) {
   if (a === 'invites') return s.length === 2 && !del;
   if (a === 'exr') { if (s.length !== 2 || del || !data || data.by !== uid || typeof data.ex !== 'string' || b !== data.ex + '_' + uid || (await row(db, s.join('/')))) return false;
     const x = (await row(db, 'ex/' + data.ex)) || (await row(db, 'exf/' + data.ex)); return !!x && x.by !== uid; }
-  if (a === 'exp') return s.length === 2 && !del && !!data && typeof data.n === 'string' && data.n.trim().length > 1 && data.n.length <= 40 && !(await row(db, s.join('/')));
+  /* exp: shared place names, exn: shared outing names. Anyone adds one, nobody changes or removes it, and no links or phone numbers */
+  if (a === 'exp' || a === 'exn') return s.length === 2 && !del && !!data && typeof data.n === 'string' && data.n.trim().length > 1 && data.n.length <= 40 && !/https?:|www\.|\.(com|net|org|iq|me|io)\b|@|\d{7,}/i.test(data.n.replace(/[\s-]/g, '')) && !(await row(db, s.join('/')));
   if (a === 'ex' || a === 'exf') { /* public outings (ex: shilla tab, exf: family tab) on the Explore tab: anyone proposes, only the proposer changes or removes theirs */
     if (s.length !== 2) return false;
     const cur = await row(db, s.join('/'));
@@ -231,7 +232,7 @@ export default {
     if (url.pathname === '/api/col' && req.method === 'GET') {
       const s = parts(url.searchParams.get('c')); if (!s || !canList(s, uid)) return no('not allowed');
       if (s[0] === 'fams' && !(await inside(db, s[1], uid, s[2] === 'm'))) return no('members only');
-      if (s[0] === 'exp') { const rs = (await db.prepare("SELECT data FROM docs WHERE parent = 'exp' ORDER BY t DESC LIMIT 300").all()).results || []; return json({ docs: rs.map((x, i) => ({ id: String(i), data: JSON.parse(x.data) })) }); }
+      if (s[0] === 'exp' || s[0] === 'exn') { const rs = (await db.prepare("SELECT data FROM docs WHERE parent = ? ORDER BY t DESC LIMIT 300").bind(s[0]).all()).results || []; return json({ docs: rs.map((x, i) => ({ id: String(i), data: JSON.parse(x.data) })) }); }
       if (s[0] === 'ex' || s[0] === 'exf') {
         const now = Date.now(), rs = (await db.prepare("SELECT path, data FROM docs WHERE parent = ? ORDER BY t DESC LIMIT 200").bind(s[0]).all()).results || [], out = [];
         const blk = ((await row(db, `data/users/${uid}/block`)) || {}).ids || {};

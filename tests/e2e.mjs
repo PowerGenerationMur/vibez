@@ -175,6 +175,9 @@ ok(/no-cache/.test(hr.headers.get('cache-control') || ''), 'the page is always c
   ok(H.d.getElementById('mEx').classList.contains('on') && H.d.querySelectorAll('#exType button').length === 4 && /غيرها/.test(H.d.getElementById('exType').textContent) && !/إيفنت|تجمع/.test(H.d.getElementById('exType').textContent), 'propose sheet: four kinds with other, no family gathering');
   ok(H.d.getElementById('exPlaceSel').tagName === 'SELECT' && H.d.querySelectorAll('#exPlaceSel option').length > 3 && H.d.getElementById('exDate').type === 'date', 'place is a list, day is a date field');
   ok([...H.d.querySelectorAll('#exHr option')].map(o => o.value).join(',') === '1,2,3,4,5,6,7,8,9,10,11,12', 'hours run 1 to 12');
+  ok(H.d.querySelectorAll('#exPlaceChips button').length > 3 && !!H.d.querySelector('#exPlaceChips [data-expl="__new"]') && H.d.querySelectorAll('#exDays button').length === 7 && !!H.d.querySelector('#exDays .datechip input[type="date"]') && /12 بالليل/.test(H.d.getElementById('exHours').textContent) && !!H.d.querySelector('#exNames [data-exnm="__new"]'), 'place, name, day and hour are chips to tap, with new-place, new-name and other-date');
+  H.click(H.d.querySelector('#exHours [data-exh="24"]')); ok(H.d.getElementById('exHr').value === '12' && H.d.querySelector('#exAP .on').dataset.xap === 'pm' && H.d.querySelector('#exHours [data-exh="24"]').classList.contains('on'), '12 at night chip sets 12 مساء');
+  H.click(H.d.querySelector('#exHours [data-exh="19"]'));
   const sel = H.d.getElementById('exPlaceSel'); sel.value = '__new'; sel.dispatchEvent(new H.w.Event('change', { bubbles: true }));
   ok(!H.d.getElementById('exPlace').hidden, 'new place: a box to type it');
   H.click(H.d.querySelector('#exType [data-ext="padel"]')); H.d.getElementById('exTitle').value = 'بادل الجمعة'; H.d.getElementById('exPlace').value = 'ملعب المنصور';
@@ -183,6 +186,8 @@ ok(/no-cache/.test(hr.headers.get('cache-control') || ''), 'the page is always c
   const exr = sq.prepare("SELECT path, data FROM docs WHERE parent IN ('ex','exf')").get(); const ex = exr && JSON.parse(exr.data);
   ok(!!ex && ex.title === 'بادل الجمعة' && ex.max === 4 && new Date(ex.when).getDate() === tm.getDate(), 'published on explore, on the chosen date');
   ok(sq.prepare("SELECT count(*) n FROM docs WHERE parent = 'exp'").get().n === 1, 'the new place joins the list for everyone');
+  ok(sq.prepare("SELECT count(*) n FROM docs WHERE parent = 'exn'").get().n === 1, 'the new outing name joins the name list for everyone');
+  ok(await call(kH, 'PUT', 'exn/zz1', JSON.stringify({ n: 'www.spam.com', t: 1 })) === 403 && await call(kH, 'PUT', 'exn/zz2', JSON.stringify({ n: 'كلموني 07701234567', t: 1 })) === 403, 'no links or phone numbers in shared names');
   const fam = () => JSON.parse(sq.prepare('SELECT data FROM docs WHERE path = ?').get('fams/' + ex.code).data);
   ok(fam().owner === hid && fam().cap === 4 && fam().ex, 'a shilla named after it, the proposer is its چبير');
   // a request from the other phone
