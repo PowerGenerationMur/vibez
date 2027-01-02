@@ -328,10 +328,13 @@ ok(/no-cache/.test(hr.headers.get('cache-control') || ''), 'the page is always c
   ok(H.d.getElementById('mEx').classList.contains('on') && H.d.querySelectorAll('#exType button').length === 4 && /غيرها/.test(H.d.getElementById('exType').textContent) && !/إيفنت|تجمع/.test(H.d.getElementById('exType').textContent), 'propose sheet: four kinds with other, no family gathering');
   ok(H.d.getElementById('exPlaceSel').tagName === 'SELECT' && H.d.querySelectorAll('#exPlaceSel option').length > 3 && H.d.getElementById('exDate').type === 'date', 'place is a list, day is a date field');
   ok([...H.d.querySelectorAll('#exHr option')].map(o => o.value).join(',') === '1,2,3,4,5,6,7,8,9,10,11,12', 'hours run 1 to 12');
-  ok(H.d.querySelectorAll('#exPlaceChips button').length > 3 && !!H.d.querySelector('#exPlaceChips [data-expl="__new"]') && H.d.querySelectorAll('#exDays button').length === 7 && !!H.d.querySelector('#exDays .datechip input[type="date"]') && /12 بالليل/.test(H.d.getElementById('exHours').textContent) && !!H.d.querySelector('#exNames [data-exnm="__new"]'), 'place, name, day and hour are chips to tap, with new-place, new-name and other-date');
-  H.click(H.d.querySelector('#exHours [data-exh="24"]')); ok(H.d.getElementById('exHr').value === '12' && H.d.querySelector('#exAP .on').dataset.xap === 'pm' && H.d.querySelector('#exHours [data-exh="24"]').classList.contains('on'), '12 at night chip sets 12 مساء');
-  H.click(H.d.querySelector('#exHours [data-exh="19"]'));
-  const sel = H.d.getElementById('exPlaceSel'); sel.value = '__new'; sel.dispatchEvent(new H.w.Event('change', { bubbles: true }));
+  ok(H.d.getElementById('exNameSel').tagName === 'SELECT' && H.d.querySelectorAll('#exNameSel option').length >= 1 && !!H.d.querySelector('[data-exadd="name"]') && !!H.d.querySelector('[data-exadd="place"]') && !H.d.querySelector('#exPlaceSel option[value="__new"]'), 'name and place are lists, each with a + beside it');
+  ok(!!H.d.querySelector('.when2 .calt input[type="date"]') && !!H.d.querySelector('.when2 .clockt input[type="time"]') && /[0-9]/.test(H.d.getElementById('exDNum').textContent) && !!H.d.querySelector('#exClock circle') && /[صم]/.test(H.d.getElementById('exTimeT').textContent), 'when: a calendar tile and a clock tile');
+  { const tp = H.d.getElementById('exTimePick'); tp.value = '00:30'; tp.dispatchEvent(new H.w.Event('change', { bubbles: true }));
+    ok(H.d.getElementById('exHr').value === '12' && H.d.querySelector('#exAP .on').dataset.xap === 'pm' && H.d.getElementById('exMn').value === '30' && /12:30 ص/.test(H.d.getElementById('exTimeT').textContent), 'midnight on the clock sets 12:30 at night');
+    tp.value = '19:00'; tp.dispatchEvent(new H.w.Event('change', { bubbles: true })); ok(/7:00 م/.test(H.d.getElementById('exTimeT').textContent), 'clock shows 7:00 م'); }
+  H.click(H.d.querySelector('[data-exadd="name"]')); ok(!H.d.getElementById('exTitle').hidden, 'new name: + opens a box to type it');
+  H.click(H.d.querySelector('[data-exadd="place"]'));
   ok(!H.d.getElementById('exPlace').hidden, 'new place: a box to type it');
   H.click(H.d.querySelector('#exType [data-ext="padel"]')); H.d.getElementById('exTitle').value = 'بادل الجمعة'; H.d.getElementById('exPlace').value = 'ملعب المنصور';
   const tm = new Date(); tm.setDate(tm.getDate() + 1); H.d.getElementById('exDate').value = tm.getFullYear() + '-' + String(tm.getMonth() + 1).padStart(2, '0') + '-' + String(tm.getDate()).padStart(2, '0');

@@ -24,7 +24,7 @@ execFileSync('npx', ['--yes', 'wrangler@4.177.0', 'pages', 'deploy', DIR, '--pro
 const base = BRANCH === 'main' ? `https://${project.subdomain}/` : `https://${BRANCH}.${project.subdomain}/`; console.log('::notice::The app is at ' + base);
 // The page and the data answer.
 let bad = 0;
-for (const [path, want] of [['', 200], ['manifest.webmanifest', 200], ['icon-512.png', 200], ['api/me', 401], ['api/otp/status', 401]]) {
+for (const [path, want] of [['', 200], ['manifest.webmanifest', 200], ['icon-512.png', 200], ['f/alexandria-ar.woff2', 200], ['api/me', 401], ['api/otp/status', 401]]) {
   let r; for (let i = 0; i < 12; i++) { try { r = await fetch(base + path); if (r.status === want) break; } catch { } await new Promise(x => setTimeout(x, 10000)); }
   const good = r?.status === want; console.log(good ? 'ok  ' : 'BAD ', '/' + path, r?.status); if (!good) bad++;
 }
