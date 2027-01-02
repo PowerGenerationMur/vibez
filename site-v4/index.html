@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="1e0fd1dd9233";</script>
+<script>window.VZ_VERSION="64486bd0f021";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -124,7 +124,35 @@ body[data-mode=friends] .mtabs .pill{inset-inline-start:50%}
 .msg.me{align-self:flex-end;background:var(--red);background-image:var(--btnGrad);color:#fff;border-color:transparent;border-radius:16px 16px 4px 16px}
 .msg .w{font-size:calc(12px * var(--fs,1));font-weight:600;opacity:.8;margin-bottom:1px}
 .msg .tm{font-size:calc(12px * var(--fs,1));opacity:.65;margin-top:2px;text-align:end}
-.msg p{margin:0;white-space:pre-wrap;word-break:break-word}
+.msg p{margin:0;white-space:pre-wrap;word-break:break-word;font-size:calc(17px * var(--fs,1));line-height:1.45}
+.msg{position:relative;max-width:82%;padding:8px 13px 7px}
+.msg .tm{display:flex;align-items:center;justify-content:flex-end;gap:4px}
+.msg .tk{font-size:calc(12px * var(--fs,1));letter-spacing:-3px;opacity:.75}.msg .tk.rd{color:#7FF2DA;opacity:1}
+.msg .rq{display:block;border-inline-start:3px solid var(--vdot,#0E9E93);background:rgba(0,0,0,.06);border-radius:10px;padding:5px 9px;margin:2px 0 6px;font-size:calc(13px * var(--fs,1));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.msg.me .rq{background:rgba(255,255,255,.16)}.msg .rq b{display:block;font-size:calc(12px * var(--fs,1))}
+.msg .rx{position:absolute;bottom:-14px;inset-inline-start:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1px 7px;font-size:calc(13px * var(--fs,1));color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.msg.hasrx{margin-bottom:14px}
+.sysl{align-self:center;background:#FFF1D6;color:#7A4A00;border:1px solid #F2C46A;border-radius:14px;padding:4px 12px;font-size:calc(13px * var(--fs,1));font-weight:600;margin:4px 0}
+#chList.selm .msg{cursor:pointer}#chList.selm .msg::before{content:'';position:absolute;top:50%;inset-inline-end:-30px;width:20px;height:20px;margin-top:-10px;border-radius:50%;border:2px solid var(--edge);background:var(--card)}
+#chList.selm{padding-inline-end:34px}#chList.selm .msg.picked::before{background:var(--red);border-color:var(--red);box-shadow:inset 0 0 0 3px var(--card)}
+#chList.selm .msg.picked{outline:2px solid var(--red);outline-offset:2px}
+.selbar{display:flex;gap:8px;padding:8px 0 0;border-top:1px solid var(--line)}.selbar[hidden]{display:none}.selbar .btn{flex:1}
+.rpbar{display:flex;align-items:center;gap:8px;padding:6px 10px;border-inline-start:3px solid var(--vdot,#0E9E93);background:var(--soft);border-radius:10px;margin-top:6px;font-size:calc(14px * var(--fs,1))}.rpbar[hidden]{display:none}.rpbar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rpbar button{background:none;min-height:32px;padding:0 8px;font-size:18px}
+#chBz{min-width:48px;background:var(--soft);border:1.5px solid var(--edge);color:var(--ink)}#chBz[hidden]{display:none}
+@keyframes chShake{0%,100%{transform:none}15%{transform:translateX(-9px) rotate(-1deg)}30%{transform:translateX(8px) rotate(1deg)}45%{transform:translateX(-6px)}60%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+#mChat.shake .sheet{animation:chShake .6s ease}
+.msgpop{flex-direction:column;gap:6px;padding:8px;width:min(300px,calc(100vw - 24px))}
+.msgpop .rxrow{display:flex;justify-content:space-between;gap:2px}.msgpop .rxrow button{min-height:44px;min-width:40px;padding:0;font-size:24px}.msgpop .rxrow button.on{background:var(--soft)}
+.msgpop .pacts{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;border-top:1px solid var(--line);padding-top:6px}.msgpop .pacts button{padding:0 6px;font-size:calc(14px * var(--fs,1))}
+.dmrow b{font-size:calc(17px * var(--fs,1))}.dmrow small{font-size:calc(15px * var(--fs,1))}.dmrow .av{width:52px;height:52px}
+.dmrow .mu{font-size:13px;opacity:.8}
+.dmseg{display:flex;gap:4px;padding:4px;margin:10px 0 6px;border-radius:18px;background:var(--soft);border:1.5px solid var(--edge)}
+.dmseg button{flex:1;min-height:42px;border-radius:14px;background:none;font-weight:700;color:var(--mut)}.dmseg button.on{background:var(--red);background-image:var(--btnGrad);color:#fff}
+.dmrow.picked{background:var(--soft)}#dmList.selm .dmrow::after{content:'';flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--edge)}#dmList.selm .dmrow.picked::after{background:var(--red);border-color:var(--red);box-shadow:inset 0 0 0 3px var(--card)}
+.dmmenu{position:fixed;inset:0;z-index:70;background:rgba(43,23,21,.42);display:flex;align-items:flex-end}.dmmenu[hidden]{display:none}
+.dmmenu .in{width:100%;background:var(--card);border-radius:24px 24px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));animation:pageIn .25s ease}
+.dmmenu .hd{display:flex;align-items:center;gap:10px;padding:4px 4px 10px;font-weight:700;font-size:calc(17px * var(--fs,1))}
+.dmmenu button.it{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;background:none;border-top:1px solid var(--line);font-weight:600;font-size:calc(16px * var(--fs,1));text-align:start;padding:0 6px}.dmmenu button.it.del{color:#B3263E}
 .msg.ed{cursor:pointer}
 .msg.ed{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .msg.ed p{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -263,6 +291,9 @@ body[data-mode=friends]{--c-food:linear-gradient(135deg,#ffbf8f 0%,#f2905f 100%)
 .vote .no{background:rgba(255,255,255,.14);color:#fff}
 .vote .no.on{background:rgba(0,0,0,.25)}
 .vote .dn{background:rgba(255,255,255,.22);color:#fff}.vote .dn.on{background:rgba(0,0,0,.3)}
+.vote.v3 button{border:0;box-shadow:0 3px 0 rgba(0,0,0,.18);transition:opacity .2s,transform .15s}.vote.v3 button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.vote.v3 .yes,.vote.v3 .yes.on{background:#2E9E5B;color:#fff}.vote.v3 .dn,.vote.v3 .dn.on{background:#D9A520;color:#3a2600}.vote.v3 .no,.vote.v3 .no.on{background:#7B4B2A;color:#fff}
+.vote.v3 button.on{box-shadow:inset 0 0 0 3px rgba(255,255,255,.9),0 3px 0 rgba(0,0,0,.18)}.vote.v3.has button:not(.on){opacity:.6}
 .meet{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.12);border-radius:14px;padding:10px 12px;margin-top:10px;font-size:calc(12px * var(--fs,1))}
 .meet a{margin-inline-start:auto;background:#fff;color:var(--palm);border-radius:999px;padding:6px 12px;text-decoration:none;font-weight:600;font-size:calc(12px * var(--fs,1))}
 .st{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
@@ -548,7 +579,8 @@ header .logo .en.vz{align-self:center;margin:0;font-size:calc(17px * var(--fs,1)
 .chatw{height:calc(var(--vvh,100vh) - 16px);max-height:none;display:flex;flex-direction:column;overflow:hidden;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 .chatw .msgs{flex:1;min-height:60px}
 .chatw .chatbar{flex:none;background:var(--bg)}
-.chatw .chatbar input{font-size:16px}
+.chatw .chatbar input{font-size:calc(17px * var(--fs,1));min-height:48px;border-radius:24px}
+.chatw .sbar,.chatw .chatbar{touch-action:none}
 /* people on home and in the inbox */
 .plist .prow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .plist .prow:last-of-type{border-bottom:0}
@@ -938,7 +970,9 @@ nav button.bump svg.ci{animation:cpop .6s cubic-bezier(.3,1.6,.5,1)}
   <div class="sbar"><button class="sback" data-act="chatClose">رجوع</button><div class="stt"><b id="chTitle">الدردشة</b><small id="chSub"></small></div><span class="sact"><button class="chcall" id="chCall" data-act="dmCall" hidden aria-label="اتصال صوتي ببلاش"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg></button></span></div>
   <div class="chpin" id="chPin" hidden></div>
   <div class="msgs" id="chList"></div>
-  <div class="chatbar"><input id="chIn" maxlength="500" placeholder="اكتب رسالة…" autocomplete="off"><button class="btn" id="chSend" aria-label="إرسال"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4L3 11l7 2 2 7z"/><path d="M10 13l10-9"/></svg></button></div>
+  <div class="rpbar" id="chRp" hidden><span id="chRpT"></span><button data-act="rpX" aria-label="إلغاء الرد">×</button></div>
+  <div class="selbar" id="chSel" hidden><button class="btn ghost" data-act="selX">إلغاء</button><button class="btn" style="background:#B3263E" data-act="selDel" id="chSelDel">حذف المحدد</button></div>
+  <div class="chatbar" id="chBar"><button class="btn" id="chBz" data-act="bz" aria-label="هزة" hidden>📳</button><input id="chIn" maxlength="500" placeholder="اكتب رسالة…" autocomplete="off"><button class="btn" id="chSend" aria-label="إرسال"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4L3 11l7 2 2 7z"/><path d="M10 13l10-9"/></svg></button></div>
 </div></div>
 <div class="modal" id="mCallO"><div class="sheet">
   <h3 id="coTitle">اتصل بأحد من الطلعة</h3>
@@ -1010,7 +1044,7 @@ nav button.bump svg.ci{animation:cpop .6s cubic-bezier(.3,1.6,.5,1)}
   <button class="btn ghost w" style="margin-top:8px" data-act="otpAgain" id="otpAgain">ارسل الرمز مرة ثانية</button>
 </div></div>
 <div class="modal" id="mDM"><div class="sheet"><div class="sbar"><button class="sback" data-act="dmClose">رجوع</button><div class="stt"><b>محادثاتك</b></div><span class="sact"></span></div><div id="dmList"></div></div></div>
-<div class="msgpop" id="msgPop" hidden><button data-medit="">تعديل</button><button class="del" data-mdel="">حذف</button></div>
+<div class="msgpop" id="msgPop" hidden></div><div class="dmmenu" id="dmMenu" hidden></div>
 <div class="modal" id="mSet"><div class="sheet"><div class="sbar"><button class="sback" data-close="mSet">رجوع</button><div class="stt"><b>الإعدادات</b></div><span class="sact"></span></div>
   <div class="card"><h3>اللغة والمظهر</h3>
     <label style="margin-top:0">اللغة · Language</label><div class="opts" id="fLang"><button data-lang="ar">عربي</button><button data-lang="en">English</button></div>
@@ -1063,7 +1097,7 @@ nav button.bump svg.ci{animation:cpop .6s cubic-bezier(.3,1.6,.5,1)}
 <div class="popask popface" id="popFace" hidden></div>
 <div class="modal" id="mCall"><div class="sheet callw"><div class="cav" id="cAv"></div><b id="cName"></b><div class="mut" id="cSt"></div><div class="crow" id="cBtns"></div><audio id="cAudio" autoplay playsinline></audio><div id="gcAudios" hidden></div></div></div>
 <div class="popask" id="popAsk" hidden><b id="popT"></b><div class="row"><button class="btn danger" id="popYes"></button><button class="btn ghost" id="popNo">لا</button></div></div>
-<div class="modal" id="mAsk"><div class="sheet ask"><div class="askic" id="askIc"></div><b id="askT"></b><div class="mut" id="askS"></div><div class="row"><button class="btn" id="askYes"></button><button class="btn ghost" data-close="mAsk">لا</button></div></div></div>
+<div class="modal" id="mAsk"><div class="sheet ask"><div class="askic" id="askIc"></div><b id="askT"></b><div class="mut" id="askS"></div><div class="row"><button class="btn" id="askYes"></button><button class="btn ghost" data-close="mAsk" id="askNo">لا</button></div></div></div>
 <div class="modal" id="mAv"><div class="sheet"><div class="sbar"><button class="sback" data-close="mAv">رجوع</button><div class="stt"><b>اختار أفتار</b></div><span class="sact"></span></div><div class="avgrid" id="avGrid"></div></div></div>
 <div class="modal" id="mEdm"><div class="sheet"><div id="edmBody"></div></div></div>
 <div class="modal" id="mOutDet"><div class="sheet"><div id="odBody"></div></div></div>
@@ -2848,7 +2882,7 @@ let chatDM = null, DMS = null, DMMSG = null, dmUnsub = null, dmSince = Date.now(
 const pairOf = (a, b) => [a, b].sort().join('_');
 const dmOther = pr => (pr.u || String(pr.id).split('_')).find(x => x !== ME);
 /* private chats belong to one family or shilla: the same two people have a separate chat in each */
-const DM_SCOPE = false;
+const DM_SCOPE = true;
 const dmCtx = () => S.fam ? S.fam.code : '';
 function dmLegacy() { const gs = S.groups || []; const f = gs.find(g => g.kind === 'family') || gs[0]; return f ? f.code : ''; }
 const msgIn = (m, ctx) => !DM_SCOPE ? true : (m.g === undefined || m.g === null) ? ctx === dmLegacy() : m.g === ctx;
@@ -2862,9 +2896,20 @@ function dmSave(pr, patch) {
   return DB.doc('dm/'+pr).set(d);
 }
 const dmSeenKey = pr => DM_SCOPE ? 'dm:'+pr+':'+dmCtx() : 'dm:'+pr;
+/* my own per-chat state on the server (read up to, typing, muted): only I write it, the other person reads it */
+const myU = pr => Object.assign({mu: {}}, (S.dmU || {})[pr] || {});
+function dmUWrite(pr, patch) { if (!DB || !ME || !pr) return; S.dmU = Object.assign({}, S.dmU || {}); const u = Object.assign(myU(pr), patch); S.dmU[pr] = u; save(); DB.doc('dm/'+pr+'/u/'+ME).set(u).catch(() => {}); }
+const dmMuted = pr => !!(myU(pr).mu || {})[dmCtx()], callsMuted = pr => !!myU(pr).mc;
+/* what I deleted for myself: a whole chat up to a moment, or single messages */
+const hideKey = () => chatDM ? 'dm:'+chatDM+':'+dmCtx() : 'o:'+chatO;
+const hidOf = k => Object.assign({ids: [], t: 0}, (S.hid || {})[k] || {});
+function hideMsgs(ids, k) { k = k || hideKey(); S.hid = Object.assign({}, S.hid || {}); const h = hidOf(k); h.ids = [...new Set(h.ids.concat(ids))].slice(-600); S.hid[k] = h; save(); }
+let replyTo = null, selMode = false, selPick = new Set(), OTHU = null, dmUUnsub = null, tyT = 0, bzSeen = {}, bzLast = {}, dmSelMode = false, dmSel = new Set(), dmMenuFor = null;
+const REACTS = ['❤️', '😂', '👍', '😮', '😢', '🔥'];
+function reSum(re) { const n = {}; Object.values(re || {}).forEach(e => { if (typeof e === 'string' && e) n[e] = (n[e] || 0) + 1; }); const k = Object.keys(n); return k.length ? k.map(e => e + (n[e] > 1 ? ' '+n[e] : '')).join(' ') : ''; }
 function personOf(id) { return (MEM || []).find(m => m.id === id) || (S.people || {})[id] || null; }
 function dmName(pr) { const o = dmOther(pr), p = personOf(o); return (p && p.name) || (pr.n && pr.n[o]) || '؟'; }
-function dmUnread() { const ctx = dmCtx(), inG = dmPeople(); return (DMS || []).filter(pr => { const l = dmLastOf(pr, ctx); return l && l.by !== ME && inG.has(dmOther(pr)) && (l.t || 0) > ((S.seen || {})[dmSeenKey(pr.id)] || 0); }).length; }
+function dmUnread() { const ctx = dmCtx(), inG = dmPeople(); return (DMS || []).filter(pr => { const l = dmLastOf(pr, ctx); return l && l.by !== ME && inG.has(dmOther(pr)) && !dmMuted(pr.id) && (l.t || 0) > (hidOf('dm:'+pr.id+':'+ctx).t || 0) && (l.t || 0) > ((S.seen || {})[dmSeenKey(pr.id)] || 0); }).length; }
 function dmPeople() { const g = new Set((MEM || []).filter(m => m.id !== ME).map(m => m.id)); if (!S.fam || !DM_SCOPE) Object.keys(S.people || {}).forEach(id => g.add(id)); return g; }
 function outUnread(oid) { if (!CHAT) return 0; const seen = (S.seen || {})[seenKey('o:'+oid)] || 0; return CHAT.filter(m => m.o === oid && m.by !== ME && (m.t || 0) > seen).length; }
 function unreadCount() { return dmUnread(); }
@@ -2875,7 +2920,7 @@ function outTools(o) {
 function openChat(o) {
   if (!S.fam) return toast('افتح عائلة أو شلة أول.');
   const out = (OUT || []).find(x => x.id === o); if (!out) return toast('هذي الطلعة ما موجودة.');
-  closeDMSub(); chatDM = null; chatO = o; editing = null; closeMsgPop(); $('chIn').placeholder = 'اكتب رسالة…'; $('chCall').hidden = true;
+  closeDMSub(); chatDM = null; chatO = o; editing = null; replyTo = null; selMode = false; selPick = new Set(); selUI(); rpUI(); closeMsgPop(); $('chIn').placeholder = 'اكتب رسالة…'; $('chCall').hidden = true; $('chBz').hidden = true;
   $('chTitle').textContent = 'دردشة طلعة ' + out.place;
   $('chSub').textContent = fmtWhen(out.when);
   $('chPin').hidden = true;
@@ -2884,26 +2929,35 @@ function openChat(o) {
 function openDM(uid) {
   if (!uid || uid === ME) return; if (!DB || !ME) return toast('المحادثات تشتغل بالنسخة الكاملة.');
   const p = personOf(uid); closeDMSub(); chatO = null; chatDM = pairOf(ME, uid); DMMSG = null; editing = null; closeMsgPop(); $('chIn').placeholder = 'اكتب رسالة…';
-  $('chTitle').textContent = (p && p.name) || 'محادثة'; $('chCall').hidden = !rtcOk();
+  replyTo = null; selMode = false; selPick = new Set(); OTHU = null; selUI(); rpUI();
+  $('chTitle').textContent = (p && p.name) || 'محادثة'; $('chCall').hidden = !rtcOk(); $('chBz').hidden = false;
   $('chSub').textContent = '';
   $('chPin').hidden = true; $('mDM').classList.remove('on');
   $('mChat').classList.add('on'); drawChat(); focusChat();
   const pr = chatDM;
-  dmUnsub = DB.collection('dm/'+pr+'/c').onSnapshot(sn => { if (chatDM !== pr) return; DMMSG = sn.docs.map(d => Object.assign({id: d.id}, d.data())).filter(m => m && m.text && msgIn(m, dmCtx())).sort((a, b) => (a.t || 0) - (b.t || 0)).slice(-300); drawChat(); });
+  dmUnsub = DB.collection('dm/'+pr+'/c').onSnapshot(sn => { if (chatDM !== pr) return; DMMSG = sn.docs.map(d => Object.assign({id: d.id}, d.data())).filter(m => m && m.text && msgIn(m, dmCtx())).sort((a, b) => (a.t || 0) - (b.t || 0)).slice(-300); gotBuzz(DMMSG); drawChat(); });
+  dmUUnsub = DB.collection('dm/'+pr+'/u').onSnapshot(sn => { if (chatDM !== pr) return; const d = sn.docs.find(x => x.id !== ME); const was = OTHU && OTHU.rd; OTHU = d ? d.data() : null; subLine(); if ((OTHU && OTHU.rd) !== was) drawChat(); });
 }
-function closeDMSub() { if (dmUnsub) { try { dmUnsub(); } catch(e) {} } dmUnsub = null; }
+function closeDMSub() { if (dmUnsub) { try { dmUnsub(); } catch(e) {} } dmUnsub = null; if (dmUUnsub) { try { dmUUnsub(); } catch(e) {} } dmUUnsub = null; OTHU = null; }
 function focusChat() { setTimeout(() => { try { $('chIn').focus({preventScroll: true}); } catch(e) { $('chIn').focus(); } }, 60); }
 const outName = id => { const x = (OUT || []).find(o => o.id === id); return x ? x.place : 'طلعة سابقة'; };
 function drawPin() { $('chPin').hidden = true; }
 function drawChat() {
   if (chatO === null && chatDM === null) return;
-  const list = chatDM ? (DMMSG || []) : (CHAT || []).filter(m => m.o === chatO);
-  $('chList').innerHTML = list.length ? list.map(m => { const me = m.by === ME, d = new Date(m.t || 0);
-    const can = me && canEditMsg(m);
-    return '<div class="msg'+(me ? ' me' : '')+(can ? ' ed' : '')+(editing === m.id ? ' held' : '')+'"'+(can ? ' data-mid="'+esc(m.id)+'"' : '')+'>'+(me || chatDM ? '' : '<div class="w" style="color:'+esc(okColor(m.color))+'">'+esc(m.name || '')+'</div>')+'<p>'+esc(m.text)+'</p><div class="tm">'+(m.ed ? 'معدّلة · ' : '')+t12(d)+'</div></div>'; }).join('')
+  const h = hidOf(hideKey()), all = chatDM ? (DMMSG || []) : (CHAT || []).filter(m => m.o === chatO);
+  const list = all.filter(m => !h.ids.includes(m.id) && (m.t || 0) > (h.t || 0));
+  const rd = OTHU && OTHU.rd || 0, box = $('chList'), keep = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  box.classList.toggle('selm', selMode);
+  box.innerHTML = list.length ? list.map(m => { const me = m.by === ME, d = new Date(m.t || 0), pk = selPick.has(m.id) ? ' picked' : '';
+    if (m.bz) return '<div class="sysl'+pk+'" data-mid="'+esc(m.id)+'">📳 '+(me ? 'هزيت المحادثة' : 'هزة من '+esc((personOf(m.by) || {}).name || m.name || ''))+'</div>';
+    const rx = reSum(m.re);
+    return '<div class="msg'+(me ? ' me' : '')+(rx ? ' hasrx' : '')+(editing === m.id ? ' held' : '')+pk+'" data-mid="'+esc(m.id)+'">'+(me || chatDM ? '' : '<div class="w" style="color:'+esc(okColor(m.color))+'">'+esc(m.name || '')+'</div>')+
+      (m.rp && m.rp.id ? '<span class="rq" data-rq="'+esc(m.rp.id)+'"><b>'+esc(m.rp.n || '')+'</b>'+esc(m.rp.x || '')+'</span>' : '')+
+      '<p>'+esc(m.text)+'</p><div class="tm">'+(m.ed ? 'معدّلة · ' : '')+t12(d)+(me && chatDM ? (rd >= (m.t || 0) ? '<span class="tk rd">✓✓</span>' : '<span class="tk">✓</span>') : '')+'</div>'+(rx ? '<div class="rx">'+esc(rx)+'</div>' : '')+'</div>'; }).join('')
     : '<div class="mut" style="text-align:center;margin:auto">'+(chatDM === null || DMMSG ? 'ماكو رسائل بعد. ابدأ السالفة.' : 'جاري التحميل…')+'</div>';
-  $('chList').scrollTop = $('chList').scrollHeight;
+  if (keep || !selMode) box.scrollTop = box.scrollHeight;
   S.seen = Object.assign({}, S.seen || {}); S.seen[chatDM ? dmSeenKey(chatDM) : seenKey('o:'+chatO)] = Date.now(); save();
+  if (chatDM && !document.hidden) { const lo = list.filter(m => m.by !== ME).pop(); if (lo && (lo.t || 0) > (myU(chatDM).rd || 0)) dmUWrite(chatDM, {rd: lo.t}); }
 }
 /* the sender can edit or delete a message for 15 minutes; the server checks the same window */
 const EDIT_MS = 15 * 60 * 1000;
@@ -2944,16 +2998,18 @@ async function deleteMsg(id) { buzz('warn');
 const HOLD_MS = 600;
 function closeMsgPop() { const p = $('msgPop'); if (p) p.hidden = true; }
 function openMsgPop(bub) {
-  const m = chatList().find(x => x.id === bub.dataset.mid); if (!m || !canEditMsg(m)) return;
-  const p = $('msgPop'); p.querySelector('[data-medit]').dataset.medit = m.id; p.querySelector('[data-mdel]').dataset.mdel = m.id; p.hidden = false;
-  const r = bub.getBoundingClientRect(), pw = p.offsetWidth || 150, ph = p.offsetHeight || 46;
-  let top = r.top - ph - 8; if (top < 70) top = r.bottom + 8;
-  let left = r.left + r.width / 2 - pw / 2; left = Math.max(8, Math.min(left, window.innerWidth - pw - 8));
-  p.style.top = top + 'px'; p.style.left = left + 'px';
+  if (selMode) return; const m = chatList().find(x => x.id === bub.dataset.mid); if (!m) return;
+  const mine = m.by === ME, can = mine && canEditMsg(m) && !m.bz, p = $('msgPop');
+  p.innerHTML = (m.bz ? '' : '<div class="rxrow">'+REACTS.map(e => '<button data-mre="'+e+'" data-id="'+esc(m.id)+'"'+((m.re || {})[ME] === e ? ' class="on"' : '')+'>'+e+'</button>').join('')+'</div>')+
+    '<div class="pacts">'+(m.bz ? '' : '<button data-mrp="'+esc(m.id)+'">رد</button>')+(can ? '<button data-medit="'+esc(m.id)+'">تعديل</button>' : '')+'<button data-msel="'+esc(m.id)+'">تحديد</button><button class="del" data-mdel="'+esc(m.id)+'">حذف</button></div>';
+  p.hidden = false;
+  const r = bub.getBoundingClientRect(), pw = p.offsetWidth || 300, ph = p.offsetHeight || 110;
+  let top = r.top - ph - 10; if (top < 80) top = Math.min(r.bottom + 10, window.innerHeight - ph - 90);
+  p.style.top = Math.max(70, top) + 'px'; p.style.left = Math.max(12, Math.min(r.left + r.width / 2 - pw / 2, window.innerWidth - pw - 12)) + 'px';
   buzz('hold');
 }
 function holdStart(e) {
-  const bub = e.target.closest('.msg[data-mid]'); clearTimeout(holdT); if (!bub) return;
+  const bub = e.target.closest('[data-mid]'); clearTimeout(holdT); if (!bub || selMode) return;
   const t = e.touches ? e.touches[0] : e; holdXY = [t.clientX, t.clientY];
   holdT = setTimeout(() => { holdT = null; holdXY = null; openMsgPop(bub); }, HOLD_MS);
 }
@@ -2963,20 +3019,56 @@ const chl = $('chList');
 chl.addEventListener('touchstart', holdStart, {passive: true}); chl.addEventListener('touchmove', holdMove, {passive: true}); chl.addEventListener('touchend', holdEnd); chl.addEventListener('touchcancel', holdEnd);
 chl.addEventListener('mousedown', holdStart); chl.addEventListener('mousemove', holdMove); chl.addEventListener('mouseup', holdEnd);
 chl.addEventListener('scroll', () => { holdEnd(); closeMsgPop(); }, {passive: true});
-chl.addEventListener('contextmenu', e => { const bub = e.target.closest('.msg[data-mid]'); if (bub) { e.preventDefault(); holdEnd(); openMsgPop(bub); } });
+chl.addEventListener('contextmenu', e => { const bub = e.target.closest('[data-mid]'); if (bub) { e.preventDefault(); holdEnd(); openMsgPop(bub); } });
+chl.addEventListener('click', e => {
+  const q = e.target.closest('[data-rq]'); if (q && !selMode) { const el = chl.querySelector('[data-mid="'+q.dataset.rq+'"]'); if (el) { el.scrollIntoView && el.scrollIntoView({block: 'center', behavior: 'smooth'}); el.classList.add('held'); setTimeout(() => el.classList.remove('held'), 900); } return; }
+  if (!selMode) return; const b = e.target.closest('[data-mid]'); if (!b) return;
+  const id = b.dataset.mid; if (selPick.has(id)) selPick.delete(id); else selPick.add(id); buzz('tick'); if (!selPick.size) return selOff(); selUI(); drawChat();
+});
 $('msgPop').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; e.stopPropagation();
-  if (b.dataset.medit) { const m = chatList().find(x => x.id === b.dataset.medit); if (m && canEditMsg(m)) setEditing(m); else { closeMsgPop(); toast('خلصت مدة التعديل، 15 دقيقة بعد الإرسال.'); } }
-  else if (b.dataset.mdel) deleteMsg(b.dataset.mdel);
+  if (b.dataset.mre) { closeMsgPop(); react(b.dataset.id, b.dataset.mre); }
+  else if (b.dataset.mrp) { closeMsgPop(); const m = chatList().find(x => x.id === b.dataset.mrp); if (m) { replyTo = {id: m.id, n: m.by === ME ? 'إنت' : ((personOf(m.by) || {}).name || m.name || ''), x: String(m.text).slice(0, 70)}; rpUI(); focusChat(); } }
+  else if (b.dataset.medit) { const m = chatList().find(x => x.id === b.dataset.medit); if (m && canEditMsg(m)) setEditing(m); else { closeMsgPop(); toast('خلصت مدة التعديل، 15 دقيقة بعد الإرسال.'); } }
+  else if (b.dataset.msel) { closeMsgPop(); selMode = true; selPick = new Set([b.dataset.msel]); selUI(); drawChat(); }
+  else if (b.dataset.mdel) { const m = chatList().find(x => x.id === b.dataset.mdel); if (m && m.by === ME && canEditMsg(m)) deleteMsg(m.id); else { closeMsgPop(); buzz('warn'); hideMsgs([b.dataset.mdel]); drawChat(); toast('انحذفت عندك.'); } }
 });
+function rpUI() { $('chRp').hidden = !replyTo; $('chRpT').textContent = replyTo ? replyTo.n+': '+replyTo.x : ''; }
+function selUI() { $('chSel').hidden = !selMode; $('chBar').hidden = selMode; $('chRp').hidden = selMode || !replyTo; $('chSelDel').textContent = 'حذف المحدد ('+selPick.size+')'; $('chTitle').dataset.was = $('chTitle').dataset.was || $('chTitle').textContent; $('chTitle').textContent = selMode ? selPick.size+' محددة' : $('chTitle').dataset.was; if (!selMode) delete $('chTitle').dataset.was; }
+function selOff() { selMode = false; selPick = new Set(); selUI(); drawChat(); }
+async function selDelete() {
+  const ids = [...selPick], own = chatList().filter(m => ids.includes(m.id) && m.by === ME && canEditMsg(m)); buzz('warn');
+  hideMsgs(ids); selOff(); toast(ids.length === 1 ? 'انحذفت.' : 'انحذفت '+ids.length+' رسائل.');
+  for (const m of own) { try { await DB.doc(msgPath(m.id)).delete(); } catch (e) {} }
+  if (own.length) { if (chatDM) DMMSG = (DMMSG || []).filter(x => !own.some(o => o.id === x.id)); await dmLast(); }
+}
+async function react(id, e) {
+  const m = chatList().find(x => x.id === id); if (!m || !DB) return;
+  const re = Object.assign({}, m.re || {}); if (re[ME] === e) delete re[ME]; else re[ME] = e; buzz('soft');
+  m.re = re; drawChat();
+  try { await DB.doc(msgPath(id)).set(Object.assign(msgBody(m), {re})); } catch (er) { toast('ما انحفظ التفاعل، حاول مرة ثانية.'); }
+}
+async function sendBuzz() {
+  if (!chatDM || !DB || !ME) return; const pr = chatDM;
+  if (Date.now() - (bzLast[pr] || 0) < 20000) return toast('استنى شوية قبل الهزة الجاية.');
+  bzLast[pr] = Date.now(); buzz('err'); shakeChat();
+  const id = newId(), msg = {by: ME, name: S.profile?.name || '', color: S.profile?.color || COLORS[0], text: '📳', bz: 1, t: Date.now(), g: dmCtx()};
+  bzSeen[id] = 1; DMMSG = (DMMSG || []).concat([Object.assign({id}, msg)]); drawChat();
+  try { await DB.doc('dm/'+pr+'/c/'+id).set(msg); await dmSave(pr, {lgx: {t: msg.t, by: ME, x: '📳 هزة'}}); } catch (e) { toast('ما وصلت الهزة، حاول مرة ثانية.'); }
+}
+function shakeChat() { const c = $('mChat'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); setTimeout(() => c.classList.remove('shake'), 700); }
+function gotBuzz(list) { list.forEach(m => { if (m.bz && m.by !== ME && !bzSeen[m.id]) { bzSeen[m.id] = 1; if (Date.now() - (m.t || 0) < 60000) { buzz('err'); shakeChat(); } } }); }
+function subLine() { if (!chatDM) return; const ty = OTHU && OTHU.ty && Date.now() - OTHU.ty < 6000; $('chSub').textContent = ty ? 'يكتب…' : ''; $('chSub').classList.toggle('typing', !!ty); }
+setInterval(subLine, 2000);
 document.addEventListener('click', e => { if (!e.target.closest('#msgPop')) closeMsgPop(); }, true);
-function holdHint() { setTimeout(() => { const b = [...document.querySelectorAll('#chList .msg.me')].pop(); if (b) coach('hold', b, 'اضغط مطوّل على رسالتك حتى تعدّلها أو تحذفها، خلال 15 دقيقة.'); }, 400); }
+function holdHint() { return; setTimeout(() => { const b = [...document.querySelectorAll('#chList .msg.me')].pop(); if (b) coach('hold', b, 'اضغط مطوّل على رسالتك حتى تعدّلها أو تحذفها، خلال 15 دقيقة.'); }, 400); }
 async function sendChat() {
   const text = $('chIn').value.trim(); if (!text) { if (editing) setEditing(null); focusChat(); return; }
   if (!DB || !ME) return toast('الدردشة تشتغل بالنسخة الكاملة.');
   buzz('soft'); if (editing) { focusChat(); return saveEdit(text); }
   const id = newId(), msg = {by: ME, name: S.profile?.name || '', color: S.profile?.color || COLORS[0], text: text.slice(0, 500), t: Date.now()};
   if (chatDM && DM_SCOPE) msg.g = dmCtx();
+  if (replyTo) { msg.rp = replyTo; replyTo = null; rpUI(); }
   $('chIn').value = ''; focusChat();
   if (chatDM) {
     const pr = chatDM, other = pr.split('_').find(x => x !== ME), op = personOf(other) || {};
@@ -2992,23 +3084,49 @@ async function sendChat() {
 }
 function drawDM() {
   const ctx = dmCtx(), inG = dmPeople();
-  const convs = (DMS || []).filter(pr => dmLastOf(pr, ctx) && inG.has(dmOther(pr))).map(pr => Object.assign({}, pr, {last: dmLastOf(pr, ctx)})).sort((a, b) => ((b.last || {}).t || 0) - ((a.last || {}).t || 0));
+  const convs = (DMS || []).filter(pr => { const l = dmLastOf(pr, ctx); return l && inG.has(dmOther(pr)) && (l.t || 0) > (hidOf('dm:'+pr.id+':'+ctx).t || 0); }).map(pr => Object.assign({}, pr, {last: dmLastOf(pr, ctx)})).sort((a, b) => ((b.last || {}).t || 0) - ((a.last || {}).t || 0));
   const inConv = new Set(convs.map(dmOther));
   const ppl = {}; if (!S.fam || !DM_SCOPE) Object.assign(ppl, S.people || {}); (MEM || []).forEach(m => { if (m.id !== ME) ppl[m.id] = m; });
   const rest = Object.keys(ppl).filter(id => id !== ME && !inConv.has(id)).map(id => Object.assign({id}, ppl[id])).sort((a, b) => String(a.name).localeCompare(String(b.name), 'ar'));
-  let h = '';
+  const gs = S.groups || [], hasF = gs.some(g => g.kind !== 'friends'), hasS = gs.some(g => g.kind === 'friends');
+  let h = hasF && hasS ? '<div class="dmseg">'+[['family', 'العائلة'], ['friends', 'الشلة']].map(([k, t]) => '<button data-dmm="'+k+'"'+((S.mode === 'friends' ? 'friends' : 'family') === k ? ' class="on"' : '')+'>'+t+'</button>').join('')+'</div>' : '';
   if (convs.length) h += convs.map(pr => { const o = dmOther(pr), p = personOf(o) || {name: dmName(pr)}, un = pr.last && pr.last.by !== ME && (pr.last.t || 0) > ((S.seen || {})[dmSeenKey(pr.id)] || 0);
-    return '<button class="dmrow" data-dm="'+esc(o)+'">'+avatar(Object.assign({id: o}, p), true)+'<span class="n"><b>'+esc(p.name || dmName(pr))+'</b><small>'+(pr.last ? (pr.last.by === ME ? 'إنت: ' : '')+esc(pr.last.x || '') : '')+'</small></span><span class="tmx">'+(pr.last ? esc(t12(new Date(pr.last.t))) : '')+(un ? '<span class="unread">جديد</span>' : '')+'</span></button>'; }).join('');
-  if (rest.length) h += '<div class="sec">ناسك</div>' + rest.map(p => '<button class="dmrow" data-dm="'+esc(p.id)+'">'+avatar(p, true)+'<span class="n"><b>'+esc(p.name)+'</b><small>ابدأ محادثة</small></span></button>').join('');
-  if (!h) h = '<div class="card empty2"><h3>ماكو محادثات بعد</h3></div>';
+    const mu = (dmMuted(pr.id) ? '🔕' : '')+(callsMuted(pr.id) ? '📵' : '');
+    return '<button class="dmrow'+(dmSel.has(pr.id) ? ' picked' : '')+'" data-dm="'+esc(o)+'" data-hold="dmm:'+esc(o)+'">'+avatar(Object.assign({id: o}, p), true)+'<span class="n"><b>'+esc(p.name || dmName(pr))+'</b><small>'+(pr.last ? (pr.last.by === ME ? 'إنت: ' : '')+esc(pr.last.x || '') : '')+'</small></span><span class="tmx">'+(pr.last ? esc(t12(new Date(pr.last.t))) : '')+(un ? '<span class="unread">جديد</span>' : '')+(mu ? '<span class="mu">'+mu+'</span>' : '')+'</span></button>'; }).join('');
+  if (rest.length && !dmSelMode) h += '<div class="sec">ناسك</div>' + rest.map(p => '<button class="dmrow" data-dm="'+esc(p.id)+'">'+avatar(p, true)+'<span class="n"><b>'+esc(p.name)+'</b><small>ابدأ محادثة</small></span></button>').join('');
+  if (!convs.length && !rest.length) h += '<div class="card empty2"><h3>ماكو محادثات بعد</h3></div>';
+  if (dmSelMode) h += '<div class="selbar" style="position:sticky;bottom:0;background:var(--bg);padding-bottom:calc(8px + env(safe-area-inset-bottom))"><button class="btn ghost" data-act="dmSelX">إلغاء</button><button class="btn" style="background:#B3263E" data-act="dmSelDel">حذف المحدد ('+dmSel.size+')</button></div>';
+  $('dmList').classList.toggle('selm', dmSelMode);
   $('dmList').innerHTML = h;
 }
+function dmMode(m) { if ((S.mode === 'friends' ? 'friends' : 'family') === m) return; buzz('tick'); S.mode = m; showNew = false; save(); if (syncActive()) { stopShare(); watchFam(); } dmSelMode = false; dmSel = new Set(); render(); drawDM(); }
+function openDmMenu(uid) {
+  const pr = pairOf(ME, uid), p = personOf(uid) || {name: dmName({id: pr, u: pr.split('_')})}; dmMenuFor = uid;
+  $('dmMenu').innerHTML = '<div class="in"><div class="hd">'+avatar(Object.assign({id: uid}, p), true)+'<span>'+esc(p.name || '')+'</span></div>'+
+    '<button class="it" data-dmx="mu">🔕 '+(dmMuted(pr) ? 'إلغاء كتم المحادثة' : 'كتم المحادثة')+'</button>'+
+    '<button class="it" data-dmx="mc">📵 '+(callsMuted(pr) ? 'إلغاء كتم الاتصالات' : 'كتم الاتصالات')+'</button>'+
+    '<button class="it" data-dmx="sel">✅ تحديد المحادثة</button>'+
+    '<button class="it del" data-dmx="del">🗑️ حذف المحادثة</button></div>';
+  $('dmMenu').hidden = false; buzz('hold');
+}
+$('dmMenu').addEventListener('click', e => {
+  const b = e.target.closest('[data-dmx]'); if (!b) { if (!e.target.closest('.in')) $('dmMenu').hidden = true; return; }
+  const uid = dmMenuFor, pr = pairOf(ME, uid), k = b.dataset.dmx, p = personOf(uid) || {}; $('dmMenu').hidden = true;
+  if (k === 'mu') { const mu = Object.assign({}, myU(pr).mu || {}); if (mu[dmCtx()]) delete mu[dmCtx()]; else mu[dmCtx()] = 1; dmUWrite(pr, {mu}); buzz('ok'); toast(mu[dmCtx()] ? 'انكتمت المحادثة.' : 'رجعت إشعارات المحادثة.'); }
+  else if (k === 'mc') { const on = !callsMuted(pr); dmUWrite(pr, {mc: on}); buzz('ok'); toast(on ? 'انكتمت الاتصالات من '+(p.name || '')+'.' : 'رجعت الاتصالات من '+(p.name || '')+'.'); }
+  else if (k === 'sel') { dmSelMode = true; dmSel = new Set([pr]); }
+  else if (k === 'del') return ask('🗑️', 'تحذف المحادثة ويا '+(p.name || '')+'؟', 'تنحذف عندك بس.', 'احذفها', () => { dmHide([pr]); toast('انحذفت المحادثة.'); }, true);
+  drawDM(); renderHome();
+});
+function dmHide(prs) { S.hid = Object.assign({}, S.hid || {}); prs.forEach(pr => { S.hid['dm:'+pr+':'+dmCtx()] = {ids: [], t: Date.now()}; }); save(); buzz('warn'); drawDM(); renderHome(); }
+function dmSelDelete() { const prs = [...dmSel]; if (!prs.length) return; ask('🗑️', prs.length === 1 ? 'تحذف المحادثة؟' : 'تحذف '+prs.length+' محادثات؟', 'تنحذف عندك بس.', 'احذف', () => { dmSelMode = false; dmSel = new Set(); dmHide(prs); toast('انحذفت.'); }, true); }
 function openDMs() { drawDM(); $('mDM').classList.add('on'); }
 function dmNotes() {
   const ctx = dmCtx(), inG = dmPeople();
-  const fresh = (DMS || []).map(pr => Object.assign({}, pr, {last: dmLastOf(pr, ctx)})).filter(pr => pr.last && pr.last.by !== ME && inG.has(dmOther(pr)) && (pr.last.t || 0) > dmSince && pr.id !== chatDM);
+  const fresh = (DMS || []).map(pr => Object.assign({}, pr, {last: dmLastOf(pr, ctx)})).filter(pr => pr.last && pr.last.by !== ME && inG.has(dmOther(pr)) && !dmMuted(pr.id) && (pr.last.t || 0) > dmSince && pr.id !== chatDM);
   if (!fresh.length) return; dmSince = Math.max(...fresh.map(pr => pr.last.t || 0));
   const one = fresh.length === 1 ? fresh[0] : null;
+  if (fresh.some(pr => /^📳/.test(String(pr.last.x || '')) && Date.now() - (pr.last.t || 0) < 60000)) buzz('err');
   notify(one ? dmName(one) : 'ڤايبز', one ? String(one.last.x || '') : fresh.length+' محادثات جديدة', one ? () => openDM(dmOther(one)) : () => openDMs());
 }
 function watchDMs() {
@@ -3033,6 +3151,10 @@ function renderPeople() {
 }
 /* send: on touch we send at touchend and stop the tap from taking focus, so the keyboard stays open */
 let lastTouchSend = 0;
+$('chIn').addEventListener('input', () => { if (chatDM && $('chIn').value && Date.now() - tyT > 2500) { tyT = Date.now(); dmUWrite(chatDM, {ty: tyT}); } });
+/* keep the page still when the keyboard opens: the chat fits what's left of the screen and nothing scrolls behind it */
+$('chIn').addEventListener('focus', () => { [40, 250, 500].forEach(ms => setTimeout(() => { try { window.scrollTo(0, 0); } catch (e) {} fitVV(); }, ms)); });
+['sbar', 'chatbar'].forEach(c => { const el = document.querySelector('#mChat .'+c); if (el) el.addEventListener('touchmove', e => e.preventDefault(), {passive: false}); });
 $('chSend').addEventListener('touchend', e => { e.preventDefault(); lastTouchSend = Date.now(); sendChat(); }, {passive: false});
 $('chSend').addEventListener('mousedown', e => e.preventDefault());
 $('chSend').onclick = () => { if (Date.now() - lastTouchSend < 800) return; sendChat(); };
@@ -3690,7 +3812,7 @@ function outingCard(o, compact) {
     : '<div class="out"><div class="mut">'+esc(o.byName || '')+' يقترح'+(v ? ' · عرض المكان: '+esc(v.o) : '')+'</div>';
   h += facesRow(o, false);
   h += '<div class="mut" style="margin-top:6px">'+esc(voteLine(o))+(no.length ? ' · '+no.length+' المرة الجاية' : '')+'</div>';
-  h += '<div class="vote v3">'+[['y','yes','رافع إيدي'],['d','dn','منزّل إيدي حالياً'],['n','no','المرّة الجاية']].map(([k, c, t]) => '<button class="'+c+(mine === k ? ' on' : '')+'" data-vote="'+k+'" data-o="'+esc(o.id)+'" aria-pressed="'+(mine === k)+'">'+(mine === k ? '✓ ' : '')+t+'</button>').join('')+'</div>';
+  h += '<div class="vote v3'+(mine ? ' has' : '')+'">'+[['y','yes','رافع إيدي'],['d','dn','منزّل إيدي حالياً'],['n','no','ع المرّة الجاية']].map(([k, c, t]) => '<button class="'+c+(mine === k ? ' on' : '')+'" data-vote="'+k+'" data-o="'+esc(o.id)+'" aria-pressed="'+(mine === k)+'">'+(mine === k ? '✓ ' : '')+t+'</button>').join('')+'</div>';
   let meetH = '';
   if (o.meet) {
     const ll = o.meet.lat ? '<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(o.meet.lat+','+o.meet.lng)+'" target="_blank" rel="noopener">الخريطة</a>' : '';
@@ -3760,7 +3882,7 @@ function nextCard(o) {
   let h = '<div class="out next" data-open="'+esc(o.id)+'"'+swOut(o)+'><h3>'+esc(o.place)+'</h3><div class="mut">'+esc(fmtWhen(o.when))+(o.meet ? ' · نلتقي: '+esc(o.meet.n) : '')+'</div>';
   h += facesRow(o, true);
   h += '<div class="st">'+esc(voteLine(o))+'</div>';
-  if (!mine || mine === 'd') h += '<div class="vote v3">'+[['y','yes','رافع إيدي'],['d','dn','منزّل إيدي حالياً'],['n','no','المرّة الجاية']].map(([k, c, t]) => '<button class="'+c+(mine === k ? ' on' : '')+'" data-vote="'+k+'" data-o="'+esc(o.id)+'" aria-pressed="'+(mine === k)+'">'+(mine === k ? '✓ ' : '')+t+'</button>').join('')+'</div>';
+  if (!mine || mine === 'd') h += '<div class="vote v3'+(mine ? ' has' : '')+'">'+[['y','yes','رافع إيدي'],['d','dn','منزّل إيدي حالياً'],['n','no','ع المرّة الجاية']].map(([k, c, t]) => '<button class="'+c+(mine === k ? ' on' : '')+'" data-vote="'+k+'" data-o="'+esc(o.id)+'" aria-pressed="'+(mine === k)+'">'+(mine === k ? '✓ ' : '')+t+'</button>').join('')+'</div>';
   else if (mine === 'y' && v && access().ok && canQR(o)) h += '<button class="btn w qrbtn" style="margin-top:10px;background:#fff;color:var(--red)" data-qr="'+esc(o.id)+'">كود الخصم QR</button>';
   const soon = o.when - Date.now() < 3*3600000, arr = yes.filter(m => m.st && m.st[o.id] === 'here').length;
   h += '<div class="nfoot"><button class="nchat" data-chat="'+esc(o.id)+'">'+chatSvg+'الدردشة'+(n ? ' <span class="unread">'+n+'</span>' : '')+'</button><button class="nwhere" data-open="'+esc(o.id)+'">'+(soon ? 'وين صرنا؟'+(arr ? ' '+arr+' وصلوا' : '') : 'التفاصيل')+'</button></div></div>';
@@ -3859,7 +3981,7 @@ function applyMode() {
   if (!S.fam) newKind = S.mode === 'friends' ? 'friends' : 'family';
 }
 let view = 'home';
-function render() { applyMode(); renderHome(); if (view === 'home') { renderFam(); renderNear(); renderInvites(); } renderContacts(); renderPeople(); rememberPeople(); drawGroup(); groupNotes(); appBadge(); if ($('mOutDet').classList.contains('on')) drawOutDet(); if (view === 'offers') renderOffers(); if (view === 'mine') renderMine(); if (view === 'explore') renderExplore(); if (view === 'me') renderMe(); if (qrOn) drawQR(); maybeCoach(); }
+function render() { applyMode(); renderHome(); if ($('mDM') && $('mDM').classList.contains('on')) drawDM(); if (view === 'home') { renderFam(); renderNear(); renderInvites(); } renderContacts(); renderPeople(); rememberPeople(); drawGroup(); groupNotes(); appBadge(); if ($('mOutDet').classList.contains('on')) drawOutDet(); if (view === 'offers') renderOffers(); if (view === 'mine') renderMine(); if (view === 'explore') renderExplore(); if (view === 'me') renderMe(); if (qrOn) drawQR(); maybeCoach(); }
 const NAVO = ['home','explore','offers','mine','me'];
 let outT = null;
 let locAsked = false;
@@ -4100,7 +4222,7 @@ document.addEventListener('click', e => {
   if (t.dataset.delask) return popAsk(t, 'تلغي الطلعة؟', 'إلغاء الطلعة', () => { const id = t.dataset.delask; closeOD(); delGo(id, t); });
   if (t.dataset.face) { e.stopPropagation(); return faceMenu(t); }
   if (t.dataset.fadd) { e.stopPropagation(); return faceBack(t); }
-  if (t.dataset.vote) { if (t.dataset.vote === 'n') { tipAt(t, 'إذا غيّرت رأيك ارفع إيدك مرة ثانية، تلگاها بـ<button class="tlink" data-go="mine">ماي ڤايبز</button>'); closeOD(); flyToMine(cardOf(t, t.dataset.o)); } return vote(t.dataset.o, t.dataset.vote); }
+  if (t.dataset.vote) { if (t.dataset.vote === 'n' && myMem && myMem.hands && myMem.hands[t.dataset.o] === 'n') return; if (t.dataset.vote === 'n') { const o = t.dataset.o, el = cardOf(t, o); return ask('', 'متأكد؟', '', 'إي', () => { closeOD(); flyToMine(el); vote(o, 'n'); }, false, 'لاء'); } return vote(t.dataset.o, t.dataset.vote); }
   if (t.dataset.go) { hideTip(); return show(t.dataset.go); }
   if (t.dataset.hintOk) return coachDone(t.dataset.hintOk);
   if (t.dataset.st) return setStatus(t.dataset.o, t.dataset.st);
@@ -4123,6 +4245,8 @@ document.addEventListener('click', e => {
   if (t.dataset.lang) { S.lang = t.dataset.lang; save(); applyLang(); render(); return; }
   if (t.dataset.call) { $('mCallO').classList.remove('on'); return openCall(t.dataset.call); }
   if (t.dataset.chat && (t.closest('.otools') || t.closest('.next'))) { $('mOutDet').classList.remove('on'); return openChat(t.dataset.chat); }
+  if (t.dataset.dmm) return dmMode(t.dataset.dmm);
+  if (t.dataset.dm && dmSelMode && t.closest('#dmList')) { const pr = pairOf(ME, t.dataset.dm); if (dmSel.has(pr)) dmSel.delete(pr); else dmSel.add(pr); buzz('tick'); if (!dmSel.size) dmSelMode = false; return drawDM(); }
   if (t.dataset.dm) { $('mOutDet').classList.remove('on'); $('mGroup').classList.remove('on'); return openDM(t.dataset.dm); }
   if (t.dataset.callo) { $('mOutDet').classList.remove('on'); return openCallOuting(t.dataset.callo); }
   if (t.dataset.th && t.closest('#fTheme')) { S.theme = t.dataset.th; save(); render(); return; }
@@ -4168,7 +4292,13 @@ document.addEventListener('click', e => {
   else if (a === 'callMute') callMute();
   else if (a === 'callAns') answerCall();
   else if (a === 'callNo') rejectCall();
-  else if (a === 'chatClose') { editing = null; closeMsgPop(); $('chIn').value = ''; $('chIn').placeholder = 'اكتب رسالة…'; $('mChat').classList.remove('on'); const wasDM = chatDM; chatO = null; chatDM = null; closeDMSub(); $('chIn').blur(); render(); if (wasDM) openDMs(); }
+  else if (a === 'bz') sendBuzz();
+  else if (a === 'rpX') { replyTo = null; rpUI(); }
+  else if (a === 'selX') selOff();
+  else if (a === 'selDel') selDelete();
+  else if (a === 'dmSelX') { dmSelMode = false; dmSel = new Set(); drawDM(); }
+  else if (a === 'dmSelDel') dmSelDelete();
+  else if (a === 'chatClose') { replyTo = null; selMode = false; selPick = new Set(); selUI(); rpUI(); editing = null; closeMsgPop(); $('chIn').value = ''; $('chIn').placeholder = 'اكتب رسالة…'; $('mChat').classList.remove('on'); const wasDM = chatDM; chatO = null; chatDM = null; closeDMSub(); $('chIn').blur(); render(); if (wasDM) openDMs(); }
   else if (a === 'dms') { buzz('soft'); openDMs(); }
   else if (a === 'otpStart') otpStart();
   else if (a === 'doUpdate') applyUpdate();
@@ -4327,7 +4457,8 @@ function popAsk(anchor, title, yes, fn) {
   setTimeout(() => { if (p._gen === gen) { document.addEventListener('pointerdown', out, true); p._out = out; } }, 0);
   $('popYes').onclick = () => { close(); fn(); }; $('popNo').onclick = close;
 }
-function ask(ic, title, sub, yes, fn, danger) {
+function ask(ic, title, sub, yes, fn, danger, no) {
+  if ($('askNo')) $('askNo').textContent = no || 'لا';
   $('askIc').textContent = ic || ''; $('askT').textContent = title; $('askS').textContent = sub || ''; const b = $('askYes'); b.textContent = yes; b.classList.toggle('danger', !!danger);
   b.onclick = () => { $('mAsk').classList.remove('on'); fn(); }; $('mAsk').classList.add('on');
 }
@@ -4369,6 +4500,7 @@ function swDo(code, el) {
   else if (v === 'ap') approve(id);
   else if (v === 'rj') { const m = (MEM || []).find(x => x.id === id); ask('', 'ترفض '+(m ? m.name : '')+'؟', '', 'رفض', () => removeMember(id), true); }
   else if (v === 'lead') leadPick(id);
+  else if (v === 'dmm') { if (!dmSelMode) openDmMenu(id); }
   else if (v === 'delc') { S.contacts.splice(+id, 1); save(); renderContacts(); }
 }
 window.vzSwipe = (el, dir) => { const c = el && el.getAttribute(dir === 'l' ? 'data-swl' : dir === 'r' ? 'data-swr' : 'data-hold'); if (c) swDo(c, el); };
@@ -4722,7 +4854,7 @@ async function pollCall(c) {
 function ringCheck() {
   if (CALL || !DMS || !ME) return;
   const r = DMS.find(pr => pr.ring && pr.ring.by !== ME && pr.ring.st === 'ring' && Date.now() - pr.ring.t < 40000 && !seenRing[pr.ring.cid]);
-  if (!r) return; seenRing[r.ring.cid] = 1;
+  if (!r) return; seenRing[r.ring.cid] = 1; if (callsMuted(r.id)) return;
   CALL = {pr: r.id, other: r.ring.by, cid: r.ring.cid, out: false, name: r.ring.name || ''};
   callUI('يتصل بيك بڤايبز', [['callAns', 'رد', 'palm'], ['callNo', 'رفض', 'danger']]); ringLoop();
   const c = CALL; c.until = Date.now() + 40000; setTimeout(() => { if (CALL === c && !c.pc) { stopRing(); endCall(false); } }, 40000);
@@ -5291,6 +5423,10 @@ const EN = {
 'منزّل إيدي حالياً':'Not now',
 '✓ منزّل إيدي حالياً':'✓ Not now',
 'المرّة الجاية':'Next time',
+'ع المرّة الجاية':'Next time',
+'✓ ع المرّة الجاية':'✓ Next time',
+'متأكد؟':'Sure?',
+'لاء':'No',
 '✓ المرّة الجاية':'✓ Next time',
 '✓ رافع إيدي':'✓ I\'m in',
 'المرة الجاية':'Next time',

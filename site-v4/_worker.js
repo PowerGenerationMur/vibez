@@ -27,11 +27,23 @@ async function okCount(db, code, fam) {
 }
 const inPair = (pair, uid) => { const p = String(pair).split('_'); return p.length === 2 && p[0] < p[1] && p.includes(uid); };
 function canRead(s, uid) { if (s[0] === 'dm') return inPair(s[1], uid); return s[0] !== 'data' || s[2] === uid; }
-function canList(s, uid) { if (s[0] === 'ex' || s[0] === 'exf' || s[0] === 'exp' || s[0] === 'exn') return s.length === 1; if (s[0] === 'dm') return s.length === 1 || (s.length === 3 && s[2] === 'c' && inPair(s[1], uid)); return s.length === 3 && s[0] === 'fams' && ['m', 'o', 'u', 'c', 'k'].includes(s[2]); }
+function canList(s, uid) { if (s[0] === 'ex' || s[0] === 'exf' || s[0] === 'exp' || s[0] === 'exn') return s.length === 1; if (s[0] === 'dm') return s.length === 1 || (s.length === 3 && (s[2] === 'c' || s[2] === 'u') && inPair(s[1], uid)); return s.length === 3 && s[0] === 'fams' && ['m', 'o', 'u', 'c', 'k'].includes(s[2]); }
 /* chat messages: the sender may edit or delete their own message for 15 minutes after it reached the server */
 const EDIT_MS = 15 * 60 * 1000, HEAD_EDIT = new Set(['nick', 'rel', 'relH']);
+/* a reaction changes nothing but the reacting person's own entry in re */
+const canon = o => JSON.stringify(Object.keys(o || {}).sort().reduce((a, k) => (a[k] = o[k], a), {}));
+const SRV = ['st', 't', 'name', 'color', 'ed'];
+function reactOnly(cur, data, uid) {
+  if (!cur || !data) return false; const a = Object.assign({}, cur), b = Object.assign({}, data);
+  for (const k of SRV.concat(['re'])) { delete a[k]; delete b[k]; }
+  if (canon(a) !== canon(b)) return false;
+  const ra = cur.re || {}, rb = data.re || {}; if (typeof rb !== 'object' || Array.isArray(rb)) return false;
+  for (const k of new Set(Object.keys(ra).concat(Object.keys(rb)))) { if (k === uid) { if (rb[k] !== undefined && (typeof rb[k] !== 'string' || rb[k].length > 8)) return false; } else if (ra[k] !== rb[k]) return false; }
+  return true;
+}
 function msgOk(cur, data, uid, del) {
-  if (!cur) return !del && !!data && data.by === uid && typeof data.text === 'string' && data.text.length > 0 && data.text.length <= 500 && (data.g === undefined || (typeof data.g === 'string' && data.g.length <= 12));
+  if (!cur) return !del && !!data && data.by === uid && typeof data.text === 'string' && data.text.length > 0 && data.text.length <= 500 && (data.g === undefined || (typeof data.g === 'string' && data.g.length <= 12)) && JSON.stringify(data).length < 3000 && !data.re;
+  if (!del && reactOnly(cur, data, uid)) return true;
   if (cur.by !== uid || !cur.st || Date.now() - cur.st > EDIT_MS) return false;
   if (del) return true;
   return data.by === uid && typeof data.text === 'string' && data.text.trim().length > 0 && data.text.length <= 500 && data.o === cur.o && data.g === cur.g;
@@ -55,7 +67,7 @@ async function canWrite(db, s, uid, data, del) {
     const f = await row(db, 'fams/' + data.code);
     return !!f && f.owner === uid && f.kind === 'friends' && f.ex === b && (f.exc || 'ex') === a;
   }
-  if (a === 'dm') { if (!inPair(b, uid)) return false; if (s.length === 2) return !del; if (s.length === 4 && c === 'c') return msgOk(await row(db, s.join('/')), data, uid, del); if (s.length === 4 && c === 'k') return d === uid && (del || (!!data && typeof data.st === 'string' && typeof data.cid === 'string' && JSON.stringify(data).length < 24000)); return false; }
+  if (a === 'dm') { if (!inPair(b, uid)) return false; if (s.length === 2) return !del; if (s.length === 4 && c === 'c') return msgOk(await row(db, s.join('/')), data, uid, del); if (s.length === 4 && c === 'u') return d === uid && (del || (!!data && typeof data === 'object' && JSON.stringify(data).length < 3000)); if (s.length === 4 && c === 'k') return d === uid && (del || (!!data && typeof data.st === 'string' && typeof data.cid === 'string' && JSON.stringify(data).length < 24000)); return false; }
   if (a !== 'fams') return false;
   const fam = await row(db, `fams/${b}`);
   if (s.length === 2) {
@@ -248,9 +260,12 @@ async function pushApi(req, db, uid, what) {
 async function pushFor(db, env, s, data, prev, uid) {
   const short = x => String(x || '').slice(0, 120);
   if (s[0] === 'dm' && s.length === 4 && s[2] === 'c' && !prev) { const other = s[1].split('_').find(x => x !== uid);
+    const u = await row(db, 'dm/' + s[1] + '/u/' + other); if (u && u.mu && u.mu[data.g || '']) return 0; /* they muted this chat */
+    if (data.bz) return pushTo(db, env, [other], { t: short(data.name) || 'ڤايبز', b: '📳 هزة', g: 'dm-' + s[1], u: '/' });
     return pushTo(db, env, [other], { t: short(data.name) || 'ڤايبز', b: short(data.text), g: 'dm-' + s[1], u: '/' }); }
   if (s[0] === 'dm' && s.length === 2 && data.ring && data.ring.by === uid && data.ring.st === 'ring' && (!prev || !prev.ring || prev.ring.cid !== data.ring.cid)) {
     const other = s[1].split('_').find(x => x !== uid);
+    const u = await row(db, 'dm/' + s[1] + '/u/' + other); if (u && u.mc) return 0; /* they muted calls from this person */
     return pushTo(db, env, [other], { t: '📞 ' + (short(data.ring.name) || 'ڤايبز'), b: 'يتصل بيك بڤايبز', g: 'call-' + s[1], u: '/', call: s[1] }); }
   if (s[0] === 'fams' && s.length === 4 && (s[2] === 'c' || s[2] === 'o') && !prev) {
     const fam = await row(db, 'fams/' + s[1]); if (!fam) return 0;
@@ -300,7 +315,7 @@ export default {
           if (f && f.ex) { if ((await pendingCount(db, uid)) >= 5) return json({ error: 'pending' }, 429); } }
         if (!(await canWrite(db, s, uid, data, false))) return no('not allowed');
         if (s[0] === 'ex' || s[0] === 'exf') { delete data.n; delete data.mine; delete data.wait; }
-        if (isMsg(s)) { const cur = await row(db, path); if (cur) { data.st = cur.st; data.t = cur.t; data.name = cur.name; data.color = cur.color; data.ed = Date.now(); } else { data.st = Date.now(); delete data.ed; } }
+        if (isMsg(s)) { const cur = await row(db, path); if (cur) { const ro = reactOnly(cur, data, uid); data.st = cur.st; data.t = cur.t; data.name = cur.name; data.color = cur.color; if (ro) { if (cur.ed) data.ed = cur.ed; else delete data.ed; data.text = cur.text; } else { data.ed = Date.now(); if (cur.re) data.re = cur.re; else delete data.re; } } else { data.st = Date.now(); delete data.ed; } }
         if (s[0] === 'fams' && s[2] === 'm' && s[3] === uid) { const cur = await row(db, path); delete data.own; if (cur && cur.nick) data.nick = cur.nick; else delete data.nick; if (cur && cur.relH) { data.rel = cur.rel; data.relH = true; } else delete data.relH; }
         if (s[0] === 'fams' && s[2] === 'm' && s[3] === uid && data.phoneV) { if (!data.phone || (await verifiedPhone(db, uid)) !== String(data.phone).replace(/[^0-9]/g, '').replace(/^9647/, '07')) { data.phoneV = false; } }
         const prev = await row(db, path), wasNew = (s[0] === 'ex' || s[0] === 'exf') && s.length === 2 && !prev;

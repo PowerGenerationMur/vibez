@@ -156,7 +156,7 @@ ok(Array.isArray(lst.docs) && lst.docs.length === 0, 'a stranger\'s inbox is emp
   ok(ed.text === 'هلا ابني شلونك' && ed.ed && ed.st === md.st && ed.t === md.t, 'head edits the message on the server, time kept');
   ok(await call(kS, 'PUT', mp, JSON.stringify(Object.assign({}, ed, { by: S.w.__id, text: 'x' }))) === 403 && await call(kS, 'DELETE', mp) === 403, 'the other person cannot edit or delete it');
   await sleep(4600);
-  ok(/هلا ابني شلونك/.test(S.d.getElementById('chList').textContent) && /معدّلة/.test(S.d.getElementById('chList').textContent) && ![...S.d.querySelectorAll('#chList .msg[data-mid]')].some(x => /شلونك/.test(x.textContent)), 'second phone sees the edit, marked edited, with no edit buttons');
+  ok(/هلا ابني شلونك/.test(S.d.getElementById('chList').textContent) && /معدّلة/.test(S.d.getElementById('chList').textContent) && (() => { const b = [...S.d.querySelectorAll('#chList .msg[data-mid]')].find(x => /شلونك/.test(x.textContent)); if (!b) return false; S.w.document.dispatchEvent && b.dispatchEvent(new S.w.MouseEvent('contextmenu', {bubbles: true})); const p = S.d.getElementById('msgPop'); const ok = !p.hidden && !p.querySelector('[data-medit]') && !!p.querySelector('[data-mre]'); p.hidden = true; return ok; })(), 'second phone sees the edit, marked edited, and can react but not edit it');
   H.d.getElementById('chIn').value = 'غلط'; H.click(H.d.getElementById('chSend')); await sleep(600);
   ok(mrow().length === 2, 'second message saved');
   const bubbles = [...H.d.querySelectorAll('#chList .msg.me')]; await hold(bubbles[1].querySelector('p')); H.click(H.d.querySelector('#msgPop [data-mdel]')); await sleep(600);
@@ -172,6 +172,65 @@ ok(Array.isArray(lst.docs) && lst.docs.length === 0, 'a stranger\'s inbox is emp
   ok(await call(kH, 'PUT', 'dm/' + pid + '/c/forged1', JSON.stringify({ by: 'someoneelse', text: 'hi', t: Date.now() })) === 403, 'nobody can send as someone else');
   const fp = 'fams/' + code + '/c/e2emsg1';
   ok(await call(kH, 'PUT', fp, JSON.stringify({ by: meId, text: 'نطلع 7', t: Date.now(), o: 'x' })) === 200 && await call(kH, 'PUT', fp, JSON.stringify({ by: meId, text: 'نطلع 8', t: Date.now(), o: 'x' })) === 200 && await call(kS, 'DELETE', fp) === 403 && await call(kH, 'DELETE', fp) === 200, 'outing chat: sender edits and deletes, others cannot');
+}
+// the new chat: reactions, reply, read ticks, shake, scope by family or shilla, mute, delete for me, select
+{
+  const kH = H.w.localStorage.getItem('vibez.key'), kS = S.w.localStorage.getItem('vibez.key');
+  const idH = (await (await worker.fetch(new Request('https://x/api/me', { headers: { 'x-vz-key': kH } }), env)).json()).id;
+  const idS = (await (await worker.fetch(new Request('https://x/api/me', { headers: { 'x-vz-key': kS } }), env)).json()).id;
+  const rows = () => sq.prepare(`SELECT path, data FROM docs WHERE parent='${pairRow.path}/c'`).all().map(r => Object.assign({ path: r.path }, JSON.parse(r.data)));
+  const pressOn = async (X, el) => { el.dispatchEvent(new X.w.MouseEvent('mousedown', { bubbles: true, clientX: 5, clientY: 5 })); await sleep(700); el.dispatchEvent(new X.w.MouseEvent('mouseup', { bubbles: true })); };
+  const hm = [...S.d.querySelectorAll('#chList .msg:not(.me)')].find(x => /شلونك/.test(x.textContent));
+  await pressOn(S, hm); ok(!S.d.getElementById('msgPop').hidden && S.d.querySelectorAll('#msgPop [data-mre]').length === 6 && !!S.d.querySelector('#msgPop [data-mrp]') && !!S.d.querySelector('#msgPop [data-msel]'), 'long press on their message: six reactions, reply, select, delete');
+  S.click(S.d.querySelector('#msgPop [data-mre="❤️"]')); await sleep(700);
+  const hr = rows().find(r => r.by === idH); ok(hr.re && hr.re[idS] === '❤️' && hr.text === 'هلا ابني شلونك' && !!hr.ed, 'the reaction is saved on the message, text and edited mark untouched');
+  ok(await call(kS, 'PUT', hr.path, JSON.stringify(Object.assign({}, hr, { path: undefined, re: { [idH]: '😂' } }))) === 403, 'nobody can react in someone else\'s name');
+  ok(await call(kS, 'PUT', hr.path, JSON.stringify(Object.assign({}, hr, { path: undefined, text: 'changed', re: { [idS]: '👍' } }))) === 403, 'a reaction cannot change the words');
+  await sleep(4600); ok(/❤️/.test(H.d.querySelector('#chList .msg.me .rx')?.textContent || ''), 'the reaction shows under the message on the other phone');
+  ok(!!H.d.querySelector('#chList .msg.me .tk.rd'), 'read ticks turn teal once the other person has seen it');
+  // reply
+  const sm = [...H.d.querySelectorAll('#chList .msg:not(.me)')].pop(); await pressOn(H, sm); H.click(H.d.querySelector('#msgPop [data-mrp]')); await sleep(50);
+  ok(!H.d.getElementById('chRp').hidden && /هلا بابا/.test(H.d.getElementById('chRpT').textContent), 'reply shows what you answer above the box');
+  H.d.getElementById('chIn').value = 'نطلع الجمعة'; H.click(H.d.getElementById('chSend')); await sleep(700);
+  const rp = rows().find(r => r.text === 'نطلع الجمعة'); ok(rp && rp.rp && /هلا بابا/.test(rp.rp.x) && rp.g === code && H.d.getElementById('chRp').hidden, 'the reply is saved with the quote, inside this family');
+  await sleep(4600); ok(!!S.d.querySelector('#chList .msg .rq'), 'the other phone shows the quoted message');
+  // shake
+  ok(!H.d.getElementById('chBz').hidden, 'shake button in a private chat');
+  let shook = 0; const bz0 = S.w.vzBuzz; S.w.navigator.vibrate = p => { if (Array.isArray(p) && p.length === 5) shook++; return true; };
+  H.click(H.d.getElementById('chBz')); await sleep(700);
+  ok(rows().some(r => r.bz === 1 && r.by === idH), 'the shake is sent');
+  H.click(H.d.getElementById('chBz')); await sleep(300); ok(rows().filter(r => r.bz).length === 1 && /استنى/.test(H.d.getElementById('toast').textContent), 'no second shake within 20 seconds');
+  await sleep(4600); ok(/هزة من/.test(S.d.getElementById('chList').textContent) && shook >= 1, 'the other phone vibrates hard and shows who shook it');
+  // a message from the same two people in another group does not show here
+  ok(await call(kH, 'PUT', 'dm/' + pid + '/c/other1', JSON.stringify({ by: idH, text: 'سالفة الشلة', t: Date.now(), g: 'ZZZZ99' })) === 200, 'a message in another group');
+  await sleep(4600); ok(!/سالفة الشلة/.test(S.d.getElementById('chList').textContent), 'family chat shows only family messages');
+  // typing
+  S.d.getElementById('chIn').value = 'ه'; S.d.getElementById('chIn').dispatchEvent(new S.w.Event('input')); await sleep(4600);
+  ok(/يكتب/.test(H.d.getElementById('chSub').textContent), 'the other phone sees typing under the name');
+  S.d.getElementById('chIn').value = '';
+  // select and delete for me
+  await pressOn(H, [...H.d.querySelectorAll('#chList .msg')][0]); H.click(H.d.querySelector('#msgPop [data-msel]')); await sleep(50);
+  ok(H.d.getElementById('chList').classList.contains('selm') && !H.d.getElementById('chSel').hidden && H.d.getElementById('chBar').hidden, 'select mode: tick messages, delete bar in place of the box');
+  H.click([...H.d.querySelectorAll('#chList .msg')][1]); await sleep(30);
+  ok(/\(2\)/.test(H.d.getElementById('chSelDel').textContent), 'two picked');
+  const n0 = H.d.querySelectorAll('#chList .msg').length; H.click(H.d.getElementById('chSelDel')); await sleep(300);
+  ok(H.d.querySelectorAll('#chList .msg').length === n0 - 2 && !H.d.getElementById('chList').classList.contains('selm'), 'picked messages gone from this phone');
+  // list: long press, mute, mute calls, delete chat
+  H.click(H.d.querySelector('[data-act="chatClose"]')); H.click(H.d.querySelector('#homeTop .gchat')); await sleep(100);
+  const row = [...H.d.querySelectorAll('#dmList .dmrow')].find(b => /علي/.test(b.textContent)); H.w.vzSwipe(row, 'h'); await sleep(50);
+  ok(!H.d.getElementById('dmMenu').hidden && /كتم المحادثة/.test(H.d.getElementById('dmMenu').textContent) && /كتم الاتصالات/.test(H.d.getElementById('dmMenu').textContent) && /حذف المحادثة/.test(H.d.getElementById('dmMenu').textContent), 'long press on a chat: mute chat, mute calls, select, delete');
+  H.click(H.d.querySelector('#dmMenu [data-dmx="mu"]')); await sleep(500);
+  const uH = () => JSON.parse((sq.prepare('SELECT data FROM docs WHERE path = ?').get('dm/' + pid + '/u/' + idH) || { data: '{}' }).data);
+  ok(uH().mu && uH().mu[code] === 1 && /🔕/.test(H.d.getElementById('dmList').textContent), 'muting is saved for this family chat and shows in the list');
+  ok(await call(kS, 'PUT', 'dm/' + pid + '/u/' + idH, JSON.stringify({ mu: {} })) === 403, 'nobody else can change your mute');
+  H.w.vzSwipe([...H.d.querySelectorAll('#dmList .dmrow')].find(b => /علي/.test(b.textContent)), 'h'); H.click(H.d.querySelector('#dmMenu [data-dmx="mc"]')); await sleep(500);
+  ok(uH().mc === true, 'calls from this person muted');
+  H.w.vzSwipe([...H.d.querySelectorAll('#dmList .dmrow')].find(b => /علي/.test(b.textContent)), 'h'); H.click(H.d.querySelector('#dmMenu [data-dmx="del"]')); await sleep(30);
+  ok(H.d.getElementById('mAsk').classList.contains('on'), 'deleting a chat asks first'); H.click(H.d.getElementById('askYes')); await sleep(100);
+  ok(!/شلونك|نطلع الجمعة/.test(H.d.getElementById('dmList').textContent), 'the chat is gone from the list on this phone');
+  H.w.vzSwipe && 0; H.d.getElementById('mDM').classList.remove('on'); S.w.vzBuzz = bz0;
+  // unmute again so later steps are not affected
+  ok(await call(kH, 'PUT', 'dm/' + pid + '/u/' + idH, JSON.stringify({ mu: {}, mc: false })) === 200, 'unmute');
 }
 // phone code on WhatsApp (the WhatsApp call is faked here)
 {

@@ -221,7 +221,7 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   await sleep(100); nav(SON, 'home'); await sleep(50);
     ok(/1/.test(T(SON, 'homeTop')), 'the other person sees an unread private chat');
   click(SON.w, qs(SON, '#homeTop .gchat')); ok(/هلا ابني شلونك/.test(T(SON, 'dmList')), 'inbox shows the last message (edited)');
-  click(SON.w, qs(SON, '#dmList [data-dm]')); await sleep(80); ok(/هلا ابني شلونك/.test(T(SON, 'chList')) && !/غلط/.test(T(SON, 'chList')) && !/نطلع الساعة/.test(T(SON, 'chList')) && !qs(SON, '#chList [data-mid]'), 'other side sees the edit, not the deleted one, and cannot edit it');
+  click(SON.w, qs(SON, '#dmList [data-dm]')); await sleep(80); ok(/هلا ابني شلونك/.test(T(SON, 'chList')) && !/غلط/.test(T(SON, 'chList')) && !/نطلع الساعة/.test(T(SON, 'chList')) && !qs(SON, '#chList .msg.ed'), 'other side sees the edit, not the deleted one, and cannot edit it');
   click(SON.w, qs(SON, '[data-act="chatClose"]')); SON.d.getElementById('mDM').classList.remove('on');
   ok([...store.keys()].filter(k => k.startsWith('fams/' + fcode + '/c/')).length === 2, 'outing messages stored in the group');
   // top tabs: family / shilla
@@ -303,11 +303,10 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   const q1 = H.d.getElementById('rQR').innerHTML; click(H.w, H.d.getElementById('rDone')); await sleep(200);
   ok(store.size && [...store.values()].some(r => r.o === qb.dataset.qr && r.v === 'v2'), 'scan records redemption with outing id');
   // next time hides outing
-  det(H, /بيت جدو/); click(H.w, qs(H, '#famBody [data-vote="n"]')); await sleep(200);
+  det(H, /بيت جدو/); click(H.w, qs(H, '#famBody [data-vote="n"]')); await sleep(50);
+  ok(H.d.getElementById('mAsk').classList.contains('on') && T(H, 'askT') === 'متأكد؟' && T(H, 'askYes') === 'إي' && T(H, 'askNo') === 'لاء' && /بيت جدو/.test(T(H, 'famBody')), 'next time asks first: sure? yes or no');
+  click(H.w, H.d.getElementById('askYes')); await sleep(200);
   ok(!/بيت جدو/.test(T(H, 'famBody')), 'next time hides the outing from home');
-  ok(!H.d.getElementById('tip').hidden && /إذا غيّرت رأيك ارفع إيدك مرة ثانية/.test(T(H, 'tip')) && !!qs(H, '#tip [data-go="mine"]'), 'next time: a small note over the spot, with My Vibez as a link');
-  click(H.w, qs(H, '#tip [data-go="mine"]')); ok(qs(H, 'nav button[data-v="mine"]').classList.contains('on'), 'the link opens My Vibez');
-  await sleep(300); ok(H.d.getElementById('tip').hidden, 'the note goes away');
   nav(H, 'mine'); ok(/بيت جدو/.test(T(H, 'mineBody')) && /غيّرت رأيي/.test(T(H, 'mineBody')), 'my vibez keeps it with undo');
   // ended outing moves to my vibez with used tag
   const oKey = [...store.keys()].find(k => k.startsWith('fams/' + fcode + '/o/') && store.get(k).venue === 'v2');
