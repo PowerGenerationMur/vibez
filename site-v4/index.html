@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="fb4b5d758ba3";</script>
+<script>window.VZ_VERSION="6fba0c171b93";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -700,6 +700,7 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none}.av,.avs 
 .popask b{display:block;margin-bottom:10px;font-size:calc(13px * var(--fs,1))}
 .popask .row{gap:8px}.popask .btn{flex:1;min-height:44px;padding:0 10px}
 .popask .btn.danger{background:#c23b3b;border-color:#c23b3b;color:#fff}
+.crow .btn.on{background:var(--gold);color:#3a2300;border-color:var(--gold)}
 .popask.fit{width:auto;max-width:240px;transform-origin:bottom center}.popask.up::after{content:'';position:absolute;bottom:-8px;left:50%;margin-left:-8px;width:14px;height:14px;background:var(--card);border-right:1.5px solid var(--edge);border-bottom:1.5px solid var(--edge);transform:rotate(45deg)}.popask.fit .btn{flex:none;min-width:64px;padding:0 16px}
 #odBody .sbar .stt{min-width:0}#odBody .sbar .stt b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #odBody .sbar .sdanger{white-space:nowrap}
@@ -4291,6 +4292,7 @@ document.addEventListener('click', e => {
   else if (a === 'dmCall') { if (chatDM) startCall(dmOtherOf(chatDM)); }
   else if (a === 'callEnd') endCall(true);
   else if (a === 'callMute') callMute();
+  else if (a === 'callSpk') spkToggle();
   else if (a === 'callAns') answerCall();
   else if (a === 'callNo') rejectCall();
   else if (a === 'bz') sendBuzz();
@@ -4821,12 +4823,30 @@ function newPC(c) {
   return pc;
 }
 function tick() { const c = CALL; if (!c || !c.up) return; const sec = Math.floor((Date.now() - c.up) / 1000);
-  callUI(String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'), [['callMute', c.muted ? 'شغّل الصوت' : 'كتم', 'ghost'], ['callEnd', 'إنهاء', 'danger']]);
+  callUI(String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'), [['callMute', c.muted ? 'شغّل الصوت' : 'كتم', 'ghost'], ['callSpk', SPK ? '🔊 سبيكر' : '👂 أذن', 'ghost'+(SPK ? ' on' : '')], ['callEnd', 'إنهاء', 'danger']]);
   clearTimeout(c.tt); c.tt = setTimeout(tick, 1000); }
 let ringT = null;
 function ringLoop() { stopRing(); const go = () => { try { unlockAudio(); const was = S.sound; S.sound = true; vibezTone(); S.sound = was; } catch (e) {} buzz('ring'); ringT = setTimeout(go, 2600); }; go(); }
 function stopRing() { clearTimeout(ringT); ringT = null; }
-async function getMic() { return navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true}, video: false}); }
+async function getMic() { SPK = false; SINK = null; try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {} const m = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true}, video: false}); setTimeout(() => route(false), 300); return m; }
+/* a call starts on the earpiece like a phone call; the speaker button moves it to the loudspeaker where the phone lets a web app choose */
+let SPK = false, SINK = null;
+const canSink = () => typeof HTMLMediaElement !== 'undefined' && 'setSinkId' in HTMLMediaElement.prototype;
+const callEls = () => [$('cAudio'), ...document.querySelectorAll('#gcAudios audio')];
+async function route(spk) {
+  if (!canSink() || !navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return false;
+  let ds = []; try { ds = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audiooutput'); } catch (e) { return false; }
+  const sp = ds.find(d => /speaker|loud|مكبر|سبيكر|هاتف الصوت/i.test(d.label || '')), ear = ds.find(d => d !== sp && /earpiece|receiver|handset|iphone|phone|سماعة الأذن/i.test(d.label || ''));
+  const dev = spk ? sp : (ear || ds.find(d => d.deviceId === 'default') || null);
+  if (!dev) return false;
+  try { for (const a of callEls()) await a.setSinkId(dev.deviceId); } catch (e) { return false; }
+  SINK = dev.deviceId; SPK = !!spk; return true;
+}
+async function spkToggle() {
+  buzz('tick'); const want = !SPK, ok = await route(want);
+  if (!ok) { toast(want ? 'موبايلك ما يخلي التطبيق يحوّل الصوت للسبيكر. ارفع صوت الموبايل أو استعمل سماعة.' : 'ما گدرنا نرجع الصوت للأذن.'); return; }
+  toast(SPK ? 'الصوت على السبيكر.' : 'الصوت على الأذن.'); if (GC) gcUI(); else if (CALL && CALL.up) tick();
+}
 async function startCall(other) {
   if (!other || !DB || !ME) return; if (CALL) return toast('عندك مكالمة شغالة.');
   const pr = pairOf(ME, other), c = CALL = {pr, other, cid: Math.random().toString(36).slice(2, 10), out: true, name: (personOf(other) || {}).name || ''};
@@ -4965,7 +4985,7 @@ async function gcJoin(cid, inv) {
   await gcWrite(g); buzz('ok'); gcLoop(g);
 }
 async function gcWrite(g) { g.me.t = Date.now(); g.dirty = false; g.lastW = Date.now(); try { await DB.doc('fams/' + g.code + '/k/' + ME).set(g.me); } catch (e) {} }
-function gcAudio(id) { let a = document.getElementById('gca-' + id); if (!a) { a = document.createElement('audio'); a.id = 'gca-' + id; a.autoplay = true; a.setAttribute('playsinline', ''); $('gcAudios').appendChild(a); } return a; }
+function gcAudio(id) { let a = document.getElementById('gca-' + id); if (!a) { a = document.createElement('audio'); a.id = 'gca-' + id; a.autoplay = true; a.setAttribute('playsinline', ''); $('gcAudios').appendChild(a); if (SINK && a.setSinkId) a.setSinkId(SINK).catch(() => {}); } return a; }
 function gcDrop(g, id) { const p = g.peers[id]; if (!p) return; try { p.pc.close(); } catch (e) {} const a = document.getElementById('gca-' + id); if (a) { a.srcObject = null; a.remove(); } delete g.peers[id]; delete g.me.off[id]; delete g.me.ans[id]; g.dirty = true; }
 function gcPC(g, id, j) {
   const pc = new RTCPeerConnection({iceServers: ICE}), p = g.peers[id] = {pc, j, up: false};
@@ -5015,7 +5035,7 @@ function gcUI(st) {
   $('cName').textContent = isFamily() ? 'مكالمة العائلة' : 'مكالمة الشلة';
   $('cAv').innerHTML = '';
   $('cSt').innerHTML = '<div>' + esc(st || (n > 1 ? n + ' بالمكالمة' : 'تنتظر يدخلون…')) + '</div><div class="gcrows">' + rows.map(r => '<div class="gcr' + (r.on ? ' on' : '') + (r.w ? ' w' : '') + '">' + avatar(r.id === ME ? S.profile || {} : (personOf(r.id) || {name: gcName(r.id)}), true) + '<b>' + esc(r.id === ME ? (S.profile?.name || 'إنت') : gcName(r.id)) + '</b><small>' + esc(r.s) + '</small></div>').join('') + '</div>';
-  $('cBtns').innerHTML = '<button class="btn ghost" data-act="gcAdd">+ أضف</button><button class="btn ghost" data-act="gcMute">' + (g.muted ? 'شغّل الصوت' : 'كتم') + '</button><button class="btn danger" data-act="gcLeave">اطلع</button>';
+  $('cBtns').innerHTML = '<button class="btn ghost" data-act="gcAdd">+ أضف</button><button class="btn ghost" data-act="gcMute">' + (g.muted ? 'شغّل الصوت' : 'كتم') + '</button><button class="btn ghost'+(SPK ? ' on' : '')+'" data-act="callSpk">' + (SPK ? '🔊 سبيكر' : '👂 أذن') + '</button><button class="btn danger" data-act="gcLeave">اطلع</button>';
   $('mCall').classList.add('on');
 }
 function gcMute() { const g = GC; if (!g || !g.mic) return; g.muted = !g.muted; buzz(g.muted ? 'mid' : 'soft'); g.mic.getAudioTracks().forEach(t => { t.enabled = !g.muted; }); gcUI(); }

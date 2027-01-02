@@ -58,6 +58,13 @@ ok(/يريد ينضم/.test(H.d.getElementById('banner').textContent), 'head get
   ok(S.d.getElementById('mCall').classList.contains('on') && /يتصل بيك/.test(S.d.getElementById('cSt').textContent) && !!S.d.querySelector('#cBtns [data-act="callAns"]'), 'the other phone rings with answer and decline');
   S.click(S.d.querySelector('#cBtns [data-act="callAns"]')); await sleep(2600);
   ok(/^\d\d:\d\d$/.test(H.d.getElementById('cSt').textContent) && /^\d\d:\d\d$/.test(S.d.getElementById('cSt').textContent), 'answered: both phones connected and the timer runs');
+  { const sinks = []; S.w.HTMLMediaElement.prototype.setSinkId = async function (id) { sinks.push(id); };
+    S.w.navigator.mediaDevices.enumerateDevices = async () => [{ kind: 'audiooutput', deviceId: 'ear1', label: 'Earpiece' }, { kind: 'audiooutput', deviceId: 'spk1', label: 'Speakerphone' }];
+    ok(/أذن/.test(S.d.querySelector('#cBtns [data-act="callSpk"]')?.textContent || ''), 'in a call: the speaker button shows the earpiece first');
+    S.click(S.d.querySelector('#cBtns [data-act="callSpk"]')); await sleep(300);
+    ok(sinks.includes('spk1') && /سبيكر/.test(S.d.querySelector('#cBtns [data-act="callSpk"]').textContent), 'tap: the sound moves to the loudspeaker');
+    S.click(S.d.querySelector('#cBtns [data-act="callSpk"]')); await sleep(300);
+    ok(sinks[sinks.length - 1] === 'ear1' && /أذن/.test(S.d.querySelector('#cBtns [data-act="callSpk"]').textContent), 'tap again: back to the earpiece'); }
   S.click(S.d.querySelector('#cBtns [data-act="callEnd"]')); await sleep(2600);
   ok(!S.d.getElementById('mCall').classList.contains('on') && !H.d.getElementById('mCall').classList.contains('on'), 'hanging up ends it on both phones');
   // group call: pick who to call, they ring, anyone adds more during the call
