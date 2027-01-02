@@ -206,7 +206,7 @@ ok(/no-cache/.test(hr.headers.get('cache-control') || ''), 'the page is always c
   const idOf = async k => (await (await worker.fetch(new Request('https://x/api/me', { headers: { 'x-vz-key': k } }), env)).json()).id;
   const hid = await idOf(kH), sid = await idOf(kS);
   H.click(H.d.querySelector('nav button[data-v="explore"]')); await sleep(300);
-  ok(H.d.getElementById('v-explore').classList.contains('on') && /ماكو طلعات/.test(H.d.getElementById('exList').textContent), 'explore tab opens, empty at first');
+  ok(H.d.getElementById('v-explore').classList.contains('on') && /ماكو گشتات/.test(H.d.getElementById('exList').textContent), 'explore tab opens, empty at first');
   H.click(H.d.querySelector('#v-explore [data-act="exNew"]')); await sleep(200);
   ok(H.d.getElementById('mEx').classList.contains('on') && H.d.querySelectorAll('#exType button').length === 4 && /غيرها/.test(H.d.getElementById('exType').textContent) && !/إيفنت|تجمع/.test(H.d.getElementById('exType').textContent), 'propose sheet: four kinds with other, no family gathering');
   ok(H.d.getElementById('exPlaceSel').tagName === 'SELECT' && H.d.querySelectorAll('#exPlaceSel option').length > 3 && H.d.getElementById('exDate').type === 'date', 'place is a list, day is a date field');

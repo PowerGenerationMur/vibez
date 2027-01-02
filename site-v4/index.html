@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="b52fc2cd084b";</script>
+<script>window.VZ_VERSION="5788e53319da";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -3319,7 +3319,7 @@ function renderExplore() {
   if (!DB) { $('exList').innerHTML = '<div class="card empty2"><h3>گشتات تحتاج النسخة الكاملة</h3><div class="mut">افتح ڤايبز من الرابط حتى تشوف طلعات الناس.</div></div>'; return; }
   if (EX === null) { $('exList').innerHTML = '<div class="card mut">جاري التحميل…</div>'; return; }
   const list = EX.filter(x => exCat === 'all' || exKind(x.type) === exCat);
-  $('exList').innerHTML = list.length ? list.map(exCard).join('') : '<div class="card empty2"><h3>ماكو طلعات هنا بعد</h3><button class="btn w" style="margin-top:10px" data-act="exNew">اقترح طلعة</button></div>';
+  $('exList').innerHTML = list.length ? list.map(exCard).join('') : '<div class="card empty2"><h3>ماكو گشتات هنا بعد</h3><button class="btn w" style="margin-top:10px" data-act="exNew">اقترح گشتة</button></div>';
 }
 function exCard(x) {
   const t = exT(x.type), n = Math.max(0, x.n || 0), max = Math.min(15, x.max || 15), left = Math.max(0, max - n), mine = exMine(x), own = x.by === ME;
@@ -3524,7 +3524,7 @@ function renderHome() {
     '<button class="stack" data-act="group" aria-label="'+(isFamily() ? 'أفراد العائلة' : 'أفراد الشلة')+'">'+shown.map(m => avatar(m, true)).join('')+(ms.length > 4 ? '<span class="more">+'+(ms.length - 4)+'</span>' : '')+'<span class="more add">+</span></button>'+
     '<button class="ib gchat" data-act="dms" aria-label="محادثاتك">'+chatSvg+(n ? '<span class="unread">'+n+'</span>' : '')+'</button>'+
     (ms.length > 1 ? '<button class="ib gcallb'+(gcLive() ? ' live' : '')+'" data-act="grpCall" aria-label="'+(isFamily() ? 'مكالمة ويا العائلة كلها' : 'مكالمة ويا الشلة كلها')+'">'+PHONE_SVG+'</button>' : '')+
-    '<button class="ib" data-act="group" aria-label="'+(isFamily() ? 'العائلة' : 'الشلة')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M2 20c.5-4 3-6 6-6s5.5 2 6 6M14 15c3 0 5.5 1.5 6 5"/></svg></button></div>';
+    '</div>';
 }
 function renderOffers() {
   $('offCats').innerHTML = catBtns(cat);
@@ -3816,7 +3816,7 @@ function maybeCoach() {
       if (coach('card', document.querySelector('#famBody .next'), 'اضغط على الطلعة حتى تشوف التفاصيل، وين صرتوا، والدردشة.')) return;
       if (coach('dms', document.querySelector('#homeTop .gchat'), 'هنا محادثاتك الخاصة ويا كل واحد من أهلك أو شلتك.')) return;
     }
-    if (view === 'explore') coach('ex', document.querySelector('#v-explore .exhead .btn'), 'اقترح طلعة للكل، أو اطلب تنضم لطلعة، وچبيرها يقبلك.');
+    if (view === 'explore') coach('ex', document.querySelector('#v-explore .exhead .btn'), 'اقترح گشتة للكل، أو اطلب تنضم لگشتة، وچبيرها يقبلك.');
   }, 900);
 }
 window.addEventListener('scroll', () => { if (coachKey) { coachKey = ''; $('tip').classList.remove('coach'); hideTip(); } }, {passive: true});
@@ -5310,7 +5310,7 @@ const EN = {
 'طلعة':'Outing',
 'گشتات تحتاج النسخة الكاملة':'Explore needs the full app',
 'افتح ڤايبز من الرابط حتى تشوف طلعات الناس.':'Open Vibez from the link to see people\'s outings.',
-'ماكو طلعات هنا بعد':'No outings here yet',
+'ماكو طلعات هنا بعد':'No outings here yet','ماكو گشتات هنا بعد':'No outings here yet','اقترح گشتة':'Post an outing',
 'اقترح وحدة، وخلّي الناس ينضمون.':'Post one and let people join.',
 'طلبك ينتظر':'Request pending',
 'افتح الشلة':'Open squad',
@@ -5419,7 +5419,7 @@ const EN = {
 'العائلة لأهلك، والشلة لأصدقائك. كل وحدة إلها طلعاتها ودردشتها.':'Fam is for family, Squad is for friends. Each has its own outings and chat.',
 'اضغط على الطلعة حتى تشوف التفاصيل، وين صرتوا، والدردشة.':'Tap the outing for details, where everyone is, and chat.',
 'هنا محادثاتك الخاصة ويا كل واحد من أهلك أو شلتك.':'Your private chats with anyone in your fam or squad.',
-'اقترح طلعة للكل، أو اطلب تنضم لطلعة، وچبيرها يقبلك.':'Post an outing for everyone, or ask to join one and its captain accepts you.',
+'اقترح گشتة للكل، أو اطلب تنضم لگشتة، وچبيرها يقبلك.':'Post an outing for everyone, or ask to join one and its captain accepts you.',
 'ما تم النسخ، حاول مرة ثانية.':'Couldn\'t copy, try again.',
 'ماكو إنترنت. اللي تسويه ينحفظ ويوصل لما يرجع الخط.':'You\'re offline. Stuff you do saves and sends when you\'re back.',
 'رجع الإنترنت.':'You\'re back online.',
