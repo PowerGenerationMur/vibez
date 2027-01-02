@@ -27,7 +27,7 @@ async function okCount(db, code, fam) {
 }
 const inPair = (pair, uid) => { const p = String(pair).split('_'); return p.length === 2 && p[0] < p[1] && p.includes(uid); };
 function canRead(s, uid) { if (s[0] === 'dm') return inPair(s[1], uid); return s[0] !== 'data' || s[2] === uid; }
-function canList(s, uid) { if (s[0] === 'ex' || s[0] === 'exf' || s[0] === 'exp' || s[0] === 'exn') return s.length === 1; if (s[0] === 'dm') return s.length === 1 || (s.length === 3 && s[2] === 'c' && inPair(s[1], uid)); return s.length === 3 && s[0] === 'fams' && ['m', 'o', 'u', 'c'].includes(s[2]); }
+function canList(s, uid) { if (s[0] === 'ex' || s[0] === 'exf' || s[0] === 'exp' || s[0] === 'exn') return s.length === 1; if (s[0] === 'dm') return s.length === 1 || (s.length === 3 && s[2] === 'c' && inPair(s[1], uid)); return s.length === 3 && s[0] === 'fams' && ['m', 'o', 'u', 'c', 'k'].includes(s[2]); }
 /* chat messages: the sender may edit or delete their own message for 15 minutes after it reached the server */
 const EDIT_MS = 15 * 60 * 1000, HEAD_EDIT = new Set(['nick', 'rel', 'relH']);
 function msgOk(cur, data, uid, del) {
@@ -88,6 +88,8 @@ async function canWrite(db, s, uid, data, del) {
   if (c === 'o') return del ? !!cur && (cur.by === uid || owner) : (!cur ? data.by === uid : (cur.by === uid || owner));
   if (c === 'c') return msgOk(cur, data, uid, del);
   if (c === 'u') return !del && !cur;
+  /* group call: each person writes only their own line (join state and the connection offers for the others) */
+  if (c === 'k') return d === uid && (del || (!!data && typeof data.st === 'string' && typeof data.cid === 'string' && JSON.stringify(data).length < 90000));
   return false;
 }
 /* ---------- phone check by a one-time code on WhatsApp ----------
@@ -252,6 +254,12 @@ async function pushFor(db, env, s, data, prev, uid) {
     const gname = short(fam.name) || 'ڤايبز';
     if (s[2] === 'c') return pushTo(db, env, ids, { t: gname, b: (short(data.name) ? short(data.name) + ': ' : '') + short(data.text), g: 'fam-' + s[1], u: '/' });
     return pushTo(db, env, ids, { t: gname, b: 'طلعة جديدة: ' + short(data.place), g: 'out-' + s[1], u: '/' });
+  }
+  if (s[0] === 'fams' && s.length === 4 && s[2] === 'k' && s[3] === uid && data.st === 'in' && data.start && (!prev || prev.cid !== data.cid)) {
+    const fam = await row(db, 'fams/' + s[1]); if (!fam) return 0;
+    const rs = (await db.prepare('SELECT path FROM docs WHERE parent = ?').bind('fams/' + s[1] + '/m').all()).results || [];
+    const ids = rs.map(x => x.path.split('/').pop()).filter(id => id !== uid && (!fam.ex || okOf(fam, id)));
+    return pushTo(db, env, ids, { t: '📞 ' + (short(fam.name) || 'ڤايبز'), b: (short(data.name) || 'واحد') + ' بدأ مكالمة جماعية، انضم', g: 'gcall-' + s[1], u: '/', call: 'g' + s[1] });
   }
   return 0;
 }

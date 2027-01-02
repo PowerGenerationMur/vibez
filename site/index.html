@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="f938d757dee3";</script>
+<script>window.VZ_VERSION="b52fc2cd084b";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -755,6 +755,14 @@ nav button.pop svg.ci{animation:cpop .55s cubic-bezier(.3,1.6,.5,1)}
 @keyframes cpop{0%{transform:none}30%{transform:scale(1.3,.78)}55%{transform:scale(.86,1.2) translateY(-3px)}78%{transform:scale(1.06,.96)}100%{transform:none}}
 nav button.bump svg.ci{animation:cpop .6s cubic-bezier(.3,1.6,.5,1)}
 @media (prefers-reduced-motion:reduce){nav button .cg,nav button .cn,nav button.pop svg.ci{animation:none!important}}
+
+#mCall{z-index:60}
+.gcallb svg{width:20px;height:20px}
+.gcallb.live{background:var(--palm);color:#fff;border-color:transparent;animation:gclive 1.4s ease-in-out infinite}
+@keyframes gclive{0%,100%{transform:none}50%{transform:scale(1.08)}}
+#mCall .gcavs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:300px}
+#mCall .gcavs span{opacity:.45;transition:opacity .3s}#mCall .gcavs span.on{opacity:1}
+#mCall .gcavs .av{width:52px;height:52px;font-size:22px}
 </style>
 </head>
 <body>
@@ -899,13 +907,6 @@ nav button.bump svg.ci{animation:cpop .6s cubic-bezier(.3,1.6,.5,1)}
   
   <div class="clist" id="coList"></div>
 </div></div>
-<div class="modal" id="mCall"><div class="sheet">
-  <h3 id="cTitle">اتصال</h3>
-  <div class="mut" id="cNum" style="direction:ltr;text-align:end"></div>
-  <div class="row" style="margin-top:14px"><a class="btn w callb" id="cTel" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>اتصال عادي</a>
-  <a class="btn w" id="cWa" target="_blank" rel="noopener" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;background:#25a35a;background-image:linear-gradient(135deg,#2fbf6a,#1e8f4d)"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.8 4.9-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-2.9.8.8-2.8-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3.9 2.5c.1.2 1.6 2.5 4 3.5 1.5.6 2.1.7 2.8.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>واتساب</a></div>
-  
-</div></div>
 <div class="modal" id="mSw"><div class="sheet">
   <h3 id="swTitle">مجموعاتك</h3>
   <div class="mut" id="swSub" hidden></div>
@@ -1022,7 +1023,7 @@ nav button.bump svg.ci{animation:cpop .6s cubic-bezier(.3,1.6,.5,1)}
 </div></div>
 <div class="popask popwhen" id="popWhen" hidden></div>
 <div class="popask popface" id="popFace" hidden></div>
-<div class="modal" id="mCall"><div class="sheet callw"><div class="cav" id="cAv"></div><b id="cName"></b><div class="mut" id="cSt"></div><div class="crow" id="cBtns"></div><audio id="cAudio" autoplay playsinline></audio></div></div>
+<div class="modal" id="mCall"><div class="sheet callw"><div class="cav" id="cAv"></div><b id="cName"></b><div class="mut" id="cSt"></div><div class="crow" id="cBtns"></div><audio id="cAudio" autoplay playsinline></audio><div id="gcAudios" hidden></div></div></div>
 <div class="popask" id="popAsk" hidden><b id="popT"></b><div class="row"><button class="btn danger" id="popYes"></button><button class="btn ghost" id="popNo">لا</button></div></div>
 <div class="modal" id="mAsk"><div class="sheet ask"><div class="askic" id="askIc"></div><b id="askT"></b><div class="mut" id="askS"></div><div class="row"><button class="btn" id="askYes"></button><button class="btn ghost" data-close="mAsk">لا</button></div></div></div>
 <div class="modal" id="mAv"><div class="sheet"><div class="sbar"><button class="sback" data-close="mAv">رجوع</button><div class="stt"><b>اختار أفتار</b></div><span class="sact"></span></div><div class="avgrid" id="avGrid"></div></div></div>
@@ -2829,7 +2830,7 @@ function openChat(o) {
 function openDM(uid) {
   if (!uid || uid === ME) return; if (!DB || !ME) return toast('المحادثات تشتغل بالنسخة الكاملة.');
   const p = personOf(uid); closeDMSub(); chatO = null; chatDM = pairOf(ME, uid); DMMSG = null; editing = null; closeMsgPop(); $('chIn').placeholder = 'اكتب رسالة…';
-  $('chTitle').textContent = (p && p.name) || 'محادثة'; $('chCall').hidden = !window.RTCPeerConnection || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  $('chTitle').textContent = (p && p.name) || 'محادثة'; $('chCall').hidden = !rtcOk();
   $('chSub').textContent = 'محادثة خاصة، بس إنتم الاثنين تشوفوها';
   $('chPin').hidden = true; $('mDM').classList.remove('on');
   $('mChat').classList.add('on'); drawChat(); focusChat();
@@ -2985,7 +2986,7 @@ function openCallOuting(oid) {
   const ord = ms.slice().sort((a,b) => ((b.hands && b.hands[oid] === 'y') ? 1 : 0) - ((a.hands && a.hands[oid] === 'y') ? 1 : 0));
   $('coTitle').textContent = out ? 'اتصل بأحد من طلعة ' + out.place : 'اتصل بأحد من الطلعة';
   $('coList').innerHTML = ord.length ? ord.map(m => { const y = m.hands && m.hands[oid] === 'y';
-    return '<div class="mem">'+avatar(m)+'<div class="n">'+esc(m.name)+'<small>'+(y ? 'رافع إيده' : 'ما رفع إيده')+'</small></div>'+(phoneOk(m.phone) ? callBtn(m) : '<span class="badge wait">ما ضاف رقمه</span>')+'</div>'; }).join('')
+    return '<div class="mem">'+avatar(m)+'<div class="n">'+esc(m.name)+'<small>'+(y ? 'رافع إيده' : 'ما رفع إيده')+'</small></div>'+callBtn(m)+'</div>'; }).join('')
     : '<div class="mut">ماكو أحد ثاني بالمجموعة بعد.</div>';
   $('mCallO').classList.add('on');
 }
@@ -2993,14 +2994,11 @@ function openCallOuting(oid) {
 const phoneOk = p => /^(\+?964|0)7\d{9}$/.test(String(p || ''));
 const intl = p => { p = String(p).replace(/[^0-9]/g, ''); return p.startsWith('964') ? p : '964' + p.replace(/^0/, ''); };
 const phoneTag = m => phoneOk(m && m.phone) ? '<span class="ph copyable" dir="ltr">'+esc(m.phone)+'</span>' : '';
-const callBtn = m => (m && m.id !== ME && phoneOk(m.phone)) ? '<button class="btn ghost callbtn" style="min-height:44px;padding:0 12px" data-call="'+esc(m.id)+'" aria-label="اتصل بـ'+esc(m.name)+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></button>' : '';
+const callBtn = m => (m && m.id !== ME) ? '<button class="btn ghost callbtn" style="min-height:44px;padding:0 12px" data-call="'+esc(m.id)+'" aria-label="اتصل بـ'+esc(m.name)+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></button>' : '';
 function openCall(uid) {
-  const m = (MEM || []).find(x => x.id === uid); if (!m || !phoneOk(m.phone)) return toast('هذا الشخص ما ضاف رقمه بعد.');
-  $('cTitle').textContent = 'اتصل بـ' + m.name;
-  $('cNum').textContent = m.phone;
-  $('cTel').href = 'tel:+' + intl(m.phone);
-  $('cWa').href = 'https://wa.me/' + intl(m.phone);
-  $('mCall').classList.add('on');
+  const m = (MEM || []).find(x => x.id === uid) || personOf(uid); if (!m || uid === ME) return;
+  if (!rtcOk()) return toast('جهازك ما يدعم الاتصال من داخل التطبيق.');
+  closeMsgPop(); startCall(uid);
 }
 /* light / dark: follows the phone setting, and turns dark in the evening */
 const darkMQ = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
@@ -3519,11 +3517,13 @@ function renderHome() {
   $('famChip').textContent = S.fam ? S.fam.name : (en ? 'No group' : 'بدون مجموعة');
   const t = $('homeTop'); if (!t) return;
   const fr = !isFamily(), pick = fr ? '<button class="gpick" data-act="famSwitch" aria-haspopup="dialog" aria-label="'+(en ? 'Switch group' : 'بدّل المجموعة')+'">' : '';
+  watchGC();
   if (!S.fam) { t.innerHTML = '<div class="hello">'+esc(hi)+'</div>'+(fr && (S.groups || []).length ? pick+'<b>'+(en ? 'Pick a group' : 'اختار مجموعة')+'</b><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' : ''); return; }
   const ms = (MEM || []), shown = ms.slice(0, 4), n = dmUnread();
   t.innerHTML = '<div class="gbar"><div class="gt"><small>'+esc(hi)+'</small>'+(fr ? pick : '')+'<b'+(String(S.fam.name).length > 16 ? ' class="lg"' : '')+'>'+esc(S.fam.name)+'</b>'+(fr ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' : '')+'</div>'+
     '<button class="stack" data-act="group" aria-label="'+(isFamily() ? 'أفراد العائلة' : 'أفراد الشلة')+'">'+shown.map(m => avatar(m, true)).join('')+(ms.length > 4 ? '<span class="more">+'+(ms.length - 4)+'</span>' : '')+'<span class="more add">+</span></button>'+
     '<button class="ib gchat" data-act="dms" aria-label="محادثاتك">'+chatSvg+(n ? '<span class="unread">'+n+'</span>' : '')+'</button>'+
+    (ms.length > 1 ? '<button class="ib gcallb'+(gcLive() ? ' live' : '')+'" data-act="grpCall" aria-label="'+(isFamily() ? 'مكالمة ويا العائلة كلها' : 'مكالمة ويا الشلة كلها')+'">'+PHONE_SVG+'</button>' : '')+
     '<button class="ib" data-act="group" aria-label="'+(isFamily() ? 'العائلة' : 'الشلة')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M2 20c.5-4 3-6 6-6s5.5 2 6 6M14 15c3 0 5.5 1.5 6 5"/></svg></button></div>';
 }
 function renderOffers() {
@@ -4052,6 +4052,11 @@ document.addEventListener('click', e => {
   else if (a === 'edmSave') saveEdm();
   else if (a === 'edmClose') { $('mEdm').classList.remove('on'); edmId = null; }
   else if (a === 'famSwitch') openSwitch();
+  else if (a === 'grpCall') grpCall();
+  else if (a === 'gcJoin') gcJoinRing();
+  else if (a === 'gcLater') gcLater();
+  else if (a === 'gcLeave') gcLeave();
+  else if (a === 'gcMute') gcMute();
   else if (a === 'dmCall') { if (chatDM) startCall(dmOtherOf(chatDM)); }
   else if (a === 'callEnd') endCall(true);
   else if (a === 'callMute') callMute();
@@ -4634,7 +4639,95 @@ async function endCall(tell) {
     if (c.out) { const cur = (DMS || []).find(x => x.id === c.pr); if (cur && cur.ring && cur.ring.cid === c.cid) DB.doc('dm/' + c.pr).set(Object.assign({}, cur, {id: undefined, ring: Object.assign({}, cur.ring, {st: 'end'})})).catch(() => {}); } }
   buzz('soft');
 }
-window.vzCall = {startCall, answerCall, endCall, ringCheck, pushSync};
+
+/* ---------- group voice call for the whole family or shilla (WebRTC, each person linked to each other person) ---------- */
+const rtcOk = () => !!(window.RTCPeerConnection && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+const PHONE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
+let GC = null, GCDOCS = [], gcUnsub = null, gcCode = '', gcSeen = {};
+const rid = () => Math.random().toString(36).slice(2, 10);
+const gcFresh = x => x && x.st === 'in' && Date.now() - (x.t || 0) < 30000;
+function gcLive() { return GCDOCS.some(x => x.id !== ME && gcFresh(x)); }
+function watchGC() {
+  const code = S.fam && S.fam.code; if (!DB || !ME || code === gcCode) return;
+  if (gcUnsub) { try { gcUnsub(); } catch (e) {} } gcUnsub = null; gcCode = code || ''; GCDOCS = [];
+  if (!code) return;
+  gcUnsub = DB.collection('fams/' + code + '/k').onSnapshot(sn => { if (gcCode !== code) return; const had = gcLive(); GCDOCS = sn.docs.map(d => Object.assign({id: d.id}, d.data())); gcRing(); if (had !== gcLive()) renderHome(); });
+}
+function gcRing() {
+  if (GC || CALL) return;
+  const live = GCDOCS.filter(x => x.id !== ME && gcFresh(x)); if (!live.length) return;
+  const cid = live[0].cid; if (gcSeen[cid]) return; gcSeen[cid] = 1;
+  const by = live.find(x => x.start) || live[0], p = personOf(by.id) || {name: by.name};
+  $('cName').textContent = (isFamily() ? 'مكالمة العائلة' : 'مكالمة الشلة'); $('cAv').innerHTML = avatar(p || {}, false);
+  $('cSt').textContent = ((p && p.name) || by.name || 'واحد') + ' بدأ مكالمة جماعية · ' + live.length + ' بيها';
+  $('cBtns').innerHTML = '<button class="btn palm" data-act="gcJoin">انضم</button><button class="btn ghost" data-act="gcLater">بعدين</button>';
+  $('mCall').classList.add('on'); ringLoop(); gcRing.t = setTimeout(() => { if (!GC && $('mCall').classList.contains('on') && !CALL) gcLater(); }, 40000);
+}
+function gcLater() { stopRing(); clearTimeout(gcRing.t); if (!GC && !CALL) $('mCall').classList.remove('on'); }
+function gcJoinRing() { stopRing(); clearTimeout(gcRing.t); grpCall(); }
+async function grpCall() {
+  if (!S.fam || !DB || !ME) return; if (!rtcOk()) return toast('جهازك ما يدعم الاتصال من داخل التطبيق.');
+  if (GC) { gcUI(); return; } if (CALL) return toast('عندك مكالمة شغالة.');
+  const code = S.fam.code;
+  try { GCDOCS = (await DB.collection('fams/' + code + '/k').get()).docs.map(d => Object.assign({id: d.id}, d.data())); } catch (e) {}
+  const live = GCDOCS.filter(x => x.id !== ME && gcFresh(x)), cid = live.length ? live[0].cid : rid();
+  gcSeen[cid] = 1;
+  const g = GC = {code, cid, j: rid(), peers: {}, muted: false, me: {st: 'in', cid, j: '', t: 0, name: S.profile?.name || '', start: !live.length, off: {}, ans: {}}};
+  g.me.j = g.j; gcUI('يوصل…');
+  try { g.mic = await getMic(); } catch (e) { GC = null; $('mCall').classList.remove('on'); return toast('لازم تسمح بالمايك حتى تدخل المكالمة.'); }
+  if (GC !== g) { g.mic.getTracks().forEach(t => t.stop()); return; }
+  await gcWrite(g); buzz('ok'); gcLoop(g);
+}
+async function gcWrite(g) { g.me.t = Date.now(); g.dirty = false; g.lastW = Date.now(); try { await DB.doc('fams/' + g.code + '/k/' + ME).set(g.me); } catch (e) {} }
+function gcAudio(id) { let a = document.getElementById('gca-' + id); if (!a) { a = document.createElement('audio'); a.id = 'gca-' + id; a.autoplay = true; a.setAttribute('playsinline', ''); $('gcAudios').appendChild(a); } return a; }
+function gcDrop(g, id) { const p = g.peers[id]; if (!p) return; try { p.pc.close(); } catch (e) {} const a = document.getElementById('gca-' + id); if (a) { a.srcObject = null; a.remove(); } delete g.peers[id]; delete g.me.off[id]; delete g.me.ans[id]; g.dirty = true; }
+function gcPC(g, id, j) {
+  const pc = new RTCPeerConnection({iceServers: ICE}), p = g.peers[id] = {pc, j, up: false};
+  g.mic.getTracks().forEach(t => pc.addTrack(t, g.mic));
+  pc.ontrack = e => { const a = gcAudio(id); a.srcObject = e.streams[0]; a.play().catch(() => {}); };
+  pc.onconnectionstatechange = () => { if (GC !== g || g.peers[id] !== p) return; p.up = pc.connectionState === 'connected'; if (pc.connectionState === 'failed') gcDrop(g, id); gcUI(); };
+  return p;
+}
+async function gcLoop(g) {
+  if (GC !== g) return;
+  try {
+    const docs = (await DB.collection('fams/' + g.code + '/k').get()).docs.map(d => Object.assign({id: d.id}, d.data())); GCDOCS = docs;
+    const others = docs.filter(x => x.id !== ME && gcFresh(x) && x.cid === g.cid);
+    for (const id of Object.keys(g.peers)) { const o = others.find(x => x.id === id); if (!o || o.j !== g.peers[id].j) gcDrop(g, id); }
+    for (const o of others) {
+      let p = g.peers[o.id];
+      if (ME < o.id) {
+        if (!p) { p = gcPC(g, o.id, o.j); await p.pc.setLocalDescription(await p.pc.createOffer()); await iceDone(p.pc); if (GC !== g) return; g.me.off[o.id] = {to: o.j, sdp: p.pc.localDescription.sdp}; g.dirty = true; }
+        const a = (o.ans || {})[ME];
+        if (p && !p.ans && a && a.to === g.j && a.sdp) { p.ans = true; await p.pc.setRemoteDescription({type: 'answer', sdp: a.sdp}); }
+      } else {
+        const f = (o.off || {})[ME];
+        if (!p && f && f.to === g.j && f.sdp) { p = gcPC(g, o.id, o.j); await p.pc.setRemoteDescription({type: 'offer', sdp: f.sdp}); await p.pc.setLocalDescription(await p.pc.createAnswer()); await iceDone(p.pc); if (GC !== g) return; g.me.ans[o.id] = {to: o.j, sdp: p.pc.localDescription.sdp}; g.dirty = true; }
+      }
+    }
+    if (g.dirty || Date.now() - (g.lastW || 0) > 8000) await gcWrite(g);
+    gcUI();
+  } catch (e) {}
+  g.lt = setTimeout(() => gcLoop(g), 1500);
+}
+function gcUI(st) {
+  const g = GC; if (!g) return;
+  const ids = Object.keys(g.peers), up = ids.filter(id => g.peers[id].up);
+  $('cName').textContent = isFamily() ? 'مكالمة العائلة' : 'مكالمة الشلة';
+  $('cAv').innerHTML = '<div class="gcavs">' + [ME].concat(ids).slice(0, 8).map(id => { const p = id === ME ? S.profile || {} : (personOf(id) || {}); return '<span class="'+(id === ME || g.peers[id]?.up ? 'on' : '')+'">' + avatar(p, true) + '</span>'; }).join('') + '</div>';
+  $('cSt').textContent = st || (up.length ? (up.length + 1) + ' بالمكالمة' : (ids.length ? 'يوصل…' : 'تنتظر الباقين يدخلون…'));
+  $('cBtns').innerHTML = '<button class="btn ghost" data-act="gcMute">' + (g.muted ? 'شغّل الصوت' : 'كتم') + '</button><button class="btn danger" data-act="gcLeave">اطلع</button>';
+  $('mCall').classList.add('on');
+}
+function gcMute() { const g = GC; if (!g || !g.mic) return; g.muted = !g.muted; g.mic.getAudioTracks().forEach(t => { t.enabled = !g.muted; }); gcUI(); }
+async function gcLeave() {
+  const g = GC; if (!g) return; GC = null; clearTimeout(g.lt);
+  Object.keys(g.peers).forEach(id => gcDrop(g, id)); try { g.mic && g.mic.getTracks().forEach(t => t.stop()); } catch (e) {}
+  $('mCall').classList.remove('on'); buzz('soft');
+  try { await DB.doc('fams/' + g.code + '/k/' + ME).set({st: 'out', cid: g.cid, t: Date.now()}); } catch (e) {}
+  renderHome();
+}
+window.vzCall = {startCall, answerCall, endCall, ringCheck, pushSync, grpCall, gcLeave, me: () => ME};
 document.querySelector('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || noMotion()) return; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); setTimeout(() => b.classList.remove('pop'), 600); });
 
 

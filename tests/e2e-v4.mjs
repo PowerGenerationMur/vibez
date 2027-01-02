@@ -14,6 +14,14 @@ async function open(name) {
   const errors = []; const vc = new VirtualConsole(); vc.on('jsdomError', e => errors.push(e.message));
   const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://vibez.pages.dev/', virtualConsole: vc,
     beforeParse(w) { w.fetch = async (u, o = {}) => { const r = await worker.fetch(new Request(new URL(u, 'https://vibez.pages.dev/'), { method: o.method || 'GET', headers: o.headers, body: o.body }), env); return { ok: r.ok, status: r.status, json: () => r.json() }; };
+      w.HTMLMediaElement.prototype.play = function () { return Promise.resolve(); }; w.HTMLMediaElement.prototype.pause = function () {};
+      const trk = () => ({ enabled: true, stop() {}, kind: 'audio' }); const stream = () => { const t = trk(); return { getTracks: () => [t], getAudioTracks: () => [t] }; };
+      w.navigator.mediaDevices = { getUserMedia: async () => stream() };
+      w.RTCPeerConnection = class { constructor() { this.iceGatheringState = 'complete'; this.connectionState = 'new'; this.localDescription = null; this.remoteDescription = null; }
+        addTrack() {} addEventListener() {} close() { this.connectionState = 'closed'; }
+        async createOffer() { return { type: 'offer', sdp: 'v=0 offer ' + Math.random() }; } async createAnswer() { return { type: 'answer', sdp: 'v=0 answer ' + Math.random() }; }
+        async setLocalDescription(d) { this.localDescription = d; this._up(); } async setRemoteDescription(d) { this.remoteDescription = d; this._up(); }
+        _up() { if (this.localDescription && this.remoteDescription && this.connectionState !== 'connected') { this.connectionState = 'connected'; setTimeout(() => { this.onconnectionstatechange && this.onconnectionstatechange(); this.ontrack && this.ontrack({ streams: [stream()] }); }, 5); } } };
       w.crypto.getRandomValues = a => { for (let i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256); return a; }; w.scrollTo = () => {}; } });
   await sleep(600);
   const d = dom.window.document, w = dom.window, click = el => el.dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
@@ -39,6 +47,34 @@ await sleep(4600);
 ok(/شواية/.test(S.d.getElementById('famBody').textContent), 'second phone sees the outing');
 ok(/بانتظار موافقتك/.test(H.d.getElementById('famBody').textContent), 'head sees the join request within a few seconds');
 ok(/يريد ينضم/.test(H.d.getElementById('banner').textContent), 'head gets a notification about the request');
+// calls inside the app: one to one, then the whole family together
+{
+  const sId = S.w.vzCall.me(), hId = H.w.vzCall.me(), kS0 = S.w.localStorage.getItem('vibez.key');
+  ok(!H.d.querySelector('a[href^="tel:"]') && !H.d.getElementById('cTel') && H.d.querySelectorAll('[id="mCall"]').length === 1, 'no normal phone call option left, one call screen only');
+  H.w.vzCall.startCall(sId); await sleep(600);
+  ok(H.d.getElementById('mCall').classList.contains('on') && /يرن|يتصل/.test(H.d.getElementById('cSt').textContent), 'caller sees the call ringing');
+  ok(H.w.getComputedStyle(H.d.getElementById('mCall')).zIndex === '60', 'the call screen sits in front of every other sheet');
+  await sleep(4600);
+  ok(S.d.getElementById('mCall').classList.contains('on') && /يتصل بيك/.test(S.d.getElementById('cSt').textContent) && !!S.d.querySelector('#cBtns [data-act="callAns"]'), 'the other phone rings with answer and decline');
+  S.click(S.d.querySelector('#cBtns [data-act="callAns"]')); await sleep(2600);
+  ok(/^\d\d:\d\d$/.test(H.d.getElementById('cSt').textContent) && /^\d\d:\d\d$/.test(S.d.getElementById('cSt').textContent), 'answered: both phones connected and the timer runs');
+  S.click(S.d.querySelector('#cBtns [data-act="callEnd"]')); await sleep(2600);
+  ok(!S.d.getElementById('mCall').classList.contains('on') && !H.d.getElementById('mCall').classList.contains('on'), 'hanging up ends it on both phones');
+  H.w.render(); await sleep(100);
+  ok(!!H.d.querySelector('#homeTop [data-act="grpCall"]'), 'home bar has a call-everyone button');
+  H.click(H.d.querySelector('#homeTop [data-act="grpCall"]')); await sleep(800);
+  const gk = sq.prepare('SELECT data FROM docs WHERE path = ?').get('fams/' + code + '/k/' + hId);
+  ok(!!gk && JSON.parse(gk.data).st === 'in' && JSON.parse(gk.data).start === true, 'group call started on the server');
+  await sleep(4700);
+  ok(S.d.getElementById('mCall').classList.contains('on') && /مكالمة جماعية/.test(S.d.getElementById('cSt').textContent) && !!S.d.querySelector('#cBtns [data-act="gcJoin"]'), 'the rest of the family get a join screen');
+  S.click(S.d.querySelector('#cBtns [data-act="gcJoin"]')); await sleep(5200);
+  ok(/2 بالمكالمة/.test(H.d.getElementById('cSt').textContent) && /2 بالمكالمة/.test(S.d.getElementById('cSt').textContent), 'both are in the group call together');
+  ok((await worker.fetch(new Request('https://x/api/doc?p=' + encodeURIComponent('fams/' + code + '/k/' + hId), { method: 'PUT', headers: { 'x-vz-key': kS0 }, body: JSON.stringify({ st: 'in', cid: 'x' }) }), env)).status === 403, 'nobody writes another person\'s call line');
+  S.click(S.d.querySelector('#cBtns [data-act="gcLeave"]')); await sleep(3500);
+  ok(!S.d.getElementById('mCall').classList.contains('on') && /تنتظر الباقين/.test(H.d.getElementById('cSt').textContent), 'leaving drops that person only');
+  H.click(H.d.querySelector('#cBtns [data-act="gcLeave"]')); await sleep(300);
+  ok(JSON.parse(sq.prepare('SELECT data FROM docs WHERE path = ?').get('fams/' + code + '/k/' + hId).data).st === 'out', 'leaving is saved');
+}
 // security
 const call = async (key, m, path, body) => (await worker.fetch(new Request('https://x/api/doc?p=' + encodeURIComponent(path), { method: m, headers: { 'x-vz-key': key }, body }), env)).status;
 const evil = 'ab'.repeat(32);

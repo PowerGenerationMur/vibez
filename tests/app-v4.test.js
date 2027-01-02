@@ -125,12 +125,13 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   ok(/رقم موبايل عراقي/.test(T(B, 'toast')), 'bad phone refused');
   B.d.getElementById('fPhone').value = '07901234567'; click(B.w, qs(B, '[data-act="saveMe"]')); await sleep(200);
   nav(A, 'fam'); await sleep(50);
-  ok(!!qs(A, '[data-call="f2"]') && !qs(A, '[data-call="f1"]') && !qs(A, '[data-call="f3"]'), 'call button only for members with a number, not self');
-  click(A.w, qs(A, '[data-call="f2"]'));
-  ok(A.d.getElementById('mCall').classList.contains('on') && A.d.getElementById('cTel').getAttribute('href') === 'tel:+9647901234567' && A.d.getElementById('cWa').getAttribute('href') === 'https://wa.me/9647901234567', 'call sheet: phone and WhatsApp links');
+  ok(!!qs(A, '[data-call="f2"]') && !!qs(A, '[data-call="f3"]') && !qs(A, '[data-call="f1"]'), 'in-app call button for every other member, not self');
+  ok(!A.d.querySelector('a[href^="tel:"]') && !A.d.getElementById('cTel') && !A.d.getElementById('cWa'), 'no normal phone call or WhatsApp call option');
+  click(A.w, qs(A, '[data-call="f2"]')); await sleep(30);
+  ok(/ما يدعم الاتصال من داخل التطبيق/.test(T(A, 'toast')) || A.d.getElementById('mCall').classList.contains('on'), 'call button starts an in-app call');
   A.d.getElementById('mCall').classList.remove('on');
   nav(B, 'me'); click(B.w, B.d.getElementById('fPhoneOn')); await sleep(200); nav(A, 'fam'); await sleep(50);
-  ok(!qs(A, '[data-call="f2"]'), 'hiding the number removes the call button');
+  ok(!!qs(A, '[data-call="f2"]'), 'hiding the number keeps the in-app call');
   ok(await redeem(A, 'v6'), 'friend A redeems v6');
   venue(A, 'v6'); ok(qs(A, '#venueSheet [data-act="redeem"]').disabled, 'friend own quota once a month');
   click(A.w, qs(A, '#venueSheet [data-act="close"]'));
