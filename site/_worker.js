@@ -72,7 +72,14 @@ async function canWrite(db, s, uid, data, del) {
   const fam = await row(db, `fams/${b}`);
   if (s.length === 2) {
     if (!fam) return !del && data && data.owner === uid;
-    if (fam.owner !== uid) return false;
+    if (fam.owner !== uid) {
+      /* a group whose چبير is no longer in it (an older group, or a leave that went wrong): an accepted member takes it over, changing nothing else */
+      if (del || !data || data.owner !== uid || (await isMember(db, b, fam.owner)) || !(await isMember(db, b, uid))) return false;
+      if ((fam.kind !== 'friends' || fam.ex) && !(fam.ok && fam.ok[uid])) return false;
+      for (const k of new Set(Object.keys(fam).concat(Object.keys(data)))) if (k !== 'owner' && k !== 'ok' && JSON.stringify(fam[k]) !== JSON.stringify(data[k])) return false;
+      const ok0 = fam.ok || {}, ok1 = data.ok || {};
+      return Object.keys(ok0).every(k => k in ok1) && Object.keys(ok1).every(k => k in ok0 || k === uid);
+    }
     /* the group always has a چبير: it can only be deleted once nobody else is in it */
     if (del) return !(await db.prepare('SELECT 1 FROM docs WHERE parent = ? AND path != ? LIMIT 1').bind(`fams/${b}/m`, `fams/${b}/m/${uid}`).first());
     if (!data || typeof data.owner !== 'string') return false;
@@ -103,7 +110,7 @@ async function canWrite(db, s, uid, data, del) {
   if (!(await isMember(db, b, uid)) || (fam.ex && !okOf(fam, uid))) return false;
   const cur = await row(db, s.join('/'));
   if (c === 'o') return del ? !!cur && (cur.by === uid || owner) : (!cur ? data.by === uid : (cur.by === uid || owner));
-  if (c === 'c') return msgOk(cur, data, uid, del);
+  if (c === 'c') return (del && owner && !!cur) || msgOk(cur, data, uid, del);
   if (c === 'u') return !del && !cur;
   /* group call: each person writes only their own line (join state and the connection offers for the others) */
   if (c === 'k') return d === uid && (del || (!!data && typeof data.st === 'string' && typeof data.cid === 'string' && JSON.stringify(data).length < 90000));
@@ -317,6 +324,8 @@ export default {
         if (s[0] === 'ex' || s[0] === 'exf') { delete data.n; delete data.mine; delete data.wait; }
         if (isMsg(s)) { const cur = await row(db, path); if (cur) { const ro = reactOnly(cur, data, uid); data.st = cur.st; data.t = cur.t; data.name = cur.name; data.color = cur.color; if (ro) { if (cur.ed) data.ed = cur.ed; else delete data.ed; data.text = cur.text; } else { data.ed = Date.now(); if (cur.re) data.re = cur.re; else delete data.re; } } else { data.st = Date.now(); delete data.ed; } }
         if (s[0] === 'fams' && s[2] === 'm' && s[3] === uid) { const cur = await row(db, path); delete data.own; if (cur && cur.nick) data.nick = cur.nick; else delete data.nick; if (cur && cur.relH) { data.rel = cur.rel; data.relH = true; } else delete data.relH; }
+        /* only the owner is چبير: nobody's relation may say چبير (or head of the family) */
+        if (s[0] === 'fams' && s[2] === 'm' && data && typeof data.rel === 'string' && /^\s*(چبير|جبير|رب الأسرة|رب الاسرة)/.test(data.rel)) data.rel = '';
         if (s[0] === 'fams' && s[2] === 'm' && s[3] === uid && data.phoneV) { if (!data.phone || (await verifiedPhone(db, uid)) !== String(data.phone).replace(/[^0-9]/g, '').replace(/^9647/, '07')) { data.phoneV = false; } }
         const prev = await row(db, path), wasNew = (s[0] === 'ex' || s[0] === 'exf') && s.length === 2 && !prev;
         await db.prepare('INSERT INTO docs (path, parent, data, t) VALUES (?, ?, ?, ?) ON CONFLICT(path) DO UPDATE SET data = excluded.data, t = excluded.t').bind(path, parentOf(s), JSON.stringify(data), Date.now()).run();

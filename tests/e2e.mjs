@@ -114,6 +114,7 @@ ok(await call(evil, 'GET', 'data/users/' + 'someone' + '/main') === 403, 'no rea
   const iA = await idOf(kA), iB = await idOf(kB), mem = n => JSON.stringify({ name: n, hands: {}, st: {} });
   ok(await call(kA, 'PUT', 'fams/' + G, JSON.stringify({ name: 'عائلة', kind: 'family', owner: iA, ok: {} })) === 200 && await call(kA, 'PUT', 'fams/' + G + '/m/' + iA, mem('A')) === 200 && await call(kB, 'PUT', 'fams/' + G + '/m/' + iB, mem('B')) === 200, 'owner: family with a head and one waiting member');
   ok(await call(kA, 'DELETE', 'fams/' + G + '/m/' + iA) === 403, 'owner: head cannot walk out while others are in');
+  ok(await call(kB, 'PUT', 'fams/' + G + '/m/' + iB, JSON.stringify({ name: 'B', rel: 'چبير العائلة', hands: {}, st: {} })) === 200 && JSON.parse(sq.prepare('SELECT data FROM docs WHERE path = ?').get('fams/' + G + '/m/' + iB).data).rel === '', 'owner: a member cannot call themselves چبير');
   ok(await call(kA, 'DELETE', 'fams/' + G) === 403, 'owner: head cannot delete the family while others are in');
   ok(await call(kA, 'PUT', 'fams/' + G, JSON.stringify({ name: 'عائلة', kind: 'family', owner: iB, ok: {} })) === 403, 'owner: cannot hand over to someone still waiting');
   ok(await call(kA, 'PUT', 'fams/' + G, JSON.stringify({ name: 'عائلة', kind: 'family', owner: 'ghost', ok: { ghost: 1 } })) === 403, 'owner: cannot hand over to someone not in the family');
@@ -121,6 +122,23 @@ ok(await call(evil, 'GET', 'data/users/' + 'someone' + '/main') === 403, 'no rea
   ok(await call(kA, 'DELETE', 'fams/' + G + '/m/' + iA) === 200 && JSON.parse(sq.prepare('SELECT data FROM docs WHERE path = ?').get('fams/' + G).data).owner === iB, 'owner: old head leaves, the family keeps its new head');
   ok(await call(kB, 'PUT', 'fams/' + G + '/o/x1', JSON.stringify({ by: iB, title: 'طلعة' })) === 200 && await call(kB, 'DELETE', 'fams/' + G + '/m/' + iB) === 200, 'owner: the last one can leave');
   ok(!sq.prepare("SELECT 1 FROM docs WHERE path = ? OR path LIKE ?").get('fams/' + G, 'fams/' + G + '/%'), 'owner: the last one out takes the empty family and its outings with them');
+}
+// a group left without its چبير (older data) gets one back; the چبير has the last word in the group chat
+{
+  const kA = 'e3'.repeat(32), kB = 'f4'.repeat(32), kC = 'a5'.repeat(32), G = 'ORPH88';
+  const idOf = async k => (await (await worker.fetch(new Request('https://x/api/me', { headers: { 'x-vz-key': k } }), env)).json()).id;
+  const iA = await idOf(kA), iB = await idOf(kB), iC = await idOf(kC), mem = n => JSON.stringify({ name: n, hands: {}, st: {} });
+  const fam = (o, ok) => JSON.stringify({ name: 'بيت', kind: 'family', owner: o, ok });
+  await call(kA, 'PUT', 'fams/' + G, fam(iA, { [iB]: 1, [iC]: 2 })); await call(kA, 'PUT', 'fams/' + G + '/m/' + iA, mem('A')); await call(kB, 'PUT', 'fams/' + G + '/m/' + iB, mem('B')); await call(kC, 'PUT', 'fams/' + G + '/m/' + iC, mem('C'));
+  ok(await call(kB, 'PUT', 'fams/' + G, fam(iB, { [iB]: 1, [iC]: 2 })) === 403, 'orphan: nobody takes over while the چبير is still in');
+  sq.prepare('DELETE FROM docs WHERE path = ?').run('fams/' + G + '/m/' + iA);
+  ok(await call(kB, 'PUT', 'fams/' + G, JSON.stringify({ name: 'غير', kind: 'family', owner: iB, ok: { [iB]: 1, [iC]: 2 } })) === 403, 'orphan: taking over cannot change anything else');
+  ok(await call(kB, 'PUT', 'fams/' + G, fam(iB, { [iB]: 1, [iC]: 2 })) === 200, 'orphan: an accepted member takes over once the چبير is gone');
+  ok(await call(kC, 'PUT', 'fams/' + G, fam(iC, { [iB]: 1, [iC]: 2 })) === 403, 'orphan: a second one cannot grab it after');
+  ok(await call(kC, 'PUT', 'fams/' + G + '/c/m1', JSON.stringify({ by: iC, text: 'هلا', t: Date.now(), st: Date.now() })) === 200, 'head chat: a member writes in the group chat');
+  ok(await call(kC, 'PUT', 'fams/' + G + '/c/m2', JSON.stringify({ by: iC, text: 'ثاني', t: Date.now(), st: Date.now() })) === 200 && await call(kB, 'DELETE', 'fams/' + G + '/c/m1') === 200, 'head chat: the چبير can take any message away');
+  await call(kB, 'PUT', 'fams/' + G + '/c/m3', JSON.stringify({ by: iB, text: 'من الچبير', t: Date.now(), st: Date.now() }));
+  ok(await call(kC, 'DELETE', 'fams/' + G + '/c/m3') === 403, 'head chat: a member cannot take away someone else\'s message');
 }
 ok((await worker.fetch(new Request('https://x/api/col?c=invites', { headers: { 'x-vz-key': evil } }), env)).status === 403, 'invites cannot be listed');
 ok((await worker.fetch(new Request('https://x/api/doc?p=fams/' + code), env)).status === 401, 'no key, no data');

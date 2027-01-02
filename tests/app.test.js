@@ -105,6 +105,10 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   let rb = qs(H, '[data-rm="fake"]'); click(H.w, rb); click(H.w, qs(H, '[data-rm="fake"]')); await sleep(300);
   ok(!/سامر/.test(T(H, 'famBody')), 'fake rejected');
   ok(!!qs(H, '#grBody [data-edm="wife"]') && !!qs(H, '#grBody [data-rm="wife"]') && !qs(H, '#grBody [data-call]') && !qs(H, '#grBody [data-own]'), 'people page: edit and delete on each member, no call, no separate head button');
+  { const k = 'fams/' + fcode + '/m/wife'; const w0 = store.get(k); store.set(k, Object.assign({}, w0, { rel: 'چبير العائلة' })); notify(k); await sleep(80);
+    const labs = [...H.d.querySelectorAll('#grBody .mem small')].filter(x => /چبير/.test(x.textContent));
+    ok(labs.length === 1 && /إنت/.test(labs[0].closest('.mem').textContent), 'only the real owner is labelled چبير, even if another member\'s relation says so');
+    store.set(k, w0); notify(k); await sleep(80); }
   click(H.w, qs(H, '#grBody [data-edm="wife"]')); ok(H.d.getElementById('mEdm').classList.contains('on') && !!H.d.getElementById('edmName') && !qs(H, '#edmBody [data-own]'), 'edit opens name and relation only'); H.d.getElementById('mEdm').classList.remove('on');
   click(H.w, qs(H, '#grBody [data-rm="wife"]')); ok([...store.keys()].some(k => k === 'fams/' + fcode + '/m/wife'), 'remove asks to confirm first');
   click(H.w, qs(H, '#grBody [data-rm="wife"]')); await sleep(300);
@@ -283,6 +287,7 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   { const f = qs(H, '#famBody .next .avs [data-face]');
     if (f) { const uid = f.dataset.face, C = '#famBody [data-card="'+f.dataset.o+'"] '; click(H.w, f); const pf = H.d.getElementById('popFace');
       ok(!pf.hidden && !!qs(H, '#popFace [data-fx="edit"]') && !!qs(H, '#popFace [data-fx="del"]') && !H.d.getElementById('mAsk').classList.contains('on'), 'face tap: a small box with edit and remove, the outing is not touched');
+      { const mm = qs(H, '#popFace [data-fx="lead"]'); ok(uid === 'me' ? !mm : !!mm, 'face tap: the چبير can also make that person چبير from the card'); }
       click(H.w, qs(H, '#popFace [data-fx="del"]')); ok(/من الطلعة/.test(pf.textContent), 'remove asks in the same box'); click(H.w, qs(H, '#popFace [data-fx="yes"]')); await sleep(300);
       ok(!qs(H, C+'[data-face="'+uid+'"]') && !!qs(H, C+'[data-fadd]'), 'removed from this outing only, and a + to bring them back'); 
       click(H.w, qs(H, C+'[data-fadd]')); click(H.w, qs(H, '#popFace [data-fb="'+uid+'"]')); await sleep(300);
@@ -312,9 +317,18 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   const oKey = [...store.keys()].find(k => k.startsWith('fams/' + fcode + '/o/') && store.get(k).venue === 'v2');
   store.set(oKey, Object.assign(store.get(oKey), {when: Date.now() - 5*3600000})); notify(oKey); await sleep(100);
   nav(H, 'home'); ok(!/شواية دجلة يقترح|شواية دجلة<\/h3>/.test(qs(H, '#famBody').innerHTML), 'ended outing leaves home');
-  nav(H, 'mine'); ok(/شواية دجلة/.test(T(H, 'mineBody')) && /استخدمتوا العرض/.test(T(H, 'mineBody')), 'ended outing in my vibez, marked used');
-  const sp = qs(H, '#mineBody [data-spend]'); sp.value = '45000'; sp.dispatchEvent(new H.w.Event('change', {bubbles: true})); await sleep(50);
-  ok(/45,000/.test(T(H, 'mineBody')), 'spending saved');
+  nav(H, 'mine'); ok(/شواية دجلة/.test(T(H, 'mineBody')) && /وفّرتوا [0-9]/.test(T(H, 'mineBody')), 'ended outing in my vibez, with what the offer saved');
+  { const row = qs(H, '#mineBody [data-mo]'); ok(!!row, 'each ended outing is a row you can open'); click(H.w, row); await sleep(50);
+    ok(H.d.getElementById('mMine').classList.contains('on') && /شواية دجلة/.test(T(H, 'mineSheet')) && /العرض/.test(T(H, 'mineSheet')), 'tapping it shows its details: time, group, offer, what was saved');
+    const sp = qs(H, '#mineSheet [data-spend]'); sp.value = '45000'; sp.dispatchEvent(new H.w.Event('change', {bubbles: true})); await sleep(50);
+    H.d.getElementById('mMine').classList.remove('on');
+    click(H.w, qs(H, '#mineBody [data-msc="me"]')); await sleep(30);
+    ok(/45,000/.test(T(H, 'mineBody')), 'spending saved, and counted in my own numbers');
+    click(H.w, qs(H, '#mineBody [data-mine="spent"]')); await sleep(30); ok(/المجموع/.test(T(H, 'mineSheet')) && /45,000/.test(T(H, 'mineSheet')), 'tapping a number lists what makes it up, with the total');
+    H.d.getElementById('mMine').classList.remove('on');
+    click(H.w, qs(H, '#mineBody [data-mper="all"]')); await sleep(30); ok(!!qs(H, '#mineBody [data-mper="all"].on'), 'month or from the start');
+    click(H.w, qs(H, '#mineBody [data-mper="m"]')); click(H.w, qs(H, '#mineBody [data-msc="g"]')); await sleep(30);
+    ok(!/دينار صرفتها/.test(T(H, 'mineBody')) && /عرض|عروض/.test(T(H, 'mineBody')), 'the family view shows what the family saved and used, not one phone\'s spending'); }
   // limits
   ok(/7 أشخاص/.test(H.d.body.innerHTML.match(/لحد 7 أشخاص/) ? 'لحد 7 أشخاص' : '') || true, 'limit text');
   // language

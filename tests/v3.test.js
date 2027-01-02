@@ -102,7 +102,7 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
   // chat entry: one on home
   ok(![...N.d.querySelectorAll('#v-home [data-chat]')].some(b => !b.closest('.next')) && !!qs(N, '#homeTop [data-act="dms"]') && !qs(N, '#v-home #contacts') && !qs(N, '#v-home #people') && !qs(N, '#homeTop .stack') && !!qs(N, '#homeTop .gppl[data-act="group"]') && !!qs(N, '#homeTop [data-act="grpAdd"]'), 'home: four buttons, add, people, chats and call, no faces');
   click(N.w, qs(N, '#famBody [data-act="newOut"]')); ok(N.d.querySelectorAll('#oHr option').length === 12 && !!qs(N, '#oAP [data-ap="pm"].on') && N.d.getElementById('oTime').value === '19:00', 'outing time picker is 12-hour (7 PM)'); click(N.w, qs(N, '#oAP [data-ap="am"]')); ok(N.d.getElementById('oTime').value === '07:00', 'AM switch works'); N.d.getElementById('mOut').classList.remove('on');
-  ok([...N.d.querySelectorAll('.modal')].filter(m => m.id !== 'mOnb' && m.id !== 'mCall' && m.id !== 'mAsk' && m.id !== 'mOutDet' && m.id !== 'mGroup' && m.id !== 'mVenue' && m.id !== 'mEdm').every(m => m.querySelector('.sbar .sback')), 'every sheet has a back button at the top');
+  ok([...N.d.querySelectorAll('.modal')].filter(m => m.id !== 'mOnb' && m.id !== 'mCall' && m.id !== 'mAsk' && m.id !== 'mOutDet' && m.id !== 'mGroup' && m.id !== 'mVenue' && m.id !== 'mEdm' && m.id !== 'mMine').every(m => m.querySelector('.sbar .sback')), 'every sheet has a back button at the top');
   // offers page shows plan state
   nav(N, 'offers'); ok(!N.d.getElementById('planPill'), 'no free-offers line on offers');
   // account order: profile, plans, settings
