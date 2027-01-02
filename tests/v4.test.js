@@ -58,6 +58,8 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
   const nx = qs(N, '#famBody .next');
   ok(!!nx && /الطلعة الجاية/.test(RAW(N, 'famBody')) && /شواية/.test(nx.textContent), 'next outing is the big card');
   ok(!qs(N, '#famBody .next [data-callo]') && !!qs(N, '#famBody .next .otools [data-chat]') && /1 من 1/.test(RAW(N, 'famBody')) && !/الاتصال/.test(nx.textContent) && !/التفاصيل/.test(nx.textContent), 'home card: who is coming, chat, no call, no details button');
+  { const v = qs(N, '#famBody .next .vote.v3'); ok(!!v && v.querySelectorAll('button[data-vote]').length === 3 && /رافع إيدي/.test(v.textContent) && /منزّل إيدي حالياً/.test(v.textContent) && /المرّة الجاية/.test(v.textContent), 'home card: three answers, in, not now, next time'); }
+  { const mt = qs(N, '#famBody .next .meet'); ok(!mt || (mt.parentElement.classList.contains('mrow') && !!mt.parentElement.querySelector('.otools [data-chat]')), 'meeting place and chat share one row'); }
   ok(N.d.querySelectorAll('#famBody .next .avs .p').length === 1, 'next card shows every member face');
   { const gb = N.w.Element.prototype.getBoundingClientRect; N.w.Element.prototype.getBoundingClientRect = () => ({top: 200, bottom: 240, left: 20, right: 300, width: 280, height: 40});
     N.w.maybeCoach(); await new Promise(r => setTimeout(r, 1100));

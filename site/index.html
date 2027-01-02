@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="ac1f25959b95";</script>
+<script>window.VZ_VERSION="1e0fd1dd9233";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -256,10 +256,13 @@ body[data-mode=friends]{--c-food:linear-gradient(135deg,#ffbf8f 0%,#f2905f 100%)
 .out .avs .av{box-shadow:0 0 0 2px rgba(255,255,255,.35)}
 .vote{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:12px}
 .vote button{border-radius:14px;font-weight:600;min-height:48px}
+.vote.v3{grid-template-columns:1.1fr 1.25fr 1fr;gap:6px}.vote.v3 button{padding:0 6px;font-size:calc(13px * var(--fs,1));line-height:1.2}
+.mrow{display:flex;gap:8px;align-items:stretch;margin-top:10px}.mrow .meet,.mrow .otools{margin-top:0}.mrow .meet{flex:1;min-width:0}.mrow .meet b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mrow .otools button{white-space:nowrap;height:100%}
 .vote .yes{background:#fff;color:var(--palm)}
 .vote .yes.on{background:var(--gold);color:#3a2300}
 .vote .no{background:rgba(255,255,255,.14);color:#fff}
 .vote .no.on{background:rgba(0,0,0,.25)}
+.vote .dn{background:rgba(255,255,255,.22);color:#fff}.vote .dn.on{background:rgba(0,0,0,.3)}
 .meet{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.12);border-radius:14px;padding:10px 12px;margin-top:10px;font-size:calc(12px * var(--fs,1))}
 .meet a{margin-inline-start:auto;background:#fff;color:var(--palm);border-radius:999px;padding:6px 12px;text-decoration:none;font-weight:600;font-size:calc(12px * var(--fs,1))}
 .st{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
@@ -2844,9 +2847,25 @@ const t12 = d => ((d.getHours() % 12) || 12)+':'+String(d.getMinutes()).padStart
 let chatDM = null, DMS = null, DMMSG = null, dmUnsub = null, dmSince = Date.now();
 const pairOf = (a, b) => [a, b].sort().join('_');
 const dmOther = pr => (pr.u || String(pr.id).split('_')).find(x => x !== ME);
+/* private chats belong to one family or shilla: the same two people have a separate chat in each */
+const DM_SCOPE = false;
+const dmCtx = () => S.fam ? S.fam.code : '';
+function dmLegacy() { const gs = S.groups || []; const f = gs.find(g => g.kind === 'family') || gs[0]; return f ? f.code : ''; }
+const msgIn = (m, ctx) => !DM_SCOPE ? true : (m.g === undefined || m.g === null) ? ctx === dmLegacy() : m.g === ctx;
+function dmLastOf(pr, ctx) { if (!DM_SCOPE) return pr.last || null; if (pr.lg && typeof pr.lg === 'object' && Object.keys(pr.lg).length) return pr.lg[ctx] || null; return ctx === dmLegacy() ? (pr.last || null) : null; }
+function dmSave(pr, patch) {
+  const cur = (DMS || []).find(x => x.id === pr) || {}, other = pr.split('_').find(x => x !== ME), op = personOf(other) || {};
+  const d = {u: pr.split('_'), n: Object.assign({}, cur.n || {}, {[ME]: S.profile?.name || '', [other]: op.name || (cur.n || {})[other] || ''}), last: cur.last || null, lg: Object.assign({}, cur.lg || {})};
+  if (cur.ring) d.ring = cur.ring;
+  if ('lgx' in patch) { const ctx = dmCtx(); if (patch.lgx) { d.lg[ctx] = patch.lgx; d.last = patch.lgx; } else delete d.lg[ctx]; delete patch.lgx; }
+  Object.assign(d, patch); const i = (DMS || []).findIndex(x => x.id === pr); if (i >= 0) DMS[i] = Object.assign({id: pr}, d);
+  return DB.doc('dm/'+pr).set(d);
+}
+const dmSeenKey = pr => DM_SCOPE ? 'dm:'+pr+':'+dmCtx() : 'dm:'+pr;
 function personOf(id) { return (MEM || []).find(m => m.id === id) || (S.people || {})[id] || null; }
 function dmName(pr) { const o = dmOther(pr), p = personOf(o); return (p && p.name) || (pr.n && pr.n[o]) || '؟'; }
-function dmUnread() { return (DMS || []).filter(pr => pr.last && pr.last.by !== ME && (pr.last.t || 0) > ((S.seen || {})['dm:'+pr.id] || 0)).length; }
+function dmUnread() { const ctx = dmCtx(), inG = dmPeople(); return (DMS || []).filter(pr => { const l = dmLastOf(pr, ctx); return l && l.by !== ME && inG.has(dmOther(pr)) && (l.t || 0) > ((S.seen || {})[dmSeenKey(pr.id)] || 0); }).length; }
+function dmPeople() { const g = new Set((MEM || []).filter(m => m.id !== ME).map(m => m.id)); if (!S.fam || !DM_SCOPE) Object.keys(S.people || {}).forEach(id => g.add(id)); return g; }
 function outUnread(oid) { if (!CHAT) return 0; const seen = (S.seen || {})[seenKey('o:'+oid)] || 0; return CHAT.filter(m => m.o === oid && m.by !== ME && (m.t || 0) > seen).length; }
 function unreadCount() { return dmUnread(); }
 function outTools(o) {
@@ -2870,7 +2889,7 @@ function openDM(uid) {
   $('chPin').hidden = true; $('mDM').classList.remove('on');
   $('mChat').classList.add('on'); drawChat(); focusChat();
   const pr = chatDM;
-  dmUnsub = DB.collection('dm/'+pr+'/c').onSnapshot(sn => { if (chatDM !== pr) return; DMMSG = sn.docs.map(d => Object.assign({id: d.id}, d.data())).filter(m => m && m.text).sort((a, b) => (a.t || 0) - (b.t || 0)).slice(-300); drawChat(); });
+  dmUnsub = DB.collection('dm/'+pr+'/c').onSnapshot(sn => { if (chatDM !== pr) return; DMMSG = sn.docs.map(d => Object.assign({id: d.id}, d.data())).filter(m => m && m.text && msgIn(m, dmCtx())).sort((a, b) => (a.t || 0) - (b.t || 0)).slice(-300); drawChat(); });
 }
 function closeDMSub() { if (dmUnsub) { try { dmUnsub(); } catch(e) {} } dmUnsub = null; }
 function focusChat() { setTimeout(() => { try { $('chIn').focus({preventScroll: true}); } catch(e) { $('chIn').focus(); } }, 60); }
@@ -2884,7 +2903,7 @@ function drawChat() {
     return '<div class="msg'+(me ? ' me' : '')+(can ? ' ed' : '')+(editing === m.id ? ' held' : '')+'"'+(can ? ' data-mid="'+esc(m.id)+'"' : '')+'>'+(me || chatDM ? '' : '<div class="w" style="color:'+esc(okColor(m.color))+'">'+esc(m.name || '')+'</div>')+'<p>'+esc(m.text)+'</p><div class="tm">'+(m.ed ? 'معدّلة · ' : '')+t12(d)+'</div></div>'; }).join('')
     : '<div class="mut" style="text-align:center;margin:auto">'+(chatDM === null || DMMSG ? 'ماكو رسائل بعد. ابدأ السالفة.' : 'جاري التحميل…')+'</div>';
   $('chList').scrollTop = $('chList').scrollHeight;
-  S.seen = Object.assign({}, S.seen || {}); S.seen[chatDM ? 'dm:'+chatDM : seenKey('o:'+chatO)] = Date.now(); save();
+  S.seen = Object.assign({}, S.seen || {}); S.seen[chatDM ? dmSeenKey(chatDM) : seenKey('o:'+chatO)] = Date.now(); save();
 }
 /* the sender can edit or delete a message for 15 minutes; the server checks the same window */
 const EDIT_MS = 15 * 60 * 1000;
@@ -2901,8 +2920,8 @@ function setEditing(m) {
 }
 async function dmLast() {
   if (!chatDM) return;
-  const pr = chatDM, other = pr.split('_').find(x => x !== ME), op = personOf(other) || {}, l = (DMMSG || []).slice(-1)[0];
-  try { await DB.doc('dm/'+pr).set({u: pr.split('_'), n: {[ME]: S.profile?.name || '', [other]: op.name || ''}, last: l ? {t: l.t, by: l.by, x: String(l.text).slice(0, 80)} : null}); } catch(e) {}
+  const pr = chatDM, l = (DMMSG || []).slice(-1)[0];
+  try { await dmSave(pr, {lgx: l ? {t: l.t, by: l.by, x: String(l.text).slice(0, 80)} : null}); } catch(e) {}
 }
 async function saveEdit(text) {
   const list = chatList(), m = list.find(x => x.id === editing); setEditing(null);
@@ -2957,11 +2976,12 @@ async function sendChat() {
   if (!DB || !ME) return toast('الدردشة تشتغل بالنسخة الكاملة.');
   buzz('soft'); if (editing) { focusChat(); return saveEdit(text); }
   const id = newId(), msg = {by: ME, name: S.profile?.name || '', color: S.profile?.color || COLORS[0], text: text.slice(0, 500), t: Date.now()};
+  if (chatDM && DM_SCOPE) msg.g = dmCtx();
   $('chIn').value = ''; focusChat();
   if (chatDM) {
     const pr = chatDM, other = pr.split('_').find(x => x !== ME), op = personOf(other) || {};
     DMMSG = (DMMSG || []).concat([Object.assign({id}, msg)]); drawChat(); holdHint();
-    try { await DB.doc('dm/'+pr+'/c/'+id).set(msg); await DB.doc('dm/'+pr).set({u: pr.split('_'), n: {[ME]: msg.name, [other]: op.name || ''}, last: {t: msg.t, by: ME, x: msg.text.slice(0, 80)}}); }
+    try { await DB.doc('dm/'+pr+'/c/'+id).set(msg); await dmSave(pr, {lgx: {t: msg.t, by: ME, x: msg.text.slice(0, 80)}}); }
     catch(e) { toast('ما وصلت الرسالة، حاول مرة ثانية.'); }
     return;
   }
@@ -2971,12 +2991,13 @@ async function sendChat() {
   try { await DB.doc('fams/'+S.fam.code+'/c/'+id).set(msg); } catch(e) { toast('ما وصلت الرسالة، حاول مرة ثانية.'); }
 }
 function drawDM() {
-  const convs = (DMS || []).slice().sort((a, b) => ((b.last || {}).t || 0) - ((a.last || {}).t || 0));
+  const ctx = dmCtx(), inG = dmPeople();
+  const convs = (DMS || []).filter(pr => dmLastOf(pr, ctx) && inG.has(dmOther(pr))).map(pr => Object.assign({}, pr, {last: dmLastOf(pr, ctx)})).sort((a, b) => ((b.last || {}).t || 0) - ((a.last || {}).t || 0));
   const inConv = new Set(convs.map(dmOther));
-  const ppl = Object.assign({}, S.people || {}); (MEM || []).forEach(m => { if (m.id !== ME) ppl[m.id] = m; });
+  const ppl = {}; if (!S.fam || !DM_SCOPE) Object.assign(ppl, S.people || {}); (MEM || []).forEach(m => { if (m.id !== ME) ppl[m.id] = m; });
   const rest = Object.keys(ppl).filter(id => id !== ME && !inConv.has(id)).map(id => Object.assign({id}, ppl[id])).sort((a, b) => String(a.name).localeCompare(String(b.name), 'ar'));
   let h = '';
-  if (convs.length) h += convs.map(pr => { const o = dmOther(pr), p = personOf(o) || {name: dmName(pr)}, un = pr.last && pr.last.by !== ME && (pr.last.t || 0) > ((S.seen || {})['dm:'+pr.id] || 0);
+  if (convs.length) h += convs.map(pr => { const o = dmOther(pr), p = personOf(o) || {name: dmName(pr)}, un = pr.last && pr.last.by !== ME && (pr.last.t || 0) > ((S.seen || {})[dmSeenKey(pr.id)] || 0);
     return '<button class="dmrow" data-dm="'+esc(o)+'">'+avatar(Object.assign({id: o}, p), true)+'<span class="n"><b>'+esc(p.name || dmName(pr))+'</b><small>'+(pr.last ? (pr.last.by === ME ? 'إنت: ' : '')+esc(pr.last.x || '') : '')+'</small></span><span class="tmx">'+(pr.last ? esc(t12(new Date(pr.last.t))) : '')+(un ? '<span class="unread">جديد</span>' : '')+'</span></button>'; }).join('');
   if (rest.length) h += '<div class="sec">ناسك</div>' + rest.map(p => '<button class="dmrow" data-dm="'+esc(p.id)+'">'+avatar(p, true)+'<span class="n"><b>'+esc(p.name)+'</b><small>ابدأ محادثة</small></span></button>').join('');
   if (!h) h = '<div class="card empty2"><h3>ماكو محادثات بعد</h3></div>';
@@ -2984,7 +3005,8 @@ function drawDM() {
 }
 function openDMs() { drawDM(); $('mDM').classList.add('on'); }
 function dmNotes() {
-  const fresh = (DMS || []).filter(pr => pr.last && pr.last.by !== ME && (pr.last.t || 0) > dmSince && pr.id !== chatDM);
+  const ctx = dmCtx(), inG = dmPeople();
+  const fresh = (DMS || []).map(pr => Object.assign({}, pr, {last: dmLastOf(pr, ctx)})).filter(pr => pr.last && pr.last.by !== ME && inG.has(dmOther(pr)) && (pr.last.t || 0) > dmSince && pr.id !== chatDM);
   if (!fresh.length) return; dmSince = Math.max(...fresh.map(pr => pr.last.t || 0));
   const one = fresh.length === 1 ? fresh[0] : null;
   notify(one ? dmName(one) : 'ڤايبز', one ? String(one.last.x || '') : fresh.length+' محادثات جديدة', one ? () => openDM(dmOther(one)) : () => openDMs());
@@ -3668,13 +3690,14 @@ function outingCard(o, compact) {
     : '<div class="out"><div class="mut">'+esc(o.byName || '')+' يقترح'+(v ? ' · عرض المكان: '+esc(v.o) : '')+'</div>';
   h += facesRow(o, false);
   h += '<div class="mut" style="margin-top:6px">'+esc(voteLine(o))+(no.length ? ' · '+no.length+' المرة الجاية' : '')+'</div>';
-  h += '<div class="vote"><button class="yes '+(mine === 'y' ? 'on' : '')+'" data-vote="y" data-o="'+esc(o.id)+'" aria-pressed="'+(mine === 'y')+'">'+(mine === 'y' ? '✓ رافع إيدي' : 'أرفع إيدي')+'</button><button class="no '+(mine === 'n' ? 'on' : '')+'" data-vote="n" data-o="'+esc(o.id)+'" aria-pressed="'+(mine === 'n')+'">'+(mine === 'n' ? '✓ المرة الجاية' : 'المرة الجاية')+'</button></div>';
+  h += '<div class="vote v3">'+[['y','yes','رافع إيدي'],['d','dn','منزّل إيدي حالياً'],['n','no','المرّة الجاية']].map(([k, c, t]) => '<button class="'+c+(mine === k ? ' on' : '')+'" data-vote="'+k+'" data-o="'+esc(o.id)+'" aria-pressed="'+(mine === k)+'">'+(mine === k ? '✓ ' : '')+t+'</button>').join('')+'</div>';
+  let meetH = '';
   if (o.meet) {
     const ll = o.meet.lat ? '<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(o.meet.lat+','+o.meet.lng)+'" target="_blank" rel="noopener">الخريطة</a>' : '';
-    h += '<div class="meet"><span>نلتقي:</span><b>'+esc(o.meet.n)+'</b>'+ll+'</div>';
+    meetH = '<div class="meet"><span>نلتقي:</span><b>'+esc(o.meet.n)+'</b>'+ll+'</div>';
   }
   if (v && access().ok && mine === 'y') h += canQR(o) ? '<button class="btn w qrbtn" style="margin-top:10px;background:#fff;color:var(--red)" data-qr="'+esc(o.id)+'">كود الخصم QR · '+esc(v.o)+'</button>' : '<div class="tease">استخدمتوا عرض '+esc(v.n)+' هذا الشهر.</div>';
-  h += outTools(o);
+  h += meetH ? '<div class="mrow">'+meetH+outTools(o)+'</div>' : outTools(o);
   return h + '</div>' + liveCard(o);
 }
 function liveCard(o) {
@@ -3737,7 +3760,7 @@ function nextCard(o) {
   let h = '<div class="out next" data-open="'+esc(o.id)+'"'+swOut(o)+'><h3>'+esc(o.place)+'</h3><div class="mut">'+esc(fmtWhen(o.when))+(o.meet ? ' · نلتقي: '+esc(o.meet.n) : '')+'</div>';
   h += facesRow(o, true);
   h += '<div class="st">'+esc(voteLine(o))+'</div>';
-  if (!mine) h += '<div class="vote"><button class="yes" data-vote="y" data-o="'+esc(o.id)+'">أرفع إيدي</button><button class="no" data-vote="n" data-o="'+esc(o.id)+'">المرة الجاية</button></div>';
+  if (!mine || mine === 'd') h += '<div class="vote v3">'+[['y','yes','رافع إيدي'],['d','dn','منزّل إيدي حالياً'],['n','no','المرّة الجاية']].map(([k, c, t]) => '<button class="'+c+(mine === k ? ' on' : '')+'" data-vote="'+k+'" data-o="'+esc(o.id)+'" aria-pressed="'+(mine === k)+'">'+(mine === k ? '✓ ' : '')+t+'</button>').join('')+'</div>';
   else if (mine === 'y' && v && access().ok && canQR(o)) h += '<button class="btn w qrbtn" style="margin-top:10px;background:#fff;color:var(--red)" data-qr="'+esc(o.id)+'">كود الخصم QR</button>';
   const soon = o.when - Date.now() < 3*3600000, arr = yes.filter(m => m.st && m.st[o.id] === 'here').length;
   h += '<div class="nfoot"><button class="nchat" data-chat="'+esc(o.id)+'">'+chatSvg+'الدردشة'+(n ? ' <span class="unread">'+n+'</span>' : '')+'</button><button class="nwhere" data-open="'+esc(o.id)+'">'+(soon ? 'وين صرنا؟'+(arr ? ' '+arr+' وصلوا' : '') : 'التفاصيل')+'</button></div></div>';
@@ -4679,7 +4702,7 @@ async function startCall(other) {
   await pc.setLocalDescription(await pc.createOffer()); await iceDone(pc); if (CALL !== c) return;
   await DB.doc(sigPath(pr, ME)).set({st: 'ring', cid: c.cid, sdp: pc.localDescription.sdp, t: Date.now()});
   const cur = (DMS || []).find(x => x.id === pr) || {}, op = personOf(other) || {};
-  await DB.doc('dm/' + pr).set({u: pr.split('_'), n: cur.n || {[ME]: S.profile?.name || '', [other]: op.name || ''}, last: cur.last || null, ring: {by: ME, cid: c.cid, st: 'ring', t: Date.now(), name: S.profile?.name || ''}}).catch(() => {});
+  await DB.doc('dm/' + pr).set({u: pr.split('_'), n: cur.n || {[ME]: S.profile?.name || '', [other]: op.name || ''}, last: cur.last || null, lg: cur.lg || {}, ring: {by: ME, cid: c.cid, st: 'ring', t: Date.now(), name: S.profile?.name || ''}}).catch(() => {});
   callUI('يرن…', [['callEnd', 'إنهاء', 'danger']]);
   c.until = Date.now() + 45000; pollCall(c);
 }
@@ -5265,6 +5288,11 @@ const EN = {
 'دعوة':'Invite',
 'أرفع إيدي':'I\'m in',
 'رافع إيدي':'I\'m in ✓',
+'منزّل إيدي حالياً':'Not now',
+'✓ منزّل إيدي حالياً':'✓ Not now',
+'المرّة الجاية':'Next time',
+'✓ المرّة الجاية':'✓ Next time',
+'✓ رافع إيدي':'✓ I\'m in',
 'المرة الجاية':'Next time',
 'اتصال':'Call',
 'احچوا عنها':'Talk about it',

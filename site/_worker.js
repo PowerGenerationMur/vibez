@@ -31,10 +31,10 @@ function canList(s, uid) { if (s[0] === 'ex' || s[0] === 'exf' || s[0] === 'exp'
 /* chat messages: the sender may edit or delete their own message for 15 minutes after it reached the server */
 const EDIT_MS = 15 * 60 * 1000, HEAD_EDIT = new Set(['nick', 'rel', 'relH']);
 function msgOk(cur, data, uid, del) {
-  if (!cur) return !del && !!data && data.by === uid && typeof data.text === 'string' && data.text.length > 0 && data.text.length <= 500;
+  if (!cur) return !del && !!data && data.by === uid && typeof data.text === 'string' && data.text.length > 0 && data.text.length <= 500 && (data.g === undefined || (typeof data.g === 'string' && data.g.length <= 12));
   if (cur.by !== uid || !cur.st || Date.now() - cur.st > EDIT_MS) return false;
   if (del) return true;
-  return data.by === uid && typeof data.text === 'string' && data.text.trim().length > 0 && data.text.length <= 500 && data.o === cur.o;
+  return data.by === uid && typeof data.text === 'string' && data.text.trim().length > 0 && data.text.length <= 500 && data.o === cur.o && data.g === cur.g;
 }
 const isMsg = s => s.length === 4 && s[2] === 'c' && (s[0] === 'dm' || s[0] === 'fams');
 async function canWrite(db, s, uid, data, del) {
