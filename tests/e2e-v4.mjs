@@ -194,7 +194,7 @@ ok(Array.isArray(lst.docs) && lst.docs.length === 0, 'a stranger\'s inbox is emp
   ok(meta.last && meta.last.x !== 'غلط', 'inbox preview drops the deleted message');
   // the window
   const old = Object.assign({}, ed); old.st = Date.now() - 16 * 60 * 1000; sq.prepare('UPDATE docs SET data = ? WHERE path = ?').run(JSON.stringify(old), mp);
-  ok(await call(kH, 'PUT', mp, JSON.stringify(Object.assign({}, old, { text: 'late edit' }))) === 403 && await call(kH, 'DELETE', mp) === 403, 'after 15 minutes the server refuses edit and delete');
+  ok(await call(kH, 'PUT', mp, JSON.stringify(Object.assign({}, old, { text: 'late edit' }))) === 200 && await call(kH, 'PUT', mp, JSON.stringify(old)) === 200, 'the sender can still edit long after sending');
   const meId = (await (await worker.fetch(new Request('https://x/api/me', { headers: { 'x-vz-key': kH } }), env)).json()).id;
   ok(await call(kH, 'PUT', 'dm/' + pid + '/c/forged1', JSON.stringify({ by: 'someoneelse', text: 'hi', t: Date.now() })) === 403, 'nobody can send as someone else');
   const fp = 'fams/' + code + '/c/e2emsg1';
@@ -346,7 +346,7 @@ ok(/no-cache/.test(hr.headers.get('cache-control') || ''), 'the page is always c
   ok(!!ex && ex.title === 'بادل الجمعة' && ex.max === 4 && new Date(ex.when).getDate() === tm.getDate(), 'published on explore, on the chosen date');
   ok(sq.prepare("SELECT count(*) n FROM docs WHERE parent = 'exp'").get().n === 1, 'the new place joins the list for everyone');
   ok(sq.prepare("SELECT count(*) n FROM docs WHERE parent = 'exn'").get().n === 1, 'the new outing name joins the name list for everyone');
-  ok(await call(kH, 'PUT', 'exn/zz1', JSON.stringify({ n: 'www.spam.com', t: 1 })) === 403 && await call(kH, 'PUT', 'exn/zz2', JSON.stringify({ n: 'كلموني 07701234567', t: 1 })) === 403, 'no links or phone numbers in shared names');
+  ok(await call(kH, 'PUT', 'exn/zz1', JSON.stringify({ n: 'www.spam.com', t: 1 })) === 200 && await call(kH, 'PUT', 'exn/zz2', JSON.stringify({ n: 'كلموني 07701234567', t: 1 })) === 200, 'shared names take any text');
   const fam = () => JSON.parse(sq.prepare('SELECT data FROM docs WHERE path = ?').get('fams/' + ex.code).data);
   ok(fam().owner === hid && fam().cap === 4 && fam().ex, 'a shilla named after it, the proposer is its چبير');
   // a request from the other phone
@@ -399,20 +399,20 @@ ok(/no-cache/.test(hr.headers.get('cache-control') || ''), 'the page is always c
   const hid = await idOf(kH), sid = await idOf(kS);
   const chk = async (k, d, e = env) => { const r = await worker.fetch(new Request('https://x/api/excheck', { method: 'POST', headers: { 'x-vz-key': k, 'content-type': 'application/json' }, body: JSON.stringify(d) }), e); return r.ok ? '' : (await r.json()).error; };
   const soon = Date.now() + 2 * 3600e3;
-  ok(await chk(kH, { title: 'a', when: Date.now() + 10 * 60e3 }) === 'when' && await chk(kH, { title: 'a', when: Date.now() + 31 * 86400e3 }) === 'when', 'from an hour ahead to 30 days only');
-  ok(await chk(kH, { title: 'كلموني 07701234567', when: soon }) === 'text' && await chk(kH, { title: 'a', note: 'www.x.com', when: soon }) === 'text', 'no phone numbers or links');
+  ok(await chk(kH, { title: 'a', when: Date.now() + 10 * 60e3 }) === '' && await chk(kH, { title: 'a', when: Date.now() + 31 * 86400e3 }) === '' && await chk(kH, { title: 'a', when: Date.now() - 3600e3 }) === 'when', 'any time ahead, only not in the past');
+  ok(await chk(kH, { title: 'كلموني 07701234567', when: soon }) === '' && await chk(kH, { title: 'a', note: 'www.x.com', when: soon }) === '', 'the name and note take any text');
   const kN = 'a1'.repeat(32); env.EX_MIN_AGE_H = '24';
-  ok(await chk(kN, { title: 'a', when: soon }) === 'age', 'a new account waits a day'); env.EX_MIN_AGE_H = '0';
+  ok(await chk(kN, { title: 'a', when: soon }) === '', 'a brand-new account can suggest right away'); env.EX_MIN_AGE_H = '0';
   ok(await chk(kH, { title: 'a', when: soon }, Object.assign({}, env, { WA_TOKEN: 't', WA_PHONE_ID: '1' })) === 'phone', 'once WhatsApp codes are on, a confirmed number is needed');
   const mk = async (k, uidx, title, when) => { const code = ('Q' + Math.random().toString(36).slice(2, 7)).toUpperCase().replace(/[^A-Z0-9]/g, 'Z').padEnd(6, 'Z').slice(0, 6), id = 'x' + Math.random().toString(36).slice(2, 9);
     await call(k, 'PUT', 'fams/' + code, JSON.stringify({ name: title, kind: 'friends', owner: uidx, ok: {}, t: Date.now(), ex: id, exc: 'ex', cap: 4 }));
     return { id, st: await call(k, 'PUT', 'ex/' + id, JSON.stringify({ by: uidx, title, type: 'padel', place: 'ملعب', when, max: 4, code })) }; };
   const a1 = await mk(kH, hid, 'بادل 1', soon);
-  ok(a1.st === 200 && await chk(kH, { title: 'بادل 1', when: soon + (Math.floor((soon + 60e3 + 3 * 3600e3) / 86400e3) === Math.floor((soon + 3 * 3600e3) / 86400e3) ? 60e3 : -60e3) }) === 'dup', 'no same name on the same day');
+  ok(a1.st === 200 && await chk(kH, { title: 'بادل 1', when: soon + (Math.floor((soon + 60e3 + 3 * 3600e3) / 86400e3) === Math.floor((soon + 3 * 3600e3) / 86400e3) ? 60e3 : -60e3) }) === '', 'the same name on the same day is fine');
   const a2 = await mk(kH, hid, 'بادل 2', soon);
-  ok(a2.st === 200 && await chk(kH, { title: 'بادل 3', when: soon }) === 'open' && (await mk(kH, hid, 'بادل 3', soon)).st === 429, 'two open at a time, refused by the server too');
+  ok(a2.st === 200 && await chk(kH, { title: 'بادل 3', when: soon }) === '' && (await mk(kH, hid, 'بادل 3', soon)).st === 200, 'no limit on open outings');
   await call(kH, 'DELETE', 'ex/' + a2.id);
-  ok(await chk(kH, { title: 'بادل 3', when: soon }) === 'day', 'three new a day, even after removing one');
+  ok(await chk(kH, { title: 'بادل 4', when: soon }) === '' && (await mk(kH, hid, 'بادل 4', soon)).st === 200, 'no limit on outings a day');
   // reports hide it after 10
   for (let i = 0; i < 10; i++) { const k = ('b' + i).repeat(32); await call(k, 'PUT', 'exr/' + a1.id + '_' + await idOf(k), JSON.stringify({ ex: a1.id, by: await idOf(k), why: 'fake' })); }
   const seen = async k => ((await (await worker.fetch(new Request('https://x/api/col?c=ex', { headers: { 'x-vz-key': k } }), env)).json()).docs || []).some(x => x.id === a1.id);
@@ -431,7 +431,7 @@ ok(/no-cache/.test(hr.headers.get('cache-control') || ''), 'the page is always c
   const kP = 'e1'.repeat(32), pid = await idOf(kP); let last = 0;
   for (let i = 0; i < 6; i++) { const ko = ('f' + i).repeat(32), o = await mk(ko, await idOf(ko), 'طلعة ' + i, soon); const c = JSON.parse(sq.prepare('SELECT data FROM docs WHERE path = ?').get('ex/' + o.id).data).code;
     last = (await worker.fetch(new Request('https://x/api/doc?p=' + encodeURIComponent('fams/' + c + '/m/' + pid), { method: 'PUT', headers: { 'x-vz-key': kP }, body: JSON.stringify({ name: 'x', t: 1 }) }), env)).status; }
-  ok(last === 429, 'no more than 5 waiting requests at a time');
+  ok(last === 200, 'no limit on waiting requests');
 }
 ok(H.errors.length === 0 && S.errors.length === 0, 'no script errors ' + H.errors.concat(S.errors).join('|'));
 console.log(fails ? 'FAILED ' + fails : 'ALL PASSED'); process.exit(fails ? 1 : 0);

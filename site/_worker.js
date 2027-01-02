@@ -28,8 +28,8 @@ async function okCount(db, code, fam) {
 const inPair = (pair, uid) => { const p = String(pair).split('_'); return p.length === 2 && p[0] < p[1] && p.includes(uid); };
 function canRead(s, uid) { if (s[0] === 'dm') return inPair(s[1], uid); return s[0] !== 'data' || s[2] === uid; }
 function canList(s, uid) { if (s[0] === 'ex' || s[0] === 'exf' || s[0] === 'exp' || s[0] === 'exn') return s.length === 1; if (s[0] === 'dm') return s.length === 1 || (s.length === 3 && (s[2] === 'c' || s[2] === 'u') && inPair(s[1], uid)); return s.length === 3 && s[0] === 'fams' && ['m', 'o', 'u', 'c', 'k'].includes(s[2]); }
-/* chat messages: the sender may edit or delete their own message for 15 minutes after it reached the server */
-const EDIT_MS = 15 * 60 * 1000, HEAD_EDIT = new Set(['nick', 'rel', 'relH']);
+/* chat messages: the sender may edit or delete their own message at any time */
+const HEAD_EDIT = new Set(['nick', 'rel', 'relH']);
 /* a reaction changes nothing but the reacting person's own entry in re */
 const canon = o => JSON.stringify(Object.keys(o || {}).sort().reduce((a, k) => (a[k] = o[k], a), {}));
 const SRV = ['st', 't', 'name', 'color', 'ed'];
@@ -44,7 +44,7 @@ function reactOnly(cur, data, uid) {
 function msgOk(cur, data, uid, del) {
   if (!cur) return !del && !!data && data.by === uid && typeof data.text === 'string' && data.text.length > 0 && data.text.length <= 500 && (data.g === undefined || (typeof data.g === 'string' && data.g.length <= 12)) && JSON.stringify(data).length < 3000 && !data.re;
   if (!del && reactOnly(cur, data, uid)) return true;
-  if (cur.by !== uid || !cur.st || Date.now() - cur.st > EDIT_MS) return false;
+  if (cur.by !== uid) return false;
   if (del) return true;
   return data.by === uid && typeof data.text === 'string' && data.text.trim().length > 0 && data.text.length <= 500 && data.o === cur.o && data.g === cur.g;
 }
@@ -55,8 +55,8 @@ async function canWrite(db, s, uid, data, del) {
   if (a === 'invites') return s.length === 2 && !del;
   if (a === 'exr') { if (s.length !== 2 || del || !data || data.by !== uid || typeof data.ex !== 'string' || b !== data.ex + '_' + uid || (await row(db, s.join('/')))) return false;
     const x = (await row(db, 'ex/' + data.ex)) || (await row(db, 'exf/' + data.ex)); return !!x && x.by !== uid; }
-  /* exp: shared place names, exn: shared outing names. Anyone adds one, nobody changes or removes it, and no links or phone numbers */
-  if (a === 'exp' || a === 'exn') return s.length === 2 && !del && !!data && typeof data.n === 'string' && data.n.trim().length > 1 && data.n.length <= 40 && !/https?:|www\.|\.(com|net|org|iq|me|io)\b|@|\d{7,}/i.test(data.n.replace(/[\s-]/g, '')) && !(await row(db, s.join('/')));
+  /* exp: shared place names, exn: shared outing names. Anyone adds one, nobody changes or removes it */
+  if (a === 'exp' || a === 'exn') return s.length === 2 && !del && !!data && typeof data.n === 'string' && data.n.trim().length > 1 && data.n.length <= 40 && !(await row(db, s.join('/')));
   if (a === 'ex' || a === 'exf') { /* public outings (ex: shilla tab, exf: family tab) on the Explore tab: anyone proposes, only the proposer changes or removes theirs */
     if (s.length !== 2) return false;
     const cur = await row(db, s.join('/'));
@@ -190,17 +190,7 @@ const REPORTS_HIDE = 10;
 async function exGate(db, env, uid, d) {
   await exInit(db); const now = Date.now();
   if (waOn(env) && !(await verifiedPhone(db, uid))) return 'phone';
-  const u = await db.prepare('SELECT t FROM users WHERE uid = ?').bind(uid).first(), minAge = (env.EX_MIN_AGE_H === undefined ? 24 : +env.EX_MIN_AGE_H) * HOUR;
-  if (!u || now - u.t < minAge) return 'age';
-  if (!(d.when >= now + 55 * 60 * 1000 && d.when <= now + 30 * DAY)) return 'when';
-  if (badText(env, d.title, d.note, d.place)) return 'text';
-  if ((await hiddenCount(db, uid, now - 30 * DAY)) >= 2) return 'suspended';
-  const mine = ((await db.prepare("SELECT data FROM docs WHERE parent IN ('ex','exf') AND json_extract(data, '$.by') = ?").bind(uid).all()).results || []).map(x => JSON.parse(x.data));
-  const late = (await db.prepare("SELECT count(*) AS n FROM exlog WHERE uid = ? AND kind = 'late' AND t > ?").bind(uid, now - 30 * DAY).first()).n;
-  if (mine.filter(x => x.when > now - 3 * HOUR).length >= (late >= 2 ? 1 : 2)) return 'open';
-  if ((await db.prepare("SELECT count(*) AS n FROM exlog WHERE uid = ? AND kind = 'new' AND t > ?").bind(uid, now - DAY).first()).n >= 3) return 'day';
-  const day = w => Math.floor((w + 3 * HOUR) / DAY), tn = String(d.title || '').trim().toLowerCase();
-  if (mine.some(x => String(x.title || '').trim().toLowerCase() === tn && day(x.when) === day(d.when))) return 'dup';
+  if (!(+d.when > now - 60 * 1000)) return 'when';
   return '';
 }
 async function pendingCount(db, uid) {
@@ -318,8 +308,6 @@ export default {
         let data; try { data = JSON.parse(txt); } catch { return no('bad json', 400); }
         if (!data || typeof data !== 'object' || Array.isArray(data)) return no('bad data', 400);
         if ((s[0] === 'ex' || s[0] === 'exf') && s.length === 2 && !(await row(db, path))) { const why = await exGate(db, env, uid, data); if (why) return json({ error: why }, 429); }
-        if (s[0] === 'fams' && s.length === 4 && s[2] === 'm' && s[3] === uid && !(await row(db, path))) { const f = await row(db, 'fams/' + s[1]);
-          if (f && f.ex) { if ((await pendingCount(db, uid)) >= 5) return json({ error: 'pending' }, 429); } }
         if (!(await canWrite(db, s, uid, data, false))) return no('not allowed');
         if (s[0] === 'ex' || s[0] === 'exf') { delete data.n; delete data.mine; delete data.wait; }
         if (isMsg(s)) { const cur = await row(db, path); if (cur) { const ro = reactOnly(cur, data, uid); data.st = cur.st; data.t = cur.t; data.name = cur.name; data.color = cur.color; if (ro) { if (cur.ed) data.ed = cur.ed; else delete data.ed; data.text = cur.text; } else { data.ed = Date.now(); if (cur.re) data.re = cur.re; else delete data.re; } } else { data.st = Date.now(); delete data.ed; } }
