@@ -291,7 +291,7 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   // offers distance by area
   nav(H, 'offers'); const sel = H.d.getElementById('areaSel'); sel.value = 'الكرادة'; sel.dispatchEvent(new H.w.Event('change', {bubbles: true})); await sleep(50);
   ok(/منك/.test(T(H, 'offList')) && /لمّة كافيه|شاشة الكرادة/.test(qs(H, '#offList .v').textContent), 'offers sorted by distance from chosen area');
-  click(H.w, qs(H, '[data-dmax="1"]')); ok(H.d.querySelectorAll('#offList .v').length < 16, '1 km filter');
+  ok(!qs(H, '[data-dmax]') && H.d.querySelectorAll('#offList .v').length >= 16 && /الكرادة/.test(qs(H, '#areaSel option').textContent) && qs(H, '#dChips').classList.contains('pickrow'), 'no distance chips, area list beside my location');
   // faces in the outing card: one tap gives edit and remove; removed people come back with +
   nav(H, 'home'); await sleep(50);
   { const f = qs(H, '#famBody .next .avs [data-face]');

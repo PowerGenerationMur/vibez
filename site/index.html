@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="c19bf168f4b5";</script>
+<script>window.VZ_VERSION="a57af4568460";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -503,6 +503,10 @@ button.stat{text-align:start;position:relative;font:inherit;color:inherit;width:
 .dchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .dchips button{min-height:44px;padding:0 12px;border-radius:99px;background:var(--card);border:1.5px solid var(--edge);font-size:calc(12px * var(--fs,1))}
 .dchips button.on{background:var(--red);color:#fff;border-color:transparent}
+#dChips{gap:8px;flex-wrap:nowrap;align-items:stretch;margin-top:10px}
+#dChips button{flex:none;min-height:52px;padding:0 18px;box-shadow:3px 4px 0 var(--edge2);font-weight:700;font-size:inherit}
+#dChips button.on{background-image:var(--btnGrad)}
+#dChips button:active,#dChips select:active{transform:translate(2px,3px);box-shadow:1px 1px 0 var(--edge2)}
 .dist{font-size:calc(12px * var(--fs,1));font-weight:600;color:var(--palm)}
 /* QR */
 .qrbox{background:#fff;border-radius:18px;padding:12px;margin:10px auto 4px;width:min(240px,70vw);aspect-ratio:1}
@@ -915,7 +919,7 @@ nav button.bump svg.ci{animation:cpop .6s cubic-bezier(.3,1.6,.5,1)}
   <input id="q" placeholder="ابحث عن مطعم، مسبح، سينما…" aria-label="بحث" style="margin-top:8px">
   <div class="cats" id="offCats"></div>
   <div id="offLoc"></div>
-  <div class="dchips" id="dChips"></div>
+  <div class="dchips pickrow" id="dChips"></div>
   <div class="list" id="offList"></div>
   
 </section>
@@ -3802,8 +3806,8 @@ function renderOffers() {
   const qq = q.trim();
   const list = V.filter(v => (cat === 'all' || v.c === cat) && (!qq || (v.n+' '+v.a+' '+v.o+' '+(CATS.find(c => c.k === v.c)?.n || '')).includes(qq)));
   if (myLoc) list.sort((a, b) => dist(myLoc, a) - dist(myLoc, b));
-  $('dChips').innerHTML = '<button data-act="locate" class="'+(myLoc && myLoc.gps ? 'on' : '')+'">موقعي</button>'+(myLoc ? [0,1,5,10].map(k => '<button data-dmax="'+k+'" class="'+(dMax === k ? 'on' : '')+'">'+(k ? k+' كم' : 'كل المسافات')+'</button>').join('') : '')+'<select id="areaSel" aria-label="منطقتك" style="min-height:44px;border-radius:99px;padding:0 10px;font-size:calc(12px * var(--fs,1));width:auto"><option value="">'+(myLoc && !myLoc.gps ? esc(myLoc.n) : 'أو اختار منطقتك')+'</option>'+AREAS.map(x => '<option value="'+esc(x.n)+'">'+esc(x.n)+'</option>').join('')+'</select>';
-  const shown = myLoc && dMax ? list.filter(v => dist(myLoc, v) <= dMax*1000) : list;
+  $('dChips').innerHTML = '<button data-act="locate" class="'+(myLoc && myLoc.gps ? 'on' : '')+'">موقعي</button><select id="areaSel" aria-label="منطقتك"><option value="">'+(myLoc && !myLoc.gps ? esc(myLoc.n) : 'اختار منطقتك')+'</option>'+AREAS.filter(x => !(myLoc && !myLoc.gps && x.n === myLoc.n)).map(x => '<option value="'+esc(x.n)+'">'+esc(x.n)+'</option>').join('')+'</select>';
+  const shown = list;
   $('offLoc').innerHTML = '';
   $('offList').innerHTML = shown.length ? shown.map(v => venueCard(v)).join('') : '<div class="empty mut">ما لقينا نتيجة، جرب كلمة ثانية.</div>';
 }
@@ -4313,7 +4317,6 @@ document.addEventListener('click', e => {
   if (t.dataset.qr) { $('mOutDet').classList.remove('on'); return openRedeem(t.dataset.qr); }
   if (t.dataset.start) { $('mStart').classList.remove('on'); if (t.dataset.start === 'code') openCode(); else openNew(t.dataset.start); return; }
   if (t.dataset.again) { vote(t.dataset.again, 'y'); toast('رجعت الطلعة للرئيسية.'); return; }
-  if (t.dataset.dmax !== undefined) { dMax = +t.dataset.dmax; renderOffers(); return; }
   if (t.dataset.addc !== undefined) return addContact(+t.dataset.addc);
   if (t.dataset.delc !== undefined) { S.contacts.splice(+t.dataset.delc, 1); save(); renderContacts(); return; }
   if (t.dataset.emo && (t.closest('.emos') || t.closest('#avGrid'))) { setPic({av: t.dataset.emo, photo: ''}); $('mAv').classList.remove('on'); return; }
@@ -4701,7 +4704,7 @@ if (S.area) { const a = AREAS.find(x => x.n === S.area); if (a) myLoc = {lat: a.
 function locate() {
   if (!navigator.geolocation) return toast('جهازك ما يدعم الموقع، اختار منطقتك.');
   toast('دنحدد موقعك…');
-  navigator.geolocation.getCurrentPosition(p => { myLoc = {lat: p.coords.latitude, lng: p.coords.longitude, gps: true}; if (!dMax) dMax = 10; renderOffers(); toast('رتبنا العروض حسب قربها منك.'); },
+  navigator.geolocation.getCurrentPosition(p => { myLoc = {lat: p.coords.latitude, lng: p.coords.longitude, gps: true}; renderOffers(); toast('رتبنا العروض حسب قربها منك.'); },
     () => { toast('ما گدرنا نحدد موقعك هنا، اختار منطقتك من القائمة.'); const sel = $('areaSel'); if (sel) { sel.focus(); sel.style.outline = '2px solid var(--red)'; } }, {enableHighAccuracy: false, timeout: 12000, maximumAge: 300000});
 }
 document.addEventListener('change', e => {
