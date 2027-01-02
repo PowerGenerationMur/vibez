@@ -95,7 +95,7 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
   ok(N.d.querySelectorAll('#famBody .orow[data-open]').length === 1 && /بعدها/.test(RAW(N, 'famBody')), 'later outings are short rows');
   // group sheet
   click(N.w, qs(N, '#homeTop [data-act="group"]'));
-  ok(N.d.getElementById('mGroup').classList.contains('on') && /أفراد العائلة/.test(T(N, 'grBody')) && /1 من 7/.test(T(N, 'grBody')) && !!qs(N, '#grBody [data-act="invite"]') && !!qs(N, '#grBody .sbar .sback'), 'group sheet: back button on top, members, limit, invite');
+  ok(N.d.getElementById('mGroup').classList.contains('on') && /أفراد العائلة/.test(T(N, 'grBody')) && /1 من 7/.test(T(N, 'grBody')) && !qs(N, '#grBody [data-act="invite"]') && !!qs(N, '#grBody .sbar .sback'), 'group sheet: back button on top, members, limit, no add form');
   click(N.w, qs(N, '[data-act="grClose"]'));
   // chat entry: one on home
   ok(![...N.d.querySelectorAll('#v-home [data-chat]')].some(b => !b.closest('.next')) && !!qs(N, '#homeTop [data-act="dms"]') && !qs(N, '#v-home #contacts') && !qs(N, '#v-home #people') && !qs(N, '#homeTop .stack') && !!qs(N, '#homeTop .gppl[data-act="group"]') && !!qs(N, '#homeTop [data-act="grpAdd"]'), 'home: four buttons, add, people, chats and call, no faces');

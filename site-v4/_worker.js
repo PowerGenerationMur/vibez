@@ -61,8 +61,11 @@ async function canWrite(db, s, uid, data, del) {
   if (s.length === 2) {
     if (!fam) return !del && data && data.owner === uid;
     if (fam.owner !== uid) return false;
-    if (del) return true;
+    /* the group always has a چبير: it can only be deleted once nobody else is in it */
+    if (del) return !(await db.prepare('SELECT 1 FROM docs WHERE parent = ? AND path != ? LIMIT 1').bind(`fams/${b}/m`, `fams/${b}/m/${uid}`).first());
     if (!data || typeof data.owner !== 'string') return false;
+    /* handing over goes only to someone in the group, and in a family or a گشتات shilla only to someone already accepted */
+    if (data.owner !== uid) { if (!(await isMember(db, b, data.owner))) return false; if ((fam.kind !== 'friends' || fam.ex) && !(fam.ok && fam.ok[data.owner])) return false; }
     if (fam.ex) { data.ex = fam.ex; data.cap = fam.cap; data.exc = fam.exc; const ids = Object.keys(data.ok || {}).filter(id => id !== data.owner); if (ids.length + 1 > Math.min(15, fam.cap || 15)) return false; }
     return true;
   }
@@ -75,6 +78,8 @@ async function canWrite(db, s, uid, data, del) {
       if (fam.ex) return (await okCount(db, b, fam)) < cap && n < cap + 15;
       return n < cap;
     }
+    /* the چبير can't walk out and leave the others without one: hand over first, or be the last one in */
+    if (d === uid && del && owner) return !(await db.prepare('SELECT 1 FROM docs WHERE parent = ? AND path != ? LIMIT 1').bind(`fams/${b}/m`, s.join('/')).first());
     if (d === uid || (del && owner)) return true;
     if (!owner || del) return false;
     const cur = await row(db, s.join('/')); if (!cur) return false;
@@ -308,7 +313,12 @@ export default {
         if (!(await canWrite(db, s, uid, null, true))) return no('not allowed');
         if ((s[0] === 'ex' || s[0] === 'exf') && s.length === 2) { const cur = await row(db, path); /* a cancel under 3 hours before, with others accepted, counts against the proposer */
           if (cur && cur.when - Date.now() < 3 * HOUR && cur.when > Date.now()) { const f = await row(db, 'fams/' + cur.code); if (f && Object.keys(f.ok || {}).length) { await exInit(db); await db.prepare("INSERT INTO exlog (uid, t, kind) VALUES (?, ?, 'late')").bind(uid, Date.now()).run(); } } }
-        await db.prepare('DELETE FROM docs WHERE path = ?').bind(path).run(); return json({ ok: true });
+        await db.prepare('DELETE FROM docs WHERE path = ?').bind(path).run();
+        /* the last one out, or the چبير deleting an empty group, takes the whole group with them */
+        if (s[0] === 'fams' && (s.length === 2 || (s.length === 4 && s[2] === 'm'))) { const code = s[1];
+          const left = await db.prepare('SELECT 1 FROM docs WHERE parent = ? LIMIT 1').bind(`fams/${code}/m`).first();
+          if (!left) await db.prepare('DELETE FROM docs WHERE path = ? OR path LIKE ?').bind(`fams/${code}`, `fams/${code}/%`).run(); }
+        return json({ ok: true });
       }
       return no('method', 405);
     }

@@ -104,9 +104,10 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   nav(H, 'fam'); await sleep(50);
   let rb = qs(H, '[data-rm="fake"]'); click(H.w, rb); click(H.w, qs(H, '[data-rm="fake"]')); await sleep(300);
   ok(!/سامر/.test(T(H, 'famBody')), 'fake rejected');
-  click(H.w, qs(H, '[data-edm="wife"]')); ok(H.d.getElementById('mEdm').classList.contains('on') && !!qs(H, '#edmBody [data-rm="wife"]'), 'head opens a member to edit or remove');
-  click(H.w, qs(H, '#edmBody [data-rm="wife"]')); ok([...store.keys()].some(k => k === 'fams/' + fcode + '/m/wife'), 'remove asks to confirm first');
-  click(H.w, qs(H, '#edmBody [data-rm="wife"]')); await sleep(300);
+  ok(!!qs(H, '#grBody [data-edm="wife"]') && !!qs(H, '#grBody [data-rm="wife"]') && !qs(H, '#grBody [data-call]') && !qs(H, '#grBody [data-own]'), 'people page: edit and delete on each member, no call, no separate head button');
+  click(H.w, qs(H, '#grBody [data-edm="wife"]')); ok(H.d.getElementById('mEdm').classList.contains('on') && !!H.d.getElementById('edmName') && !qs(H, '#edmBody [data-own]'), 'edit opens name and relation only'); H.d.getElementById('mEdm').classList.remove('on');
+  click(H.w, qs(H, '#grBody [data-rm="wife"]')); ok([...store.keys()].some(k => k === 'fams/' + fcode + '/m/wife'), 'remove asks to confirm first');
+  click(H.w, qs(H, '#grBody [data-rm="wife"]')); await sleep(300);
   const N = await open('niece', 'نور', 'بنت'); await join(N, fcode, 'نور مرتضى علي', 'بنت');
   nav(H, 'fam'); await sleep(50); click(H.w, qs(H, '[data-ap="niece"]')); await sleep(100);
   await sleep(200); ok(/3 من 7 معتمدين/.test(T(H, 'famBody')), 'no swap lock: new member approved right after a removal');
@@ -125,13 +126,15 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   ok(/رقم موبايل عراقي/.test(T(B, 'toast')), 'bad phone refused');
   B.d.getElementById('fPhone').value = '07901234567'; click(B.w, qs(B, '[data-act="saveMe"]')); await sleep(200);
   nav(A, 'fam'); await sleep(50);
-  ok(!!qs(A, '[data-call="f2"]') && !!qs(A, '[data-call="f3"]') && !qs(A, '[data-call="f1"]'), 'in-app call button for every other member, not self');
+  ok(!qs(A, '#grBody [data-call]'), 'people page has no call buttons');
   ok(!A.d.querySelector('a[href^="tel:"]') && !A.d.getElementById('cTel') && !A.d.getElementById('cWa'), 'no normal phone call or WhatsApp call option');
-  click(A.w, qs(A, '[data-call="f2"]')); await sleep(30);
-  ok(/ما يدعم الاتصال من داخل التطبيق/.test(T(A, 'toast')) || A.d.getElementById('mCall').classList.contains('on'), 'call button starts an in-app call');
-  A.d.getElementById('mCall').classList.remove('on');
-  nav(B, 'me'); click(B.w, B.d.getElementById('fPhoneOn')); await sleep(200); nav(A, 'fam'); await sleep(50);
-  ok(!!qs(A, '[data-call="f2"]'), 'hiding the number keeps the in-app call');
+  A.w.openDMs ? A.w.openDMs() : click(A.w, qs(A, '#homeTop [data-act="dms"]')); await sleep(30);
+  click(A.w, qs(A, '#mDM [data-dm="f2"]')); await sleep(50);
+  A.w.HTMLMediaElement.prototype.play = () => Promise.resolve();
+  ok(!!qs(A, '[data-act="dmCall"]'), 'chat has the call button'); click(A.w, qs(A, '[data-act="dmCall"]')); await sleep(30);
+  ok(/ما يدعم الاتصال من داخل التطبيق|المايك/.test(T(A, 'toast')) || A.d.getElementById('mCall').classList.contains('on'), 'call from the chat starts an in-app call');
+  A.d.getElementById('mCall').classList.remove('on'); A.d.getElementById('mDM').classList.remove('on');
+  nav(B, 'me'); click(B.w, B.d.getElementById('fPhoneOn')); await sleep(200);
   ok(await redeem(A, 'v6'), 'friend A redeems v6');
   venue(A, 'v6'); ok(qs(A, '#venueSheet [data-act="redeem"]').disabled, 'friend own quota once a month');
   click(A.w, qs(A, '#venueSheet [data-act="close"]'));
@@ -200,7 +203,7 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   nav(H, 'home'); click(H.w, qs(H, '#homeTop .gchat')); await sleep(50);
   ok(H.d.getElementById('mDM').classList.contains('on') && /علي/.test(T(H, 'dmList')), 'chat icon opens private chats with your people');
   click(H.w, [...H.d.querySelectorAll('#dmList [data-dm]')].find(b => b.querySelector('b').textContent === 'علي'));
-  ok(H.d.getElementById('mChat').classList.contains('on') && /خاصة/.test(T(H, 'chSub')), 'opens a private chat');
+  ok(H.d.getElementById('mChat').classList.contains('on') && T(H, 'chSub') === '' && !!qs(H, '[data-act="dmCall"]'), 'opens a private chat, no caption under the name');
   H.d.getElementById('chIn').value = 'هلا ابني'; H.d.getElementById('chSend').dispatchEvent(new H.w.Event('touchend', {bubbles: true, cancelable: true})); H.d.getElementById('chSend').dispatchEvent(new H.w.MouseEvent('click', {bubbles: true})); await sleep(250);
   ok(H.d.querySelectorAll('#chList .msg.me').length === 1 && /هلا ابني/.test(T(H, 'chList')) && H.d.getElementById('chIn').value === '', 'tap send on a phone: message shows at once, sent once, box cleared');
   // edit and delete your own message
@@ -260,9 +263,14 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   const NB2 = await open('newbie'); nav(NB2, 'home'); await sleep(300);
   ok(/ضافك/.test(T(NB2, 'inviteBanner')) && !!qs(NB2, '[data-act="joinInv"]'), 'new user sees the invite on home');
   // invite sheet
-  nav(H, 'home'); click(H.w, qs(H, '#grBody [data-act="invite"]'));
+  nav(H, 'home'); click(H.w, qs(H, '#homeTop [data-act="grpAdd"]')); await sleep(50);
+  ok(/أضف/.test(T(H, 'grBody')) && !H.d.getElementById('contacts').hidden && !qs(H, '#grBody .mem'), '+ opens add page only: invite code, name and number, no member list');
+  click(H.w, qs(H, '#grBody [data-act="invite"]'));
   ok(H.d.getElementById('mInvite').classList.contains('on') && T(H, 'invCode') === fcode && H.d.querySelectorAll('#invLinks a').length === 3 && !!qs(H, '[data-act="invCopy"]'), 'invite sheet: share, copy code, app links');
-  H.d.getElementById('mInvite').classList.remove('on');
+  H.d.getElementById('mInvite').classList.remove('on'); H.d.getElementById('mGroup').classList.remove('on');
+  click(H.w, qs(H, '#homeTop [data-act="group"]')); await sleep(50);
+  ok(!!qs(H, '#grBody .mem') && H.d.getElementById('contacts').hidden && !qs(H, '#grBody [data-act="invite"]'), 'people button shows members only, no add form');
+  H.d.getElementById('mGroup').classList.remove('on');
   // offers near outing place (shawaya dijla at Jadriya: v2 and v14 within 500 m)
   const nb = T(H, 'nearBox');
   ok(/شواية دجلة/.test(nb) && /نادي النخيل/.test(nb) && !/مطبخ الضيعة/.test(nb), 'home shows offers at and near the outing place only: ' + nb.slice(0, 90));
@@ -321,10 +329,11 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   // ===== V2 audit fixes =====
   // owner can't leave a family with members; transfer works
   nav(H, 'home'); await sleep(50);
-  click(H.w, qs(H, '[data-act="leave"]')); click(H.w, qs(H, '[data-act="leave"]')); await sleep(100);
-  ok(/حوّل چبير العائلة/.test(T(H, 'toast')) && /عائلة أبو علي/.test(T(H, 'famBody')), 'head cannot leave a family with members');
+  click(H.w, qs(H, '[data-act="leave"]')); await sleep(50);
+  ok(/يصير چبير العائلة/.test(qs(H, '[data-act="leave"]').textContent) && /عائلة أبو علي/.test(T(H, 'famBody')), 'head leaving: first tap says who becomes the new head, nothing happens yet');
+  { const b = qs(H, '[data-act="leave"]'); delete b.dataset.sure; b.textContent = 'مغادرة'; }
   // removed member is dropped locally and cannot write themselves back
-  click(H.w, qs(H, '[data-edm="niece"]')); click(H.w, qs(H, '#edmBody [data-rm="niece"]')); click(H.w, qs(H, '#edmBody [data-rm="niece"]')); await sleep(300);
+  click(H.w, qs(H, '#homeTop [data-act="group"]')); await sleep(30); click(H.w, qs(H, '#grBody [data-rm="niece"]')); click(H.w, qs(H, '#grBody [data-rm="niece"]')); await sleep(300);
   ok(/شال عضويتك/.test(N.d.body.textContent) && !store.has('fams/' + fcode + '/m/niece'), 'removed member is told and not re-added');
   ok(!((JSON.parse(N.w.localStorage.getItem('vibez.v1') || '{}').groups) || []).some(g => g.code === fcode), 'removed member no longer lists the family');
   // double tap on create makes one group

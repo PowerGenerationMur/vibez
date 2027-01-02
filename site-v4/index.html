@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="a14630865af0";</script>
+<script>window.VZ_VERSION="ac1f25959b95";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -345,7 +345,8 @@ label{display:block;font-size:calc(12px * var(--fs,1));color:var(--mut);margin:1
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body.offline header::after{content:'بدون إنترنت';position:absolute;top:4px;inset-inline-start:50%;transform:translateX(50%);font-size:calc(12px * var(--fs,1));background:#8a6d00;color:#fff;padding:2px 10px;border-radius:99px}
 header{position:relative}
-input,textarea,.copyable,.code6,.mem .n,#rCode,.msg p{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 /* Brief-style bottom nav */
 nav button{position:relative;isolation:isolate;transition:color .25s}
 .tip{position:fixed;z-index:45;background:#2a1714;color:#fff;border-radius:14px;padding:10px 12px;font-size:calc(11.5px * var(--fs,1));line-height:1.6;box-shadow:0 8px 24px rgba(0,0,0,.22);opacity:0;transform:translateY(6px);transition:opacity .22s ease,transform .22s ease;pointer-events:none}
@@ -2857,7 +2858,7 @@ function openChat(o) {
   const out = (OUT || []).find(x => x.id === o); if (!out) return toast('هذي الطلعة ما موجودة.');
   closeDMSub(); chatDM = null; chatO = o; editing = null; closeMsgPop(); $('chIn').placeholder = 'اكتب رسالة…'; $('chCall').hidden = true;
   $('chTitle').textContent = 'دردشة طلعة ' + out.place;
-  $('chSub').textContent = 'للي بالطلعة كلهم · ' + fmtWhen(out.when);
+  $('chSub').textContent = fmtWhen(out.when);
   $('chPin').hidden = true;
   $('mChat').classList.add('on'); drawChat(); focusChat();
 }
@@ -2865,7 +2866,7 @@ function openDM(uid) {
   if (!uid || uid === ME) return; if (!DB || !ME) return toast('المحادثات تشتغل بالنسخة الكاملة.');
   const p = personOf(uid); closeDMSub(); chatO = null; chatDM = pairOf(ME, uid); DMMSG = null; editing = null; closeMsgPop(); $('chIn').placeholder = 'اكتب رسالة…';
   $('chTitle').textContent = (p && p.name) || 'محادثة'; $('chCall').hidden = !rtcOk();
-  $('chSub').textContent = 'محادثة خاصة، بس إنتم الاثنين تشوفوها';
+  $('chSub').textContent = '';
   $('chPin').hidden = true; $('mDM').classList.remove('on');
   $('mChat').classList.add('on'); drawChat(); focusChat();
   const pr = chatDM;
@@ -3232,14 +3233,41 @@ function kicked(code) {
   syncActive(); save(); if (S.fam) watchFam(); render();
   notify('ڤايبز', (g && g.kind === 'friends' ? 'چبير الشلة' : 'چبير العائلة')+' شال عضويتك من '+(g ? g.name : 'المجموعة')+'.');
 }
+function leadPick(uid) {
+  if (!FAM || FAM.owner !== ME) return; const m = (MEM || []).find(x => x.id === uid); if (!m) return;
+  const w = isFamily() ? 'چبير العائلة' : 'چبير الشلة';
+  if (uid === ME) { const nx = successor(); if (!nx) return toast('لازم يبقى واحد '+w+'، وماكو أحد مقبول غيرك.');
+    return ask('', 'تلغي نفسك من '+w+'؟', nx.name+' يصير '+w+'.', 'إلغاء من '+w, () => transferOwner(nx.id)); }
+  if (!canLead(m)) return toast('اقبله أول، بعدين يصير '+w+'.');
+  ask('', 'تخلي '+m.name+' '+w+'؟', 'إنت ترجع فرد عادي.', 'اجعله '+w, () => transferOwner(uid));
+}
 function transferOwner(uid) {
   if (!FAM || FAM.owner !== ME) return;
   $('mEdm').classList.remove('on'); edmId = null;
   const m = (MEM || []).find(x => x.id === uid); if (!m) return;
+  if (!canLead(m)) return toast('لازم تقبله أول، بعدين يصير چبير.');
   writeFam({owner: uid, ok: Object.assign({}, FAM.ok || {}, {[ME]: Date.now()})}).then(() => toast(m.name+' صار '+(isFamily() ? 'چبير العائلة' : 'چبير الشلة')+'.'));
 }
-function leaveFam() { buzz('warn');
-  if (FAM && FAM.owner === ME && (MEM || []).some(m => m.id !== ME)) return toast(isFamily() ? 'حوّل چبير العائلة لفرد ثاني أول، بعدين تگدر تغادر.' : 'خلّي واحد ثاني چبير الشلة أول، بعدين تگدر تغادر.');
+/* who takes over when the چبير leaves: an accepted member only (a family, or a shilla from گشتات, never hands the group to someone still waiting), the one accepted longest ago first */
+function canLead(m) { return !!m && !!FAM && (FAM.kind === 'friends' && !FAM.ex ? true : !!(FAM.ok && FAM.ok[m.id])); }
+function successor() {
+  if (!FAM || !MEM) return null; const ok = FAM.ok || {};
+  return MEM.filter(m => m.id !== ME && canLead(m)).map((m, i) => ({m, i, t: ok[m.id] || Infinity})).sort((a, b) => a.t - b.t || a.i - b.i).map(x => x.m)[0] || null;
+}
+function leaveText() {
+  if (!FAM || FAM.owner !== ME) return 'للتأكيد اضغط مرة ثانية';
+  const nx = successor(), w = isFamily() ? 'العائلة' : 'الشلة';
+  if (nx) return 'تطلع و'+nx.name+' يصير چبير '+w+'. اضغط مرة ثانية';
+  return (MEM || []).some(m => m.id !== ME) ? 'ماكو أحد مقبول غيرك، فـ'+w+' تنحذف. اضغط مرة ثانية' : w+' تنحذف لأنك آخر واحد. اضغط مرة ثانية';
+}
+async function leaveFam() { buzz('warn');
+  if (FAM && FAM.owner === ME && S.fam && DB) {
+    /* the group always keeps a چبير: hand it over before leaving, or the group goes with the last accepted person */
+    const nx = successor();
+    if (nx) { const ok = Object.assign({}, FAM.ok || {}); delete ok[ME]; ok[nx.id] = ok[nx.id] || Date.now();
+      try { await DB.doc('fams/'+S.fam.code).set(stripId(Object.assign({}, FAM, {owner: nx.id, ok}))); } catch (e) { return toast('ما گدرنا نحوّل الچبير، حاول مرة ثانية.'); } }
+    else { for (const m of (MEM || [])) if (m.id !== ME) await DB.doc('fams/'+S.fam.code+'/m/'+m.id).delete().catch(() => {}); }
+  }
   stopShare();
   if (DB && ME && S.fam) DB.doc('fams/'+S.fam.code+'/m/'+ME).delete().catch(() => {});
   const gone = S.fam ? S.fam.code : null;
@@ -3274,11 +3302,11 @@ function approve(uid) { const why = canApprove(); if (why) return toast(why); bu
 function openEdm(uid) {
   const m = (MEM || []).find(x => x.id === uid); if (!m || !FAM || FAM.owner !== ME) return;
   edmId = uid; const fam = FAM.kind !== 'friends';
-  $('edmBody').innerHTML = '<div class="sbar"><button class="sback" data-act="edmClose">رجوع</button><div class="stt"><b>'+esc(m.name)+'</b><small>'+(m.own ? 'اسمه عنده: '+esc(m.own) : (fam ? 'فرد بالعائلة' : 'بالشلة'))+'</small></div><span class="sact"></span></div>'+
+  $('edmBody').innerHTML = '<div class="sbar"><button class="sback" data-act="edmClose">رجوع</button><div class="stt"><b>'+esc(m.name)+'</b></div><span class="sact"></span></div>'+
     '<div class="card" style="margin-top:10px"><label>اسمه عندك</label><input id="edmName" maxlength="40" value="'+esc(m.name)+'">'+
     (fam ? '<label style="margin-top:10px">صلته بالعائلة</label><input id="edmRel" maxlength="40" value="'+esc(m.rel || '')+'" placeholder="مثلاً: ابني، أختي">' : '')+
     '<button class="btn w" style="margin-top:12px" data-act="edmSave">احفظ</button></div>'+
-    '<div class="card"><button class="btn ghost w" data-own="'+esc(uid)+'">اجعله '+(fam ? 'چبير العائلة' : 'چبير الشلة')+'</button><button class="btn ghost w sdanger2" style="margin-top:8px" data-rm="'+esc(uid)+'">شيل '+esc(m.name)+' من '+(fam ? 'العائلة' : 'الشلة')+'</button></div>';
+    '';
   $('mEdm').classList.add('on');
 }
 async function saveEdm() {
@@ -3728,16 +3756,29 @@ function drawOutDet() {
   let h = '<div class="sbar"><button class="sback" data-act="odClose">رجوع</button><div class="stt"><b>'+esc(o.place)+'</b><small>'+esc(fmtWhen(o.when))+'</small></div><span class="sact">'+((o.by === ME || (FAM && FAM.owner === ME)) ? '<button class="sdanger" data-delask="'+esc(o.id)+'">إلغاء الطلعة</button>' : '')+'</span></div>' + outingCard(o, false);
   $('odBody').innerHTML = h;
 }
-function openGroup() { if (!S.fam) return; drawGroup(); renderContacts(); $('mGroup').classList.add('on'); }
+let grMode = 'people';
+function openGroup(mode) { if (!S.fam) return; grMode = mode === 'add' ? 'add' : 'people'; drawGroup(); renderContacts(); $('mGroup').classList.add('on'); const sh = $('mGroup').querySelector('.sheet'); if (sh) sh.scrollTop = 0; }
+/* a member on the people page: the چبير gets edit and remove, and a long press on any name to make them چبير or hand it back */
+function memRow(m, sub, fr) {
+  const head = FAM && FAM.owner === ME, other = m.id !== ME;
+  return '<div class="mem"'+(head ? ' data-hold="lead:'+esc(m.id)+'"' : '')+'>'+avatar(m, fr)+'<div class="n">'+esc(m.name)+(m.id === ME ? ' (إنت)' : '')+(sub ? '<small>'+esc(sub)+'</small>' : '')+'</div>'+phoneTag(m)+
+    (head && other ? '<button class="btn ghost" style="min-height:44px;padding:0 12px" data-edm="'+esc(m.id)+'">تعديل</button><button class="btn ghost sdanger2" style="min-height:44px;padding:0 12px" data-rm="'+esc(m.id)+'">حذف</button>' : '')+'</div>';
+}
 function drawGroup() {
   if (!S.fam || !FAM || !MEM || !$('grBody')) return;
   const fam = FAM.kind !== 'friends', head = FAM.owner === ME, admin = head;
-  let h = '<div class="sbar"><button class="sback" data-act="grClose">رجوع</button><div class="stt"><b>'+esc(S.fam.name)+'</b><small>'+(fam ? 'حساب العائلة' : 'شلة')+'</small></div><span class="sact"></span></div>';
+  const addMode = grMode === 'add', canAdd = !fam || admin;
+  $('contacts').hidden = !addMode || !canAdd;
+  let h = '<div class="sbar"><button class="sback" data-act="grClose">رجوع</button><div class="stt"><b>'+(addMode ? (fam ? 'أضف لأهلك' : 'أضف للشلة') : esc(S.fam.name))+'</b></div><span class="sact"></span></div>';
+  if (addMode) {
+    if (!canAdd) { h += '<div class="card" style="margin-top:10px"><b>بس چبير العائلة يضيف أشخاص جدد.</b></div>'; $('grBody').innerHTML = h; $('grFoot').innerHTML = ''; return; }
   if (!fam || admin) h += '<div class="card" style="margin-top:10px"><div class="mut">رمز الدعوة</div><div class="bigcode copyable" style="margin:6px 0">'+esc(S.fam.code)+'</div><div class="row"><button class="btn w" style="flex:1" data-act="invite">ادعو '+(fam ? 'أهلك' : 'أصدقاءك')+'</button></div></div>';
+    $('grBody').innerHTML = h; $('grFoot').innerHTML = ''; return;
+  }
   if (fam) {
     const ap = approved(), pe = pending();
     h += '<div class="card"><div class="row"><h3 style="flex:1;margin:0">أفراد العائلة</h3></div><div class="mut" style="margin:6px 0">'+ap.length+' من 7 معتمدين.</div>';
-    ap.forEach(m => { h += '<div class="mem"'+(head && m.id !== ME ? ' data-edm="'+esc(m.id)+'"' : '')+'>'+avatar(m)+'<div class="n">'+esc(m.name)+(m.id === ME ? ' (إنت)' : '')+'<small>'+esc(m.id === FAM.owner ? 'چبير العائلة' : (m.rel || ''))+'</small></div>'+phoneTag(m)+callBtn(m)+(head && m.id !== ME ? '<span class="chev">‹</span>' : '')+'</div>'; });
+    ap.forEach(m => { h += memRow(m, m.id === FAM.owner ? 'چبير العائلة' : (m.rel || '')); });
     if (pe.length) {
       const hd = MEM.find(x => x.id === FAM.owner), hdName = hd ? hd.name : 'چبير العائلة';
       h += '<div class="mut" style="margin-top:10px">'+(head ? 'ينتظرون موافقتك' : 'ينتظرون موافقة '+esc(hdName)+'، چبير العائلة')+'</div>';
@@ -3751,7 +3792,7 @@ function drawGroup() {
     const subs = MEM.filter(m => m.plan === 'friends');
     h += '<div class="card"><div class="row"><h3 style="flex:1;margin:0">أفراد الشلة</h3></div>'+
       '<div class="mut" style="margin-top:6px">'+MEM.length+' من 15.</div>'+
-      (FAM.ex ? approved() : MEM).map(m => '<div class="mem"'+(head && m.id !== ME ? ' data-edm="'+esc(m.id)+'"' : '')+'>'+avatar(m, true)+'<div class="n">'+esc(m.name)+(m.id === ME ? ' (إنت)' : '')+(m.id === FAM.owner ? '<small>چبير الشلة</small>' : '')+'</div>'+phoneTag(m)+callBtn(m)+(head && m.id !== ME ? '<span class="chev">‹</span>' : '')+'</div>').join('')+'</div>';
+      (FAM.ex ? approved() : MEM).map(m => memRow(m, m.id === FAM.owner ? 'چبير الشلة' : '', true)).join('')+'</div>';
     if (FAM.ex) {
       const pe = pending(), hd = MEM.find(x => x.id === FAM.owner), cap = Math.min(MAXF, FAM.cap || MAXF);
       h = h.replace('<div class="mut" style="margin-top:6px">'+MEM.length+' من 15.</div>', '<div class="mut" style="margin-top:6px">طلعة من گشتات: '+approved().length+' من '+cap+' مقبولين.</div>');
@@ -4074,7 +4115,7 @@ document.addEventListener('click', e => {
   else if (a === 'startLater') $('mStart').classList.remove('on');
   else if (a === 'mkNew') openNew(S.mode === 'friends' ? 'friends' : 'family');
   else if (a === 'haveCode') openCode();
-  else if (a === 'group') openGroup();
+  else if (a === 'group') { buzz('soft'); openGroup(); }
   else if (a === 'settings') { renderMe(); $('mSet').classList.add('on'); }
   else if (a === 'dev') { drawStars(); $('mDev').classList.add('on'); }
   else if (a === 'policy') $('mPol').classList.add('on');
@@ -4087,8 +4128,8 @@ document.addEventListener('click', e => {
   else if (a === 'edmSave') saveEdm();
   else if (a === 'edmClose') { $('mEdm').classList.remove('on'); edmId = null; }
   else if (a === 'famSwitch') openSwitch();
-  else if (a === 'grpCall') grpCall();
-  else if (a === 'grpAdd') { openGroup(); setTimeout(() => { const c = $('addNumCard'); if (c) { if (c.scrollIntoView) c.scrollIntoView({block: 'center', behavior: 'smooth'}); const i = c.querySelector('input'); if (i) try { i.focus({preventScroll: true}); } catch (e) {} } }, 300); }
+  else if (a === 'grpCall') { buzz('mid'); grpCall(); }
+  else if (a === 'grpAdd') { buzz('soft'); openGroup('add'); }
   else if (a === 'gcAns') gcAns();
   else if (a === 'gcNo') gcNo();
   else if (a === 'gcJoinLive') { const cid = gcActive(); if (cid) gcJoin(cid, {}); else $('mCall').classList.remove('on'); }
@@ -4105,7 +4146,7 @@ document.addEventListener('click', e => {
   else if (a === 'callAns') answerCall();
   else if (a === 'callNo') rejectCall();
   else if (a === 'chatClose') { editing = null; closeMsgPop(); $('chIn').value = ''; $('chIn').placeholder = 'اكتب رسالة…'; $('mChat').classList.remove('on'); const wasDM = chatDM; chatO = null; chatDM = null; closeDMSub(); $('chIn').blur(); render(); if (wasDM) openDMs(); }
-  else if (a === 'dms') openDMs();
+  else if (a === 'dms') { buzz('soft'); openDMs(); }
   else if (a === 'otpStart') otpStart();
   else if (a === 'doUpdate') applyUpdate();
   else if (a === 'testTone') { unlockAudio(); const was = S.sound; S.sound = true; vibezTone(); S.sound = was; }
@@ -4131,7 +4172,7 @@ document.addEventListener('click', e => {
   else if (a === 'addManual') addManual();
   else if (a === 'joinInv') { const c = t.dataset.code; if (c) joinFam(c); }
   else if (a === 'skipInv') { S.skipInv = Object.assign({}, S.skipInv || {}); S.skipInv[t.dataset.code] = 1; save(); renderInvites(); }
-  else if (a === 'leave') { if (t.dataset.sure) { leaveFam(); $('mGroup').classList.remove('on'); } else { t.dataset.sure = 1; t.textContent = 'للتأكيد اضغط مرة ثانية'; } }
+  else if (a === 'leave') { if (t.dataset.sure) { leaveFam(); $('mGroup').classList.remove('on'); } else { t.dataset.sure = 1; t.textContent = leaveText(); } }
   else if (a === 'share') { (watchId !== null || sharing(myMem)) ? stopShare() : startShare(t.dataset.o); }
   else if (a === 'locOnce') sendLocOnce(t.dataset.o);
   else if (a === 'redeem') openRedeem();
@@ -4194,8 +4235,8 @@ window.addEventListener('popstate', () => {
 if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add('android');
 var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 /* haptics: strength follows the weight of the action. Android: Vibration API. iPhone: Safari has no vibrate, so a hidden switch gives the system tap (one light tap, iOS 18 and later). */
-const BZ = { tick: 6, soft: 14, mid: 22, hold: 32, ok: [14, 60, 22], msg: [20, 70, 20], warn: [35, 70, 50], err: [50, 60, 50, 60, 50] };
-const BZ_IOS = { tick: 1, soft: 1, mid: 1, hold: 1, ok: 2, msg: 2, warn: 2, err: 3 };
+const BZ = { tick: 6, soft: 14, mid: 22, hold: 32, ok: [14, 60, 22], msg: [20, 70, 20], warn: [35, 70, 50], err: [50, 60, 50, 60, 50], ring: [500, 250, 500] };
+const BZ_IOS = { tick: 1, soft: 1, mid: 1, hold: 1, ok: 2, msg: 2, warn: 2, err: 3, ring: 3 };
 let bzAt = 0, hapEl = null, inHap = false;
 function iosTap() {
   if (!hapEl) { hapEl = document.createElement('label'); hapEl.setAttribute('aria-hidden', 'true'); hapEl.className = 'hap'; const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1; hapEl.appendChild(i); document.body.appendChild(hapEl); }
@@ -4304,6 +4345,7 @@ function swDo(code, el) {
   else if (v === 'exj') { const b = el && el.querySelector('[data-exj]'); if (b) b.click(); }
   else if (v === 'ap') approve(id);
   else if (v === 'rj') { const m = (MEM || []).find(x => x.id === id); ask('', 'ترفض '+(m ? m.name : '')+'؟', '', 'رفض', () => removeMember(id), true); }
+  else if (v === 'lead') leadPick(id);
   else if (v === 'delc') { S.contacts.splice(+id, 1); save(); renderContacts(); }
 }
 window.vzSwipe = (el, dir) => { const c = el && el.getAttribute(dir === 'l' ? 'data-swl' : dir === 'r' ? 'data-swr' : 'data-hold'); if (c) swDo(c, el); };
@@ -4625,7 +4667,7 @@ function tick() { const c = CALL; if (!c || !c.up) return; const sec = Math.floo
   callUI(String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'), [['callMute', c.muted ? 'شغّل الصوت' : 'كتم', 'ghost'], ['callEnd', 'إنهاء', 'danger']]);
   clearTimeout(c.tt); c.tt = setTimeout(tick, 1000); }
 let ringT = null;
-function ringLoop() { stopRing(); const go = () => { try { unlockAudio(); const was = S.sound; S.sound = true; vibezTone(); S.sound = was; } catch (e) {} buzz('msg'); ringT = setTimeout(go, 2600); }; go(); }
+function ringLoop() { stopRing(); const go = () => { try { unlockAudio(); const was = S.sound; S.sound = true; vibezTone(); S.sound = was; } catch (e) {} buzz('ring'); ringT = setTimeout(go, 2600); }; go(); }
 function stopRing() { clearTimeout(ringT); ringT = null; }
 async function getMic() { return navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true}, video: false}); }
 async function startCall(other) {
@@ -4671,8 +4713,8 @@ async function answerCall() {
   await pc.setRemoteDescription({type: 'offer', sdp: d.sdp}); await pc.setLocalDescription(await pc.createAnswer()); await iceDone(pc); if (CALL !== c) return;
   await DB.doc(sigPath(c.pr, ME)).set({st: 'ans', cid: c.cid, sdp: pc.localDescription.sdp, t: Date.now()});
 }
-async function rejectCall() { const c = CALL; if (!c) return; stopRing(); try { await DB.doc(sigPath(c.pr, ME)).set({st: 'no', cid: c.cid, t: Date.now()}); } catch (e) {} endCall(false); }
-function callMute() { const c = CALL; if (!c || !c.mic) return; c.muted = !c.muted; c.mic.getAudioTracks().forEach(t => { t.enabled = !c.muted; }); tick(); }
+async function rejectCall() { const c = CALL; if (!c) return; buzz('warn'); stopRing(); try { await DB.doc(sigPath(c.pr, ME)).set({st: 'no', cid: c.cid, t: Date.now()}); } catch (e) {} endCall(false); }
+function callMute() { const c = CALL; if (!c || !c.mic) return; c.muted = !c.muted; buzz(c.muted ? 'mid' : 'soft'); c.mic.getAudioTracks().forEach(t => { t.enabled = !c.muted; }); tick(); }
 async function endCall(tell) {
   const c = CALL; if (!c) return; CALL = null; stopRing(); clearTimeout(c.pt); clearTimeout(c.tt);
   try { c.pc && c.pc.close(); } catch (e) {} try { c.mic && c.mic.getTracks().forEach(t => t.stop()); } catch (e) {}
@@ -4717,8 +4759,8 @@ function gcRingUI() {
   $('cBtns').innerHTML = '<button class="btn palm" data-act="gcAns">رد</button><button class="btn danger" data-act="gcNo">رفض</button>';
   $('mCall').classList.add('on');
 }
-function gcAns() { const x = gcRingX; if (!x) return; stopRing(); clearTimeout(gcRing.t); gcRingX = null; gcJoin(x.cid, {}); }
-function gcNo() { const x = gcRingX; if (!x) return; stopRing(); clearTimeout(gcRing.t); gcRingX = null; $('mCall').classList.remove('on'); DB.doc(gcLine()).set({st: 'no', cid: x.cid, t: Date.now()}).catch(() => {}); buzz('soft'); }
+function gcAns() { const x = gcRingX; if (!x) return; buzz('ok'); stopRing(); clearTimeout(gcRing.t); gcRingX = null; gcJoin(x.cid, {}); }
+function gcNo() { const x = gcRingX; if (!x) return; buzz('warn'); stopRing(); clearTimeout(gcRing.t); gcRingX = null; $('mCall').classList.remove('on'); DB.doc(gcLine()).set({st: 'no', cid: x.cid, t: Date.now()}).catch(() => {}); buzz('soft'); }
 /* the phone button: join a call that is going, or pick who to call */
 function grpCall() {
   if (!S.fam || !DB || !ME) return; if (!rtcOk()) return toast('جهازك ما يدعم الاتصال من داخل التطبيق.');
@@ -4780,7 +4822,8 @@ async function gcLoop(g) {
   try {
     const docs = (await DB.collection('fams/' + g.code + '/k').get()).docs.map(d => Object.assign({id: d.id}, d.data())); GCDOCS = docs;
     const others = docs.filter(x => x.id !== ME && gcIn(x) && x.cid === g.cid);
-    for (const id of Object.keys(g.peers)) { const o = others.find(x => x.id === id); if (!o || o.j !== g.peers[id].j) gcDrop(g, id); }
+    for (const id of Object.keys(g.peers)) { const o = others.find(x => x.id === id); if (!o || o.j !== g.peers[id].j) { if (!o) buzz('soft'); gcDrop(g, id); } }
+    g.said = g.said || {}; docs.filter(x => x.cid === g.cid && (x.st === 'no' || x.st === 'busy') && !g.said[x.id + x.t]).forEach(x => { g.said[x.id + x.t] = 1; buzz('warn'); });
     for (const o of others) {
       let p = g.peers[o.id];
       if (ME < o.id) {
@@ -4818,7 +4861,7 @@ function gcUI(st) {
   $('cBtns').innerHTML = '<button class="btn ghost" data-act="gcAdd">+ أضف</button><button class="btn ghost" data-act="gcMute">' + (g.muted ? 'شغّل الصوت' : 'كتم') + '</button><button class="btn danger" data-act="gcLeave">اطلع</button>';
   $('mCall').classList.add('on');
 }
-function gcMute() { const g = GC; if (!g || !g.mic) return; g.muted = !g.muted; g.mic.getAudioTracks().forEach(t => { t.enabled = !g.muted; }); gcUI(); }
+function gcMute() { const g = GC; if (!g || !g.mic) return; g.muted = !g.muted; buzz(g.muted ? 'mid' : 'soft'); g.mic.getAudioTracks().forEach(t => { t.enabled = !g.muted; }); gcUI(); }
 async function gcLeave() {
   const g = GC; if (!g) return; GC = null; gcPick = null; clearTimeout(g.lt);
   Object.keys(g.peers).forEach(id => gcDrop(g, id)); try { g.mic && g.mic.getTracks().forEach(t => t.stop()); } catch (e) {}

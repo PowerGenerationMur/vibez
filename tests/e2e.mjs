@@ -99,6 +99,22 @@ const evil = 'ab'.repeat(32);
 ok(await call(evil, 'PUT', 'fams/' + code, JSON.stringify({ owner: 'x', name: 'hacked' })) === 403, 'stranger cannot take over a family');
 ok(await call(evil, 'DELETE', 'fams/' + code + '/o/' + sq.prepare(`SELECT path FROM docs WHERE parent='fams/${code}/o'`).get().path.split('/').pop()) === 403, 'stranger cannot delete an outing');
 ok(await call(evil, 'GET', 'data/users/' + 'someone' + '/main') === 403, 'no reading another person\'s saved state');
+
+// the group always has a چبير
+{
+  const kA = 'c1'.repeat(32), kB = 'd2'.repeat(32), G = 'OWNR77';
+  const idOf = async k => (await (await worker.fetch(new Request('https://x/api/me', { headers: { 'x-vz-key': k } }), env)).json()).id;
+  const iA = await idOf(kA), iB = await idOf(kB), mem = n => JSON.stringify({ name: n, hands: {}, st: {} });
+  ok(await call(kA, 'PUT', 'fams/' + G, JSON.stringify({ name: 'عائلة', kind: 'family', owner: iA, ok: {} })) === 200 && await call(kA, 'PUT', 'fams/' + G + '/m/' + iA, mem('A')) === 200 && await call(kB, 'PUT', 'fams/' + G + '/m/' + iB, mem('B')) === 200, 'owner: family with a head and one waiting member');
+  ok(await call(kA, 'DELETE', 'fams/' + G + '/m/' + iA) === 403, 'owner: head cannot walk out while others are in');
+  ok(await call(kA, 'DELETE', 'fams/' + G) === 403, 'owner: head cannot delete the family while others are in');
+  ok(await call(kA, 'PUT', 'fams/' + G, JSON.stringify({ name: 'عائلة', kind: 'family', owner: iB, ok: {} })) === 403, 'owner: cannot hand over to someone still waiting');
+  ok(await call(kA, 'PUT', 'fams/' + G, JSON.stringify({ name: 'عائلة', kind: 'family', owner: 'ghost', ok: { ghost: 1 } })) === 403, 'owner: cannot hand over to someone not in the family');
+  ok(await call(kA, 'PUT', 'fams/' + G, JSON.stringify({ name: 'عائلة', kind: 'family', owner: iA, ok: { [iB]: 1 } })) === 200 && await call(kA, 'PUT', 'fams/' + G, JSON.stringify({ name: 'عائلة', kind: 'family', owner: iB, ok: { [iB]: 1 } })) === 200, 'owner: hand over to an accepted member works');
+  ok(await call(kA, 'DELETE', 'fams/' + G + '/m/' + iA) === 200 && JSON.parse(sq.prepare('SELECT data FROM docs WHERE path = ?').get('fams/' + G).data).owner === iB, 'owner: old head leaves, the family keeps its new head');
+  ok(await call(kB, 'PUT', 'fams/' + G + '/o/x1', JSON.stringify({ by: iB, title: 'طلعة' })) === 200 && await call(kB, 'DELETE', 'fams/' + G + '/m/' + iB) === 200, 'owner: the last one can leave');
+  ok(!sq.prepare("SELECT 1 FROM docs WHERE path = ? OR path LIKE ?").get('fams/' + G, 'fams/' + G + '/%'), 'owner: the last one out takes the empty family and its outings with them');
+}
 ok((await worker.fetch(new Request('https://x/api/col?c=invites', { headers: { 'x-vz-key': evil } }), env)).status === 403, 'invites cannot be listed');
 ok((await worker.fetch(new Request('https://x/api/doc?p=fams/' + code), env)).status === 401, 'no key, no data');
 // private chat between the two phones
@@ -199,10 +215,9 @@ ok(/no-cache/.test(hr.headers.get('cache-control') || ''), 'the page is always c
   await sleep(4600);
   ok(/علاوي/.test(H.d.getElementById('grBody').textContent) && !/علاوي/.test(S.d.body.textContent), 'the new name shows on the head\'s phone only');
   H.click(H.d.querySelector('[data-act="grClose"]')); H.click(H.d.querySelector('#homeTop [data-act="group"]')); await sleep(50);
-  H.click(H.d.querySelector('#grBody [data-edm="' + sId + '"]'));
-  H.click(H.d.querySelector('#edmBody [data-rm="' + sId + '"]')); await sleep(300);
+  H.click(H.d.querySelector('#grBody [data-rm="' + sId + '"]')); await sleep(300);
   ok(!!sq.prepare('SELECT 1 FROM docs WHERE path = ?').get('fams/' + code + '/m/' + sId), 'removal waits for a second tap');
-  H.click(H.d.querySelector('#edmBody [data-rm="' + sId + '"]')); await sleep(600);
+  H.click(H.d.querySelector('#grBody [data-rm="' + sId + '"]')); await sleep(600);
   ok(!sq.prepare('SELECT 1 FROM docs WHERE path = ?').get('fams/' + code + '/m/' + sId), 'head removed the member on the server');
   await sleep(4600);
   ok(/شال عضويتك/.test(S.d.getElementById('banner').textContent), 'the removed member gets told with a notification');
