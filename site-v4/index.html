@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="e7d92baef960";</script>
+<script>window.VZ_VERSION="9573347ebce7";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -335,9 +335,6 @@ label{display:block;font-size:calc(12px * var(--fs,1));color:var(--mut);margin:1
 @keyframes bl{50%{opacity:.2}}
 .toast{position:fixed;top:14px;inset-inline:16px;margin:auto;max-width:520px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:16px;z-index:40;opacity:0;transform:translateY(-10px);transition:.25s;pointer-events:none;font-size:calc(12px * var(--fs,1))}
 .toast.on{opacity:1;transform:none}
-.plan{border:2px solid var(--line);border-radius:18px;padding:14px;flex:1;text-align:center}
-.plan.best{border-color:var(--red)}
-.plan b{display:block;font-size:calc(14.5px * var(--fs,1))}
 .note{font-size:calc(12px * var(--fs,1));color:var(--mut);margin-top:8px}
 .code6{font-family:Fredoka,sans-serif;font-size:calc(16.5px * var(--fs,1));letter-spacing:3px;direction:ltr}
 .empty{text-align:center;padding:18px 8px}
@@ -503,8 +500,6 @@ button.stat{text-align:start;position:relative;font:inherit;color:inherit;width:
 .banner b{display:block;font-size:calc(12px * var(--fs,1))}.banner span{font-size:calc(12px * var(--fs,1));color:var(--mut)}
 
 /* ===== V3 layout ===== */
-.planst{display:block;width:100%;margin-top:8px;padding:9px 12px;border-radius:14px;background:var(--soft);border:1.5px dashed var(--edge);text-align:start;font-weight:600;font-size:calc(11.5px * var(--fs,1))}
-.planst.on{border-style:solid;background:var(--red2);color:var(--palm)}
 body:not([data-mode=friends]) #famSw{display:none}
 .gbar{display:flex;align-items:center;gap:10px;margin:8px 0 4px;padding:10px 12px;border-radius:22px;background:var(--card);border:1.5px solid var(--edge);box-shadow:3px 4px 0 var(--edge2)}
 .gbar .gt{flex:1;min-width:0}
@@ -904,7 +899,6 @@ nav button.bump svg.ci{animation:cpop .6s cubic-bezier(.3,1.6,.5,1)}
     <div class="phst" id="phSt"></div>
     <button class="btn w" style="margin-top:12px" data-act="saveMe">احفظ</button>
   </div>
-  <div id="plans"></div>
   <button class="orow" data-act="settings"><div class="n"><b>الإعدادات</b></div><span class="chev">‹</span></button>
 </section>
 </main>
@@ -2828,10 +2822,8 @@ const ROLES = ['أب','أم','ابن','بنت','جد','جدة','صديق','صد�
 const RELS = ['زوجة','زوج','ابن','بنت','أب','أم','أخ','أخت','جد','جدة'];
 const COLORS = ['#e0384b','#1f6f5c','#f2b23a','#2d8fb5','#b5654a','#7a5cc2','#3f8f3a','#d2557f'];
 const STATUS = [['home','بالبيت'],['left','طلعت'],['way','بالطريق'],['here','وصلت']];
-const PLANS = {
-  family: {n:'باقة العائلة', m:15000, y:120000, max:7, per:2},
-  friends: {n:'باقة الشلة', m:5000, y:50000, max:15, min:3, per:1}
-};
+/* offers are free: a family shares 2 uses of each offer a month, anyone else has 1 of their own */
+const USES = {family: 2, friends: 1};
 const MAXG = 7, MAXF = 15;
 const icon = (k, cls='') => { const c = CATS.find(x => x.k === k); return '<svg class="'+cls+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+(c?c.p:'')+'"/></svg>'; };
 const handSvg = '<svg viewBox="0 0 24 24" fill="#3a2300"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v8c0 4-3 7-7 7s-6-2-7-5l-1.5-4a1.5 1.5 0 0 1 2.7-1.2L9 13z"/></svg>';
@@ -2839,7 +2831,7 @@ const lockSvg = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" str
 const okColor = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#888';
 
 const newId = () => Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
-const blank = () => ({v:3, t:0, notif:true, sound:true, mode:'family', profile:null, plan:null, used:[], fam:null, groups:[], lastFr:null, places:[]});
+const blank = () => ({v:3, t:0, notif:true, sound:true, mode:'family', profile:null, used:[], fam:null, groups:[], lastFr:null, places:[]});
 let S = blank();
 const LK = 'vibez.v1';
 try { const r = localStorage.getItem(LK); if (r) S = Object.assign(blank(), JSON.parse(r)); } catch(e) {}
@@ -3304,13 +3296,13 @@ function syncActive() {
   S.fam = g; save(); return true;
 }
 const isFamily = () => (FAM ? FAM.kind : S.fam?.kind) !== 'friends';
-function memBase() { return {name: '', role: '', color: COLORS[0], hands: {}, st: {}, loc: null, share: 0, plan: null, full: '', rel: '', t: 0}; }
+function memBase() { return {name: '', role: '', color: COLORS[0], hands: {}, st: {}, loc: null, share: 0, full: '', rel: '', t: 0}; }
 function writeMe(patch) {
   if (!DB || !ME || !S.fam) return Promise.resolve();
   if (seenMe === S.fam.code && MEM && !MEM.some(m => m.id === ME)) return Promise.resolve(); // removed: never write yourself back in
   const cur = (MEM || []).find(m => m.id === ME);
   myMem = Object.assign(memBase(), cur ? stripId(cur) : {}, myMem || {}, patch, {name: S.profile?.name || 'فرد', role: S.profile?.role || '', color: S.profile?.color || COLORS[0], phone: (S.profile?.phoneOn && S.profile?.phone) || '', phoneV: !!(S.profile?.phoneOn && S.profile?.phone && S.profile.phoneV === S.profile.phone), photo: okPhoto(S.profile?.photo) ? S.profile.photo : '', av: okEmo(S.profile?.av) ? S.profile.av : '', t: Date.now()});
-  delete myMem.own; delete myMem.nick; delete myMem.relH;
+  delete myMem.own; delete myMem.nick; delete myMem.relH; delete myMem.plan;
   /* show the change at once (hands, status), and let the server catch up behind it */
   if (MEM && (patch.hands || patch.st)) { const i = MEM.findIndex(m => m.id === ME); if (i >= 0) { MEM[i] = Object.assign({}, MEM[i], patch.hands ? {hands: patch.hands} : {}, patch.st ? {st: patch.st} : {}); try { render(); } catch(e) {} } }
   return DB.doc('fams/'+S.fam.code+'/m/'+ME).set(myMem).catch(() => toast('ما تم الحفظ، حاول مرة ثانية.'));
@@ -3330,7 +3322,7 @@ function watchFam() {
   const onFam = s => { if (s.exists && S.fam && S.fam.code === code) { FAM = s.data(); S.fam.kind = FAM.kind === 'friends' ? 'friends' : 'family'; saveGC(); healHead(); } render(); };
   if (typeof famRef.onSnapshot === 'function') unsubs.push(famRef.onSnapshot(onFam, () => {}));
   else { famRef.get().then(onFam).catch(() => {}); const iv = setInterval(() => famRef.get().then(onFam).catch(() => {}), 15000); unsubs.push(() => clearInterval(iv)); }
-  unsubs.push(DB.collection(base+'/m').onSnapshot(s => { clearTimeout(t); MEMRAW = {}; MEM = s.docs.map(d => { MEMRAW[d.id] = d.data(); return memFrom(d.id, d.data()); }); saveGC(); healHead(); const me = MEM.find(m => m.id === ME); if (me) seenMe = code; else if (seenMe === code && S.fam && S.fam.code === code) return kicked(code); if (me && (!myMem || myMemCached)) { myMem = stripId(me); myMemCached = false; } if (me && FAM && FAM.kind === 'friends' && S.plan?.type === 'friends' && me.plan !== 'friends') writeMe({plan: 'friends'}); else if (me && me.plan === 'friends' && S.plan?.type !== 'friends') writeMe({plan: null}); else if (me && ((me.phone || '') !== ((S.profile?.phoneOn && S.profile?.phone) || '') || (me.photo || '') !== (okPhoto(S.profile?.photo) ? S.profile.photo : '') || (me.av || '') !== (okEmo(S.profile?.av) ? S.profile.av : ''))) writeMe({}); render(); }, () => { if (seenMe === code && S.fam && S.fam.code === code) return kicked(code); if (MEM === null) MEM = []; render(); }));
+  unsubs.push(DB.collection(base+'/m').onSnapshot(s => { clearTimeout(t); MEMRAW = {}; MEM = s.docs.map(d => { MEMRAW[d.id] = d.data(); return memFrom(d.id, d.data()); }); saveGC(); healHead(); const me = MEM.find(m => m.id === ME); if (me) seenMe = code; else if (seenMe === code && S.fam && S.fam.code === code) return kicked(code); if (me && (!myMem || myMemCached)) { myMem = stripId(me); myMemCached = false; } if (me && (me.plan || (me.phone || '') !== ((S.profile?.phoneOn && S.profile?.phone) || '') || (me.photo || '') !== (okPhoto(S.profile?.photo) ? S.profile.photo : '') || (me.av || '') !== (okEmo(S.profile?.av) ? S.profile.av : ''))) writeMe({}); render(); }, () => { if (seenMe === code && S.fam && S.fam.code === code) return kicked(code); if (MEM === null) MEM = []; render(); }));
   unsubs.push(DB.collection(base+'/o').onSnapshot(s => { OUT = s.docs.map(d => Object.assign({id: d.id}, d.data())).sort((a,b) => a.when - b.when); saveGC(); logOuts(); outNotes(OUT); render(); }, () => { OUT = []; render(); }));
   unsubs.push(DB.collection(base+'/c').onSnapshot(s => { CHAT = s.docs.map(d => Object.assign({id: d.id}, d.data())).filter(m => m && m.text).sort((a,b) => (a.t||0) - (b.t||0)).slice(-300); chatNotes(CHAT); render(); if (chatO !== null) drawChat(); }, () => { CHAT = []; }));
   unsubs.push(DB.collection(base+'/u').onSnapshot(s => { RED = s.docs.map(d => Object.assign({id: d.id}, d.data())); saveGC(); render(); }, () => { RED = []; render(); }));
@@ -3344,11 +3336,11 @@ async function createFam2(name, full) {
   const code = mkCode(), kind = newKind;
   if (kind === 'family' && famGroup()) return toast('لكل شخص حساب عائلة واحد، وتقدر تضيف بيه كل العائلة.');
   try {
-    const doc = {name, kind, owner: ME, ok: {}, plan: null, t: Date.now()};
+    const doc = {name, kind, owner: ME, ok: {}, t: Date.now()};
     await DB.doc('fams/'+code).set(doc);
     if (full) S.profile.full = full;
     const g = {code, name, kind, owner: ME}; addGroup(g); S.fam = g; if (kind === 'friends') S.lastFr = code; showNew = false; FAM = doc; save(); watchFam(); FAM = doc;
-    await writeMe(kind === 'family' ? {full: S.profile.full || '', rel: ''} : (S.plan?.type === 'friends' ? {plan: 'friends'} : {}));
+    await writeMe(kind === 'family' ? {full: S.profile.full || '', rel: ''} : {});
     toast((kind === 'family' ? 'تم فتح حساب العائلة' : 'تم فتح الشلة')+'. رمز الدعوة: '+code); render();
   } catch(e) { toast('ما تم فتح الحساب، حاول مرة ثانية.'); }
 }
@@ -3380,7 +3372,7 @@ async function finishJoin(code, d, extra) {
   joinNote = '';
   const g = {code, name: String(d.name||'').slice(0,30) || 'العائلة', kind: d.kind === 'friends' ? 'friends' : 'family', owner: d.owner};
   addGroup(g); S.fam = g; S.mode = g.kind; if (g.kind === 'friends') S.lastFr = code; showNew = false; save(); watchFam();
-  await writeMe(g.kind === 'friends' && S.plan?.type === 'friends' ? Object.assign({plan: 'friends'}, extra) : extra);
+  await writeMe(extra);
   if (!d.ex) toast(S.fam.kind === 'friends' ? 'أهلاً بيك بـ'+S.fam.name+'.' : 'وصل طلبك. بعد موافقة چبير العائلة تتفعل لك العروض.'); render();
 }
 let jRel = 'ابن';
@@ -3448,7 +3440,6 @@ async function leaveFam() { buzz('warn');
   const gone = S.fam ? S.fam.code : null;
   if (gone) dropGC(gone);
   S.groups = (S.groups || []).filter(g => g.code !== gone);
-  if (S.plan?.type === 'friends' && !frGroups().length) S.plan = null;
   unsubs.forEach(u => { try { u(); } catch(e) {} }); unsubs = []; S.fam = null; FAM = MEM = OUT = RED = CHAT = null; myMem = null;
   syncActive(); save(); if (S.fam) watchFam(); render();
 }
@@ -3511,20 +3502,14 @@ function access() {
 }
 function usesLeft(vid) {
   const m = monthKey();
-  if (access().type === 'family') { const n = new Set((RED || []).filter(r => r.v === vid && r.m === m).map(r => r.o || r.id)).size; return PLANS.family.per - n; }
-  return PLANS.friends.per - S.used.filter(u => u.v === vid && u.m === m).length;
+  if (access().type === 'family') { const n = new Set((RED || []).filter(r => r.v === vid && r.m === m).map(r => r.o || r.id)).size; return USES.family - n; }
+  return USES.friends - S.used.filter(u => u.v === vid && u.m === m).length;
 }
 const savedMonth = () => {
   const m = monthKey();
   if (S.fam && FAM && FAM.kind !== 'friends' && RED) return RED.filter(r => r.m === m).reduce((a,r) => a + (r.s||0), 0);
   return S.used.filter(u => u.m === m).reduce((a,u) => a + u.s, 0);
 };
-let period = 'm';
-function cancelPlan(type) {
-  if (type === 'family' && FAM && FAM.owner === ME) writeFam({plan: null});
-  if (type === 'friends') { S.plan = null; save(); writeMe({plan: null}); }
-  toast('تم إلغاء الاشتراك.'); render();
-}
 
 /* ---------- Explore: outings open to anyone; joining makes a shilla named after the outing ---------- */
 const EXT = [['padel','بادل','🎾'],['football','طوبة','⚽'],['other','غيرها','✨'],['escape','Escape Room','🔐']];
@@ -3656,7 +3641,7 @@ $('exGo').onclick = async () => {
   if (why) { exBusy = false; return toast(EXWHY[why] || 'ما انتشرت، حاول مرة ثانية.'); }
   try {
     const code = mkCode(), id = newId(), oid = newId(), when = d.getTime();
-    const col = exCol(), fam = {name: title.slice(0, 30), kind: 'friends', owner: ME, ok: {}, plan: null, t: Date.now(), ex: id, exc: col, cap: exMaxN};
+    const col = exCol(), fam = {name: title.slice(0, 30), kind: 'friends', owner: ME, ok: {}, t: Date.now(), ex: id, exc: col, cap: exMaxN};
     await DB.doc('fams/'+code).set(fam);
     await finishJoin(code, fam, {});
     await DB.doc('fams/'+code+'/o/'+oid).set({place: title.slice(0, 40), venue: null, when, meet: {n: place}, by: ME, byName: S.profile?.name || '', t: Date.now(), note});
@@ -3969,7 +3954,6 @@ function drawGroup() {
     }
     h += '</div>';
   } else {
-    const subs = MEM.filter(m => m.plan === 'friends');
     h += '<div class="card"><div class="row"><h3 style="flex:1;margin:0">أفراد الشلة</h3></div>'+
       '<div class="mut" style="margin-top:6px">'+MEM.length+' من 15.</div>'+
       (FAM.ex ? approved() : MEM).map(m => memRow(m, m.id === FAM.owner ? 'چبير الشلة' : '', true)).join('')+'</div>';
@@ -3993,7 +3977,6 @@ function openNew(kind) {
   $('mNew').classList.add('on'); setTimeout(() => $('famName').focus(), 50);
 }
 function openCode() { $('famCode').value = ''; $('codeNote').textContent = ''; $('mCode').classList.add('on'); setTimeout(() => $('famCode').focus(), 50); }
-function renderPlans() { const pl = $('plans'); if (pl) pl.innerHTML = ''; }
 function renderMe() {
   const p = S.profile || {};
   $('bizDone').hidden = !S.biz; if (S.biz) $('bizDone').innerHTML = bizCardHtml({n: S.biz.n, a: S.biz.area, o: S.biz.offer, c: S.biz.c || bCat(S.biz.type), img: S.biz.img, id: S.biz.n})+'<div style="margin-top:8px">سجّلت '+esc(S.biz.n)+'. فريق ڤايبز يتواصل وياك قريباً.</div><button class="btn ghost w" style="margin-top:8px" data-act="biz">عدّل معلومات المحل وصورته</button>';
@@ -4006,7 +3989,6 @@ function renderMe() {
   drawPicks();
   [...$('fTheme').children].forEach(b => b.classList.toggle('on', b.dataset.th === (S.theme || 'auto')));
   [...$('fLang').children].forEach(b => b.classList.toggle('on', b.dataset.lang === (S.lang || 'ar')));
-  renderPlans();
 }
 function applyMode() {
   [...$('modeTabs').querySelectorAll('button')].forEach(b => { const on = b.dataset.m === (S.mode === 'friends' ? 'friends' : 'family'); b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
@@ -4285,9 +4267,7 @@ document.addEventListener('click', e => {
   if (t.dataset.dm) { $('mOutDet').classList.remove('on'); $('mGroup').classList.remove('on'); return openDM(t.dataset.dm); }
   if (t.dataset.callo) { $('mOutDet').classList.remove('on'); return openCallOuting(t.dataset.callo); }
   if (t.dataset.th && t.closest('#fTheme')) { S.theme = t.dataset.th; save(); render(); return; }
-  if (t.dataset.per) { period = t.dataset.per; renderPlans(); return; }
   if (t.dataset.m && t.closest('#modeTabs')) { if (S.mode !== t.dataset.m) { S.mode = t.dataset.m; showNew = false; save(); const mn = document.querySelector('main'); mn.classList.remove('swap'); void mn.offsetWidth; mn.classList.add('swap'); if (view === 'explore') { EX = null; applyMode(); renderHome(); renderExplore(); } else if (view !== 'home' && view !== 'mine') show('home'); else render(); window.scrollTo(0,0); } return; }
-  if (t.dataset.cancel) { if (t.dataset.sure) cancelPlan(t.dataset.cancel); else { t.dataset.sure = 1; t.textContent = 'للتأكيد اضغط مرة ثانية'; } return; }
   if (t.dataset.del) { if (t.dataset.sure) delOuting(t.dataset.del); else { t.dataset.sure = 1; t.textContent = 'للتأكيد اضغط مرة ثانية'; } return; }
   const a = t.dataset.act;
   if (a === 'goFam') show('home');
@@ -4365,7 +4345,6 @@ document.addEventListener('click', e => {
   else if (a === 'share') { (watchId !== null || sharing(myMem)) ? stopShare() : startShare(t.dataset.o); }
   else if (a === 'locOnce') sendLocOnce(t.dataset.o);
   else if (a === 'redeem') openRedeem();
-  else if (a === 'toPlans') { $('mVenue').classList.remove('on'); show('me'); setTimeout(() => { const p = $('plans'); if (p && p.scrollIntoView) p.scrollIntoView({block: 'start'}); }, 400); }
   else if (a === 'suggest') { $('mVenue').classList.remove('on'); openNewOut(curV?.id); }
   else if (a === 'close') $('mVenue').classList.remove('on');
 });
@@ -5384,7 +5363,6 @@ const EN = {
 'كل واحد يرفع إيده':'Everyone raises a hand',
 'تعرفون منو جاي، ووين تلتقون.':'See who is coming, and where you meet.',
 'وفّروا بالمكان':'Save at the place',
-'عروض "واحد والثاني علينا" بكود QR، بالاشتراك.':'Buy-one-get-one deals with a QR code, free.',
 'يلا نبدأ':'Let\'s start',
 'عرّفنا بنفسك':'Tell us about you',
 'شلون تحب تبدأ؟':'How do you want to start?',
@@ -5423,16 +5401,12 @@ const EN = {
 '✓ المرة الجاية':'✓ Next time',
 'رافع إيدك · ':'You are coming · ',
 'عرض المكان: ':'Offer here: ',
-' · بالاشتراك':'',
 'نلتقي: ':'Meet at: ',
 'كود الخصم QR':'Discount QR code',
 'رمز الدعوة':'Invite code',
 'أفراد العائلة':'Fam members',
 'أفراد الشلة':'Squad members',
 'الإعدادات':'Settings',
-'مجاني · العروض تنفتح بالاشتراك':'All deals are free',
-'باقة العائلة شغالة · العروض مفتوحة إلك':'Family plan active · offers open to you',
-'باقة الشلة شغالة · العروض مفتوحة إلك':'Friends plan active · offers open to you',
 'خليناها للمرة الجاية. تلگاها بماي ڤايبز إذا غيّرت رأيك.':'Saved for next time. You can find it in My Vibez if you change your mind.',
 'الطلعة تحلى بجماعتك. دزلهم الرمز ':'Outings are better together. Send them the code ',
 ' أو الرابط.':' or the link.',
@@ -5446,9 +5420,6 @@ const EN = {
 'صباح الخير':'Good morning',
 'مساء الخير':'Good evening',
 'طلعاتكم أحلى، وبأسعار أخف.':'Better outings, lighter prices.',
-'مجاني · العروض بالاشتراك':'All deals are free',
-'باقة العائلة شغالة':'Family plan active',
-'باقة الشلة شغالة':'Friends plan active',
 'عروض مكان طلعتكم':'Offers at your outing spot',
 'كل العروض':'All offers',
 'لحد 500 م':'within 500 m',
@@ -5509,10 +5480,7 @@ const EN = {
 'موقعك خاص. يظهر لمجموعتك فقط إذا إنت فعّلته، ويتوقف تلقائياً بعد 3 ساعات.':'Your location is private. Only your group sees it if you turn it on, and it stops by itself after 3 hours.',
 'شهري':'Monthly',
 'سنوي':'Yearly',
-'باقة العائلة':'Family plan',
-'باقة الشلة':'Friends plan',
 'فعّلها تجريبياً بدون دفع':'Try it free (demo)',
-'إلغاء الاشتراك':'Cancel plan',
 'دينار بالشهر':'IQD / month',
 'دينار بالسنة':'IQD / year',
 'دينار بالشهر للشخص':'IQD / month per person',
@@ -5548,9 +5516,6 @@ const EN = {
 'شلة':'Squad',
 'الشلل':'Squads',
 '+ شلة جديدة':'+ New squad',
-'أفراد باقة العائلة':'Family plan members',
-'الباقة شغالة':'Plan active',
-'بدون باقة':'No plan',
 'معتمد':'Approved',
 'موافقة':'Approve',
 'رفض':'Decline',
@@ -5596,7 +5561,6 @@ const EN = {
 'اختار واجهتك':'Choose',
 'أضف صورتك':'Add your photo',
 'رقمك يظهر فقط لأفراد مجموعاتك، وتگدر تخفيه من حسابي.':'Only your groups see your number, and you can hide it in Account.',
-'التطبيق والطلعات مجانية. وعروض "واحد والثاني علينا" بالمطاعم والألعاب والسينما والمسابح بالاشتراك.':'The app, outings and buy-one-get-one deals are all free.',
 'طلعاتكم أحلى، والعروض بنص السعر':'Better outings, offers at half price',
 'دردشة':'Chat',
 'اكتب رسالة…':'Write a message…',
@@ -6007,7 +5971,6 @@ const EN = {
 'الدورة':'Dora',
 'وحواليه':'and nearby',
 'ما گدرنا نضيفك. هذي نسخة تجريبية، وحتى تنضم لازم صاحب التطبيق يضيفك كمحرّر (Editor) من زر Share بصفحة التطبيق.':'Couldn\'t add you. This is a demo, so the app owner has to add you as an Editor from the Share button.',
-'تم إلغاء الاشتراك.':'Plan canceled.',
 'اللغة، المظهر، الإشعارات والخصوصية':'Language, look, notifications and privacy',
 'اللغة والمظهر':'Language & look',
 'تفعيل الإشعارات':'Turn on notifications',
@@ -6126,7 +6089,8 @@ function applyLang() {
 /* ---------- boot ---------- */
 function start(data) {
   if (data && data.S) S = Object.assign(blank(), data.S);
-  if (S.v < 2) { S.v = 2; S.plan = S.plan || null; }
+  if (S.v < 2) S.v = 2;
+  delete S.plan;
   if (S.v < 3 && S.fam) S.mode = S.fam.kind === 'friends' ? 'friends' : 'family';
   if (!Array.isArray(S.groups)) S.groups = [];
   if (S.fam && !S.groups.some(g => g.code === S.fam.code)) S.groups.push(S.fam);

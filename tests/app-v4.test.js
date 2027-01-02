@@ -51,7 +51,7 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   nav(H, 'offers'); ok(H.d.querySelectorAll('#offList .lock').length === 0 && !H.d.getElementById('planPill'), 'offers are free for members, nothing locked');
   venue(H, 'v1'); ok(!qs(H, '#venueSheet [data-act="toPlans"]') && !!qs(H, '#venueSheet [data-act="redeem"]'), 'anyone can use an offer, no subscribe button');
   click(H.w, qs(H, '#venueSheet [data-act="close"]'));
-  nav(H, 'me'); ok(!qs(H, '[data-plan]') && T(H, 'plans') === '', 'no member plans in the account page');
+  nav(H, 'me'); ok(!qs(H, '[data-plan]') && !H.d.getElementById('plans') && !/باقة|اشتراك/.test(T(H, 'v-me')), 'no plans anywhere in the account page');
   // create family: name only, no three-part name
   nav(H, 'fam'); ok(!H.d.getElementById('famFull') && !H.d.getElementById('jFull'), 'no three-part name anywhere');
   H.d.getElementById('famName').value = 'عائلة أبو علي'; click(H.w, qs(H, '[data-act="mkFam"]')); await sleep(300);
@@ -181,7 +181,7 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   await join(H, f2); ok(/حساب عائلة واحد/.test(T(H, 'toast')), 'cannot join a second family');
   click(H.w, qs(H, '#modeTabs button[data-m="family"]')); await sleep(200);
   nav(H, 'fam'); await sleep(50); ok(/عائلة أبو علي/.test(T(H, 'famBody')), 'back to the family card');
-  ok(!/المجاني</.test(H.d.getElementById('plans').innerHTML) && !/ينشارك|شللك|طلوع|ترفع إيدها|التجمع/.test(H.d.body.textContent + A.d.body.textContent), 'free card removed and old wording gone');
+  ok(!/باقة|بالاشتراك/.test(H.d.body.textContent) && !/ينشارك|شللك|طلوع|ترفع إيدها|التجمع/.test(H.d.body.textContent + A.d.body.textContent), 'free card removed and old wording gone');
   ok(!/\((ماروني|أخضر)\)/.test(H.d.body.innerHTML) && !/العيلة/.test(H.d.body.innerHTML + A.d.body.innerHTML), 'no color notes or العيلة in UI');
   // floating shapes and dark mode
   ok(A.d.querySelectorAll('#floaters span').length === 8 && H.d.querySelectorAll('#floaters span').length === 5, 'floating shapes: 8 for shilla, 5 for family');
