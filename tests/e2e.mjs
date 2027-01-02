@@ -215,7 +215,7 @@ ok(/no-cache/.test(hr.headers.get('cache-control') || ''), 'the page is always c
   const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://vibez.pages.dev/', virtualConsole: vc,
     beforeParse(w) { for (const k in saved) w.localStorage.setItem(k, saved[k]); w.fetch = () => new Promise(() => {}); w.scrollTo = () => {}; } });
   const fb = dom.window.document.getElementById('famBody').textContent, top = dom.window.document.getElementById('homeTop').textContent;
-  ok(/شواية/.test(fb) && !/جاري التحميل/.test(fb) && /عائلة أبو علي/.test(top) && dom.window.document.querySelectorAll('#homeTop .stack .av').length >= 1, 'refresh with the server not answered yet: cards and faces show at once, nothing blank');
+  ok(/شواية/.test(fb) && !/جاري التحميل/.test(fb) && /عائلة أبو علي/.test(top) && !dom.window.document.querySelector('#homeTop .stack'), 'refresh with the server not answered yet: cards show at once, nothing blank, no faces on the greeting');
   dom.window.close();
 }
 // Explore: an outing open to anyone; joining asks its چبير, who accepts up to the number set

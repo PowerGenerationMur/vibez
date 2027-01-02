@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="fde4527c79ac";</script>
+<script>window.VZ_VERSION="a14630865af0";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -775,6 +775,28 @@ nav button.bump svg.ci{animation:cpop .6s cubic-bezier(.3,1.6,.5,1)}
 #mCall .gcpick button.on{border-color:var(--red)}#mCall .gcpick .av{width:36px;height:36px;font-size:16px}
 #mCall .gcpick span{flex:1;font-weight:600}#mCall .gcpick i{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:var(--card);border:1.5px solid var(--edge);font-style:normal;color:var(--red);font-weight:700}
 #mCall .gcpick button.on i{background:var(--red);color:#fff;border-color:var(--red)}
+
+.gbar .ib{flex:none}
+.gbar .gppl .cnt{background:var(--card);color:var(--ink);border:1.5px solid var(--edge)}
+
+.gbar .ib svg.hi{width:27px;height:27px;overflow:visible}
+.gbar .ib{width:44px;height:44px;border-radius:15px}
+.gbar .hadd .ha{transform-origin:12px 12px;transform-box:view-box;animation:hadd 3.2s ease-in-out infinite}
+@keyframes hadd{0%,70%,100%{transform:none}78%{transform:rotate(90deg) scale(1.15)}88%{transform:rotate(90deg) scale(.95)}}
+.gbar .hppl .hp1,.gbar .hppl .hp2{transform-box:view-box;animation:hppl 2.8s ease-in-out infinite}
+.gbar .hppl .hp1{transform-origin:8px 21px}.gbar .hppl .hp2{transform-origin:17.6px 21px;animation-delay:.35s}
+@keyframes hppl{0%,60%,100%{transform:none}70%{transform:translateY(-2px) scaleY(1.05)}80%{transform:translateY(0) scaleY(.95)}}
+.gbar .hchat .hd{animation:hdot 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.gbar .hchat .d2{animation-delay:.18s}.gbar .hchat .d3{animation-delay:.36s}
+@keyframes hdot{0%,60%,100%{transform:none;opacity:.55}30%{transform:translateY(-1.6px);opacity:1}}
+.gbar .hph .hr{transform-origin:12px 12px;transform-box:view-box;animation:hring 3.4s ease-in-out infinite}
+.gbar .hph .hw{animation:hwave 3.4s ease-in-out infinite}
+.gbar .gcallb.live{background:var(--soft);color:inherit;border-color:var(--edge)}
+.gbar .gcallb.live .hr{animation-duration:1s}.gbar .gcallb.live .hw{animation-duration:1s}
+@keyframes hring{0%,62%,100%{transform:none}66%{transform:rotate(-14deg)}70%{transform:rotate(12deg)}74%{transform:rotate(-10deg)}78%{transform:rotate(8deg)}82%{transform:rotate(0)}}
+@keyframes hwave{0%,60%,100%{opacity:0}66%,82%{opacity:1}}
+.gbar .ib:active svg.hi{transform:scale(.86)}
+@media (prefers-reduced-motion:reduce){.gbar svg.hi *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -3533,9 +3555,10 @@ function renderHome() {
   if (!S.fam) { t.innerHTML = '<div class="hello">'+esc(hi)+'</div>'+(fr && (S.groups || []).length ? pick+'<b>'+(en ? 'Pick a group' : 'اختار مجموعة')+'</b><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' : ''); return; }
   const ms = (MEM || []), shown = ms.slice(0, 4), n = dmUnread();
   t.innerHTML = '<div class="gbar"><div class="gt"><small>'+esc(hi)+'</small>'+(fr ? pick : '')+'<b'+(String(S.fam.name).length > 16 ? ' class="lg"' : '')+'>'+esc(S.fam.name)+'</b>'+(fr ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' : '')+'</div>'+
-    '<button class="stack" data-act="group" aria-label="'+(isFamily() ? 'أفراد العائلة' : 'أفراد الشلة')+'">'+shown.map(m => avatar(m, true)).join('')+(ms.length > 4 ? '<span class="more">+'+(ms.length - 4)+'</span>' : '')+'<span class="more add">+</span></button>'+
-    '<button class="ib gchat" data-act="dms" aria-label="محادثاتك">'+chatSvg+(n ? '<span class="unread">'+n+'</span>' : '')+'</button>'+
-    (ms.length > 1 ? '<button class="ib gcallb'+(gcLive() ? ' live' : '')+'" data-act="grpCall" aria-label="'+(isFamily() ? 'مكالمة ويا العائلة كلها' : 'مكالمة ويا الشلة كلها')+'">'+PHONE_SVG+'</button>' : '')+
+    '<button class="ib gadd" data-act="grpAdd" aria-label="'+(isFamily() ? 'أضف أحد للعائلة' : 'أضف أحد للشلة')+'"><svg class="hi hadd" viewBox="0 0 24 24" aria-hidden="true"><g class="ha"><circle cx="12" cy="12" r="9" fill="#FF8A7A" stroke="var(--ink)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 7.6v8.8M7.6 12h8.8" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><path d="M7 8.6a6 6 0 0 1 2.4-2.6" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.3" stroke-linecap="round"/></g></svg></button>'+
+    '<button class="ib gppl" data-act="group" aria-label="'+(isFamily() ? 'أفراد العائلة' : 'أفراد الشلة')+'"><svg class="hi hppl" viewBox="0 0 24 24" aria-hidden="true"><g class="hp2"><path d="M12.6 20.6c.5-3.2 2.5-5 5-5s4.5 1.8 5 5z" fill="#7FD6E8" stroke="var(--ink)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><circle cx="17.6" cy="10.6" r="3" fill="#FFD6B0" stroke="var(--ink)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></g><g class="hp1"><path d="M1.6 21c.6-4 3.2-6.2 6.6-6.2s6 2.2 6.6 6.2z" fill="#B9A4FF" stroke="var(--ink)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><circle cx="8.2" cy="8.8" r="3.8" fill="#FFD6B0" stroke="var(--ink)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></g></svg><span class="unread cnt">'+ms.length+'</span></button>'+
+    '<button class="ib gchat" data-act="dms" aria-label="محادثاتك">'+HCHAT+(n ? '<span class="unread">'+n+'</span>' : '')+'</button>'+
+    (ms.length > 1 ? '<button class="ib gcallb'+(gcLive() ? ' live' : '')+'" data-act="grpCall" aria-label="'+(isFamily() ? 'مكالمة ويا العائلة كلها' : 'مكالمة ويا الشلة كلها')+'">'+HPHONE+'</button>' : '')+
     '</div>';
 }
 function renderOffers() {
@@ -4065,6 +4088,7 @@ document.addEventListener('click', e => {
   else if (a === 'edmClose') { $('mEdm').classList.remove('on'); edmId = null; }
   else if (a === 'famSwitch') openSwitch();
   else if (a === 'grpCall') grpCall();
+  else if (a === 'grpAdd') { openGroup(); setTimeout(() => { const c = $('addNumCard'); if (c) { if (c.scrollIntoView) c.scrollIntoView({block: 'center', behavior: 'smooth'}); const i = c.querySelector('input'); if (i) try { i.focus({preventScroll: true}); } catch (e) {} } }, 300); }
   else if (a === 'gcAns') gcAns();
   else if (a === 'gcNo') gcNo();
   else if (a === 'gcJoinLive') { const cid = gcActive(); if (cid) gcJoin(cid, {}); else $('mCall').classList.remove('on'); }
@@ -4660,6 +4684,7 @@ async function endCall(tell) {
 
 /* ---------- group voice call for the whole family or shilla (WebRTC, each person linked to each other person) ---------- */
 const rtcOk = () => !!(window.RTCPeerConnection && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+const HCHAT = '<svg class="hi hchat" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6c5 0 9 3.3 9 7.6s-4 7.6-9 7.6c-1 0-2-.1-2.9-.4L4.4 20.4l1.2-3.8C4 15.2 3 13.3 3 11.2 3 6.9 7 3.6 12 3.6z" fill="#FFC857" stroke="var(--ink)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><circle class="hd d1" cx="8.4" cy="11.2" r="1.3" fill="var(--ink)"/><circle class="hd d2" cx="12" cy="11.2" r="1.3" fill="var(--ink)"/><circle class="hd d3" cx="15.6" cy="11.2" r="1.3" fill="var(--ink)"/></svg>', HPHONE = '<svg class="hi hph" viewBox="0 0 24 24" aria-hidden="true"><g class="hr"><path d="M5.2 3.4h3.6l1.9 4.8-2.4 1.5a10.6 10.6 0 0 0 5.9 5.9l1.5-2.4 4.8 1.9v3.6a2 2 0 0 1-2 2A16.6 16.6 0 0 1 3.2 5.4a2 2 0 0 1 2-2z" fill="#5ED39A" stroke="var(--ink)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><path d="M15 3.6a5.6 5.6 0 0 1 5.4 5.4M14.6 6.6a2.6 2.6 0 0 1 2.8 2.8" fill="none" stroke="var(--ink)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" class="hw"/></g></svg>';
 const PHONE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
 let GC = null, GCDOCS = [], gcUnsub = null, gcCode = '', gcDone = {}, gcRingX = null, gcPick = null;
 const rid = () => Math.random().toString(36).slice(2, 10);
@@ -4905,7 +4930,7 @@ function renderContacts() {
   const b = $('contacts'); if (!b) return; if (!S.fam) { b.innerHTML = ''; return; }
   const cs = S.contacts || [];
   const pick = 'contacts' in navigator && navigator.contacts && typeof navigator.contacts.select === 'function';
-  let h = '<div class="card"><div class="row"><h3 style="flex:1;margin:0">أضف أحد بالرقم</h3>'+(pick ? '<button class="chip" data-act="pickContacts">من موبايلك</button>' : '')+'</div>';
+  let h = '<div class="card" id="addNumCard"><div class="row"><h3 style="flex:1;margin:0">أضف أحد بالرقم</h3>'+(pick ? '<button class="chip" data-act="pickContacts">من موبايلك</button>' : '')+'</div>';
   h += cs.map((c, i) => { const added = S.fam && c.g && c.g[S.fam.code];
     return '<div class="ct" data-swr="delc:'+i+'" data-swrt="شيل">'+'<div class="av sm" style="background:'+esc(COLORS[i % COLORS.length])+'">'+esc(String(c.n || '؟').charAt(0))+'</div><div class="n"><b class="copyable">'+esc(c.n)+'</b><small class="copyable">'+esc(c.p)+'</small></div>'+
       (added ? '<a class="btn ghost" style="min-height:44px;padding:0 12px;display:grid;place-items:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/'+intl(c.p)+'?text='+encodeURIComponent(invText())+'">أرسلها واتساب</a>' : '<button class="btn palm" style="min-height:44px;padding:0 14px" data-addc="'+i+'">أضف</button>')+
