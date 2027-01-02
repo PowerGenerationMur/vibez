@@ -37,7 +37,7 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
   const N = await open('v3user'); errs.push(N.errors);
   const onb = N.d.getElementById('mOnb');
   ok(onb.classList.contains('on') && !onb.classList.contains('step2') && /رتّبوا طلعاتكم سوا/.test(onb.textContent), 'first screen explains the purpose in one line');
-  ok(N.d.querySelectorAll('#mOnb .intro > div').length === 4 && /اكتشف/.test(N.d.querySelector('#mOnb .intro').textContent), 'four simple steps: suggest, raise hand, save, explore');
+  ok(N.d.querySelectorAll('#mOnb .intro > div').length === 4 && /گشتات/.test(N.d.querySelector('#mOnb .intro').textContent), 'four simple steps: suggest, raise hand, save, explore');
   click(N.w, qs(N, '[data-act="onbNext"]')); ok(onb.classList.contains('step2'), 'next goes to the short profile');
   N.d.getElementById('oName').value = 'مرتضى'; click(N.w, N.d.getElementById('onbGo')); await sleep(300);
   ok(N.d.getElementById('mStart').classList.contains('on'), 'one start choice after profile');
@@ -100,7 +100,7 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
   // chat entry: one on home
   ok(![...N.d.querySelectorAll('#v-home [data-chat]')].some(b => !b.closest('.next')) && !!qs(N, '#homeTop [data-act="dms"]') && !qs(N, '#v-home #contacts') && !qs(N, '#v-home #people') && !!qs(N, '#homeTop .stack[data-act="group"] .add'), 'home: private chats icon, no people or contacts cards, faces open the members page with a +');
   click(N.w, qs(N, '#famBody [data-act="newOut"]')); ok(N.d.querySelectorAll('#oHr option').length === 12 && !!qs(N, '#oAP [data-ap="pm"].on') && N.d.getElementById('oTime').value === '19:00', 'outing time picker is 12-hour (7 PM)'); click(N.w, qs(N, '#oAP [data-ap="am"]')); ok(N.d.getElementById('oTime').value === '07:00', 'AM switch works'); N.d.getElementById('mOut').classList.remove('on');
-  ok([...N.d.querySelectorAll('.modal')].filter(m => m.id !== 'mOnb' && m.id !== 'mAsk' && m.id !== 'mOutDet' && m.id !== 'mGroup' && m.id !== 'mVenue' && m.id !== 'mEdm').every(m => m.querySelector('.sbar .sback')), 'every sheet has a back button at the top');
+  ok([...N.d.querySelectorAll('.modal')].filter(m => m.id !== 'mOnb' && m.id !== 'mCall' && m.id !== 'mAsk' && m.id !== 'mOutDet' && m.id !== 'mGroup' && m.id !== 'mVenue' && m.id !== 'mEdm').every(m => m.querySelector('.sbar .sback')), 'every sheet has a back button at the top');
   // offers page shows plan state
   nav(N, 'offers'); ok(!N.d.getElementById('planPill'), 'no free-offers line on offers');
   // account order: profile, plans, settings

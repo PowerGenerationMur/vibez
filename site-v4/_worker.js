@@ -55,7 +55,7 @@ async function canWrite(db, s, uid, data, del) {
     const f = await row(db, 'fams/' + data.code);
     return !!f && f.owner === uid && f.kind === 'friends' && f.ex === b && (f.exc || 'ex') === a;
   }
-  if (a === 'dm') { if (!inPair(b, uid)) return false; if (s.length === 2) return !del; if (s.length === 4 && c === 'c') return msgOk(await row(db, s.join('/')), data, uid, del); return false; }
+  if (a === 'dm') { if (!inPair(b, uid)) return false; if (s.length === 2) return !del; if (s.length === 4 && c === 'c') return msgOk(await row(db, s.join('/')), data, uid, del); if (s.length === 4 && c === 'k') return d === uid && (del || (!!data && typeof data.st === 'string' && typeof data.cid === 'string' && JSON.stringify(data).length < 24000)); return false; }
   if (a !== 'fams') return false;
   const fam = await row(db, `fams/${b}`);
   if (s.length === 2) {
@@ -182,8 +182,81 @@ async function pendingCount(db, uid) {
   for (const x of rs) { const code = x.path.split('/')[1], f = await row(db, 'fams/' + code); if (f && f.ex && !okOf(f, uid)) n++; }
   return n;
 }
+
+/* ---------- web push: free phone notifications for messages, new outings and calls ---------- */
+const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const ub64 = x => { let t = String(x).replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; return Uint8Array.from(atob(t), c => c.charCodeAt(0)); };
+const te = x => new TextEncoder().encode(x);
+const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
+const PUSH_HOSTS = /^(fcm\.googleapis\.com|android\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.push\.apple\.com|[a-z0-9.-]+\.notify\.windows\.com)$/;
+let pushTables = false, vapidC = null;
+async function pushInit(db) { if (pushTables) return; await db.batch([db.prepare('CREATE TABLE IF NOT EXISTS sys (k TEXT PRIMARY KEY, v TEXT NOT NULL)'),
+  db.prepare('CREATE TABLE IF NOT EXISTS push (ep TEXT PRIMARY KEY, uid TEXT NOT NULL, k TEXT NOT NULL, a TEXT NOT NULL, t INTEGER NOT NULL)')]); pushTables = true; }
+async function vapid(db) {
+  if (vapidC) return vapidC; await pushInit(db);
+  let r = await db.prepare("SELECT v FROM sys WHERE k = 'vapid'").first();
+  if (!r) { const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    const jwk = await crypto.subtle.exportKey('jwk', kp.privateKey), pub = b64u(await crypto.subtle.exportKey('raw', kp.publicKey));
+    await db.prepare("INSERT OR IGNORE INTO sys (k, v) VALUES ('vapid', ?)").bind(JSON.stringify({ jwk, pub })).run();
+    r = await db.prepare("SELECT v FROM sys WHERE k = 'vapid'").first(); }
+  const v = JSON.parse(r.v); v.key = await crypto.subtle.importKey('jwk', v.jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']); return (vapidC = v);
+}
+async function hkdf(salt, ikm, info, len) { const k = await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']); return new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, k, len * 8)); }
+async function pushBody(sub, text) { /* RFC 8291 aes128gcm */
+  const ua = ub64(sub.k), auth = ub64(sub.a), kp = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const as = new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey)), uk = await crypto.subtle.importKey('raw', ua, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: uk }, kp.privateKey, 256));
+  const ikm = await hkdf(auth, shared, cat(te('WebPush: info\0'), ua, as), 32), salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await crypto.subtle.importKey('raw', await hkdf(salt, ikm, te('Content-Encoding: aes128gcm\0'), 16), 'AES-GCM', false, ['encrypt']);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: await hkdf(salt, ikm, te('Content-Encoding: nonce\0'), 12) }, cek, cat(te(text), new Uint8Array([2]))));
+  const hd = new Uint8Array(21); hd.set(salt, 0); new DataView(hd.buffer).setUint32(16, 4096); hd[20] = 65; return cat(hd, as, ct);
+}
+async function vjwt(v, aud) { const h = b64u(te(JSON.stringify({ typ: 'JWT', alg: 'ES256' }))), c = b64u(te(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: 'https://vibez-2ru.pages.dev' })));
+  return h + '.' + c + '.' + b64u(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, v.key, te(h + '.' + c))); }
+async function pushTo(db, env, uids, msg) {
+  uids = [...new Set(uids)].filter(Boolean).slice(0, 40); if (!uids.length) return 0; await pushInit(db);
+  const rs = (await db.prepare(`SELECT ep, k, a FROM push WHERE uid IN (${uids.map(() => '?').join(',')})`).bind(...uids).all()).results || []; if (!rs.length) return 0;
+  const v = await vapid(db), text = JSON.stringify(msg), send = env.PUSH_FETCH || fetch; let n = 0;
+  await Promise.all(rs.map(async x => { try {
+    const r = await send(x.ep, { method: 'POST', headers: { 'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream', ttl: msg.call ? '45' : '86400', urgency: 'high', authorization: 'vapid t=' + (await vjwt(v, new URL(x.ep).origin)) + ', k=' + v.pub }, body: await pushBody(x, text) });
+    if (r.status === 404 || r.status === 410) await db.prepare('DELETE FROM push WHERE ep = ?').bind(x.ep).run(); else if (r.ok) n++; } catch (e) {} }));
+  return n;
+}
+async function pushApi(req, db, uid, what) {
+  if (what === 'key') return json({ key: (await vapid(db)).pub });
+  if (req.method !== 'POST') return no('method', 405);
+  let d = {}; try { d = await req.json(); } catch {}
+  let ep; try { ep = new URL(String(d.endpoint || '')); } catch { return no('bad endpoint', 400); }
+  if (ep.protocol !== 'https:' || !PUSH_HOSTS.test(ep.hostname) || ep.href.length > 800) return no('bad endpoint', 400);
+  await pushInit(db);
+  if (what === 'off') { await db.prepare('DELETE FROM push WHERE ep = ? AND uid = ?').bind(ep.href, uid).run(); return json({ ok: true }); }
+  if (what !== 'sub') return no('not found', 404);
+  const k = String((d.keys || {}).p256dh || ''), a = String((d.keys || {}).auth || '');
+  if (!/^[A-Za-z0-9_-]{80,100}$/.test(k) || !/^[A-Za-z0-9_-]{16,32}$/.test(a)) return no('bad keys', 400);
+  await db.prepare('INSERT INTO push (ep, uid, k, a, t) VALUES (?, ?, ?, ?, ?) ON CONFLICT(ep) DO UPDATE SET uid = excluded.uid, k = excluded.k, a = excluded.a, t = excluded.t').bind(ep.href, uid, k, a, Date.now()).run();
+  await db.prepare('DELETE FROM push WHERE uid = ? AND ep NOT IN (SELECT ep FROM push WHERE uid = ? ORDER BY t DESC LIMIT 5)').bind(uid, uid).run();
+  return json({ ok: true });
+}
+/* who hears about a write: the other person in a private chat, the group for group chat and new outings, the one being called */
+async function pushFor(db, env, s, data, prev, uid) {
+  const short = x => String(x || '').slice(0, 120);
+  if (s[0] === 'dm' && s.length === 4 && s[2] === 'c' && !prev) { const other = s[1].split('_').find(x => x !== uid);
+    return pushTo(db, env, [other], { t: short(data.name) || 'ڤايبز', b: short(data.text), g: 'dm-' + s[1], u: '/' }); }
+  if (s[0] === 'dm' && s.length === 2 && data.ring && data.ring.by === uid && data.ring.st === 'ring' && (!prev || !prev.ring || prev.ring.cid !== data.ring.cid)) {
+    const other = s[1].split('_').find(x => x !== uid);
+    return pushTo(db, env, [other], { t: '📞 ' + (short(data.ring.name) || 'ڤايبز'), b: 'يتصل بيك بڤايبز', g: 'call-' + s[1], u: '/', call: s[1] }); }
+  if (s[0] === 'fams' && s.length === 4 && (s[2] === 'c' || s[2] === 'o') && !prev) {
+    const fam = await row(db, 'fams/' + s[1]); if (!fam) return 0;
+    const rs = (await db.prepare('SELECT path FROM docs WHERE parent = ?').bind('fams/' + s[1] + '/m').all()).results || [];
+    const ids = rs.map(x => x.path.split('/').pop()).filter(id => id !== uid && (!fam.ex || okOf(fam, id)));
+    const gname = short(fam.name) || 'ڤايبز';
+    if (s[2] === 'c') return pushTo(db, env, ids, { t: gname, b: (short(data.name) ? short(data.name) + ': ' : '') + short(data.text), g: 'fam-' + s[1], u: '/' });
+    return pushTo(db, env, ids, { t: gname, b: 'طلعة جديدة: ' + short(data.place), g: 'out-' + s[1], u: '/' });
+  }
+  return 0;
+}
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (!url.pathname.startsWith('/api/')) {
       const r = await env.ASSETS.fetch(req), p = url.pathname;
@@ -198,6 +271,7 @@ export default {
     if (url.pathname === '/api/me') return json({ id: uid });
     if (url.pathname === '/api/excheck' && req.method === 'POST') { let d = {}; try { d = await req.json(); } catch {} const why = await exGate(db, env, uid, d || {}); return why ? json({ error: why }, 429) : json({ ok: true }); }
     if (url.pathname.startsWith('/api/otp/')) return otp(req, env, db, uid, url.pathname.slice(9));
+    if (url.pathname.startsWith('/api/push/')) return pushApi(req, db, uid, url.pathname.slice(10));
     if (url.pathname === '/api/doc') {
       const s = parts(url.searchParams.get('p')); if (!s || s.length % 2) return no('bad path', 400);
       const path = s.join('/');
@@ -215,9 +289,10 @@ export default {
         if (isMsg(s)) { const cur = await row(db, path); if (cur) { data.st = cur.st; data.t = cur.t; data.name = cur.name; data.color = cur.color; data.ed = Date.now(); } else { data.st = Date.now(); delete data.ed; } }
         if (s[0] === 'fams' && s[2] === 'm' && s[3] === uid) { const cur = await row(db, path); delete data.own; if (cur && cur.nick) data.nick = cur.nick; else delete data.nick; if (cur && cur.relH) { data.rel = cur.rel; data.relH = true; } else delete data.relH; }
         if (s[0] === 'fams' && s[2] === 'm' && s[3] === uid && data.phoneV) { if (!data.phone || (await verifiedPhone(db, uid)) !== String(data.phone).replace(/[^0-9]/g, '').replace(/^9647/, '07')) { data.phoneV = false; } }
-        const wasNew = (s[0] === 'ex' || s[0] === 'exf') && s.length === 2 && !(await row(db, path));
+        const prev = await row(db, path), wasNew = (s[0] === 'ex' || s[0] === 'exf') && s.length === 2 && !prev;
         await db.prepare('INSERT INTO docs (path, parent, data, t) VALUES (?, ?, ?, ?) ON CONFLICT(path) DO UPDATE SET data = excluded.data, t = excluded.t').bind(path, parentOf(s), JSON.stringify(data), Date.now()).run();
         if (wasNew) { await exInit(db); await db.prepare("INSERT INTO exlog (uid, t, kind) VALUES (?, ?, 'new')").bind(uid, Date.now()).run(); }
+        const pj = pushFor(db, env, s, data, prev, uid).catch(() => 0); if (ctx && ctx.waitUntil) ctx.waitUntil(pj); else await pj;
         return json({ ok: true });
       }
       if (req.method === 'DELETE') {
