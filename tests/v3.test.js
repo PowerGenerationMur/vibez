@@ -111,7 +111,8 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
   ok(!!qs(N, '#famBody [data-act="mkNew"]') && /افتح شلتك/.test(RAW(N, 'famBody')), 'friends tab without a group: clear start card');
   click(N.w, qs(N, '#famBody [data-act="mkNew"]')); ok(/شلة/.test(T(N, 'newT')), 'shilla sheet opens');
   N.d.getElementById('famName').value = 'شلة الجمعة'; click(N.w, qs(N, '[data-act="mkFam"]')); await sleep(400);
-  ok(/شلة الجمعة/.test(T(N, 'homeTop')) && N.w.getComputedStyle(N.d.getElementById('famSw')).display !== 'none', 'shilla made, switcher chip shows in friends mode');
+  ok(/شلة الجمعة/.test(T(N, 'homeTop')) && !!N.d.querySelector('#homeTop .gpick[data-act="famSwitch"]') && N.w.getComputedStyle(N.d.getElementById('famSw')).display === 'none', 'shilla made, group picker sits under the greeting, not in the header');
+  click(N.w, qs(N, '#homeTop .gpick')); ok(N.d.getElementById('mSw').classList.contains('on'), 'group picker under the greeting opens the switcher'); N.d.getElementById('mSw').classList.remove('on');
   // code sheet
   click(N.w, N.d.getElementById('famSw')); click(N.w, qs(N, '#swList [data-swnew="friends"]')); ok(N.d.getElementById('mNew').classList.contains('on'), 'new shilla from switcher'); N.d.getElementById('mNew').classList.remove('on');
   N.d.getElementById('famCode').value = 'ZZZZZZ'; click(N.w, qs(N, '[data-act="joinFam"]')); await sleep(300);

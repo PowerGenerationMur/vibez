@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="f0a044c778e7";</script>
+<script>window.VZ_VERSION="f938d757dee3";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -735,6 +735,26 @@ header .logo .hname .en.vz{position:relative;top:calc(14px * var(--fs,1))}
 .en .vi{position:relative;display:inline-block;line-height:1}
 .en .vi::after{content:'i';position:absolute;left:0;top:0;color:var(--vdot);clip-path:inset(0 0 66% 0)}
 .en .z2{color:var(--vdot)}
+
+header #famSw{display:none!important}
+.gpick{display:flex;align-items:center;gap:4px;max-width:100%;background:none;border:0;padding:2px 0;margin:0;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.gpick b{min-width:0}.gpick svg{flex:none;opacity:.7}
+#homeTop > .gpick{margin:2px 4px 8px;padding:8px 14px;border-radius:14px;background:var(--soft);border:1.5px solid var(--edge)}
+
+nav svg.ci{width:calc(31px * var(--fs,1));height:calc(31px * var(--fs,1));fill:none;stroke:none;overflow:visible}
+nav button{gap:1px;min-height:68px}
+nav button .cg{transform-origin:12px 20px;transform-box:view-box}
+nav button.on .cg{animation:cbob 2.6s ease-in-out infinite}
+nav button[data-v="mine"].on .cg{transform-origin:12px 13px;animation:cbeat 1.6s ease-in-out infinite}
+nav button[data-v="explore"] .cn{transform-origin:12px 12px;transform-box:view-box}
+nav button[data-v="explore"].on .cn{animation:cneedle 3s ease-in-out infinite}
+nav button.pop svg.ci{animation:cpop .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes cbob{0%,60%,100%{transform:none}70%{transform:translateY(-2.2px) rotate(-6deg)}80%{transform:translateY(0) rotate(5deg) scaleY(.94)}90%{transform:rotate(-2deg)}}
+@keyframes cbeat{0%,50%,100%{transform:none}60%{transform:scale(1.16)}70%{transform:scale(.96)}80%{transform:scale(1.1)}}
+@keyframes cneedle{0%,100%{transform:rotate(0)}30%{transform:rotate(40deg)}55%{transform:rotate(-25deg)}75%{transform:rotate(12deg)}}
+@keyframes cpop{0%{transform:none}30%{transform:scale(1.3,.78)}55%{transform:scale(.86,1.2) translateY(-3px)}78%{transform:scale(1.06,.96)}100%{transform:none}}
+nav button.bump svg.ci{animation:cpop .6s cubic-bezier(.3,1.6,.5,1)}
+@media (prefers-reduced-motion:reduce){nav button .cg,nav button .cn,nav button.pop svg.ci{animation:none!important}}
 </style>
 </head>
 <body>
@@ -793,11 +813,11 @@ header .logo .hname .en.vz{position:relative;top:calc(14px * var(--fs,1))}
 </div>
 
 <nav><div>
-  <button data-v="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>الرئيسية</button>
-  <button data-v="explore"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>گشتات</button>
-  <button data-v="offers"><svg viewBox="0 0 24 24"><path d="M3 8h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM10 8v12" /></svg>العروض</button>
-  <button data-v="mine"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.4-9.3A5.1 5.1 0 0 1 12 6.6a5.1 5.1 0 0 1 9.4 4.6c-1.9 4.7-9.4 9.3-9.4 9.3z"/></svg><span class="mvz">ماي ڤايبز</span></button>
-  <button data-v="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>حسابي</button>
+  <button data-v="home" class="on"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><g class="cg"><path d="M3.2 11.2 12 4l8.8 7.2v8.6a1.2 1.2 0 0 1-1.2 1.2H4.4a1.2 1.2 0 0 1-1.2-1.2z" fill="#FFC857" stroke="var(--ink)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><path d="M9.6 21v-5.2a2.4 2.4 0 0 1 4.8 0V21" fill="#E9576F" stroke="var(--ink)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><path d="M1.8 11.6 12 3.2l10.2 8.4" fill="none" stroke="var(--ink)" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.2"/><path d="M6.2 12.6v3" stroke="#fff" stroke-opacity=".8" stroke-width="1.4" stroke-linecap="round" fill="none"/></g></svg>الرئيسية</button>
+  <button data-v="explore"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><g class="cg"><circle cx="12" cy="12" r="9.2" fill="#7FD6E8" stroke="var(--ink)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><g class="cn"><path d="M12 5.6 14.4 12H9.6z" fill="#E9576F" stroke="var(--ink)" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.3"/><path d="M12 18.4 9.6 12h4.8z" fill="#fff" stroke="var(--ink)" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.3"/></g><circle cx="12" cy="12" r="1.3" fill="var(--ink)"/><path d="M6.4 9a6.4 6.4 0 0 1 2.4-2.8" stroke="#fff" stroke-opacity=".8" stroke-width="1.4" stroke-linecap="round" fill="none"/></g></svg>گشتات</button>
+  <button data-v="offers"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><g class="cg"><path d="M3 7.5h18v3.6a2 2 0 0 0 0 3.8v3.6H3v-3.6a2 2 0 0 0 0-3.8z" fill="#FF9F6E" stroke="var(--ink)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><path d="M10.2 8v10" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="1.6 1.8" stroke-linecap="round"/><path d="M14.2 11.2l2.6 2.6M16.8 11.2l-2.6 2.6" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M5.2 9.6h2.2" stroke="#fff" stroke-opacity=".8" stroke-width="1.4" stroke-linecap="round" fill="none"/></g></svg>العروض</button>
+  <button data-v="mine"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><g class="cg"><path d="M12 20.6s-7.6-4.6-9.5-9.4A5.1 5.1 0 0 1 12 6.6a5.1 5.1 0 0 1 9.5 4.6c-1.9 4.8-9.5 9.4-9.5 9.4z" fill="#FF6B8A" stroke="var(--ink)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><path d="M6 9.4a2.6 2.6 0 0 1 2.4-1.6" stroke="#fff" stroke-opacity=".8" stroke-width="1.4" stroke-linecap="round" fill="none"/></g></svg><span class="mvz">ماي ڤايبز</span></button>
+  <button data-v="me"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><g class="cg"><path d="M3.8 21.2c.8-4.3 4-6.6 8.2-6.6s7.4 2.3 8.2 6.6z" fill="#B9A4FF" stroke="var(--ink)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12" cy="8.2" r="4.4" fill="#FFD6B0" stroke="var(--ink)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><path d="M9.6 6.6a2.8 2.8 0 0 1 1.6-1.4" stroke="#fff" stroke-opacity=".8" stroke-width="1.4" stroke-linecap="round" fill="none"/><circle cx="10.4" cy="8.6" r=".7" fill="var(--ink)"/><circle cx="13.6" cy="8.6" r=".7" fill="var(--ink)"/></g></svg>حسابي</button>
 </div></nav>
 
 <div class="modal" id="mVenue"><div class="sheet" id="venueSheet"></div></div>
@@ -3498,9 +3518,10 @@ function renderHome() {
   const hi = (h < 12 ? 'صباح الخير' : 'مساء الخير') + (S.profile && S.profile.name ? (en ? ', ' : ' يا ') + S.profile.name : '');
   $('famChip').textContent = S.fam ? S.fam.name : (en ? 'No group' : 'بدون مجموعة');
   const t = $('homeTop'); if (!t) return;
-  if (!S.fam) { t.innerHTML = '<div class="hello">'+esc(hi)+'</div>'; return; }
+  const fr = !isFamily(), pick = fr ? '<button class="gpick" data-act="famSwitch" aria-haspopup="dialog" aria-label="'+(en ? 'Switch group' : 'بدّل المجموعة')+'">' : '';
+  if (!S.fam) { t.innerHTML = '<div class="hello">'+esc(hi)+'</div>'+(fr && (S.groups || []).length ? pick+'<b>'+(en ? 'Pick a group' : 'اختار مجموعة')+'</b><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' : ''); return; }
   const ms = (MEM || []), shown = ms.slice(0, 4), n = dmUnread();
-  t.innerHTML = '<div class="gbar"><div class="gt"><small>'+esc(hi)+'</small><b'+(String(S.fam.name).length > 16 ? ' class="lg"' : '')+'>'+esc(S.fam.name)+'</b></div>'+
+  t.innerHTML = '<div class="gbar"><div class="gt"><small>'+esc(hi)+'</small>'+(fr ? pick : '')+'<b'+(String(S.fam.name).length > 16 ? ' class="lg"' : '')+'>'+esc(S.fam.name)+'</b>'+(fr ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' : '')+'</div>'+
     '<button class="stack" data-act="group" aria-label="'+(isFamily() ? 'أفراد العائلة' : 'أفراد الشلة')+'">'+shown.map(m => avatar(m, true)).join('')+(ms.length > 4 ? '<span class="more">+'+(ms.length - 4)+'</span>' : '')+'<span class="more add">+</span></button>'+
     '<button class="ib gchat" data-act="dms" aria-label="محادثاتك">'+chatSvg+(n ? '<span class="unread">'+n+'</span>' : '')+'</button>'+
     '<button class="ib" data-act="group" aria-label="'+(isFamily() ? 'العائلة' : 'الشلة')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M2 20c.5-4 3-6 6-6s5.5 2 6 6M14 15c3 0 5.5 1.5 6 5"/></svg></button></div>';
@@ -4030,6 +4051,7 @@ document.addEventListener('click', e => {
   else if (a === 'unpin') { chatO = ''; drawPin(); }
   else if (a === 'edmSave') saveEdm();
   else if (a === 'edmClose') { $('mEdm').classList.remove('on'); edmId = null; }
+  else if (a === 'famSwitch') openSwitch();
   else if (a === 'dmCall') { if (chatDM) startCall(dmOtherOf(chatDM)); }
   else if (a === 'callEnd') endCall(true);
   else if (a === 'callMute') callMute();
@@ -4344,11 +4366,12 @@ function logOuts() {
 }
 function renderNear() {
   const b = $('nearBox'); if (!b) return;
+  if (!isFamily()) { b.innerHTML = ''; return; }
   const ups = (OUT || []).filter(visibleOut).sort((a, c) => a.when - c.when);
   const o = ups.find(x => placeOf(x)) || ups[0];
   if (!o) { b.innerHTML = '<div class="card row"><div style="flex:1"><b>عروض مكان طلعتكم</b></div><button class="btn ghost" data-act="toOffers">كل العروض</button></div>'; return; }
   const at = placeOf(o);
-  if (!at) { b.innerHTML = '<div class="card"><b>عروض قريبة من '+esc(o.place)+'</b></div>'; return; }
+  if (!at) { b.innerHTML = '<div class="card"><b>عروض قريبة من الطلعة الحالية: '+esc(o.place)+'</b></div>'; return; }
   const near = V.map(v => ({v, d: dist(at, v)})).filter(x => x.d <= 500).sort((x, y) => x.d - y.d);
   b.innerHTML = '<div class="row" style="margin-top:14px"><h3 style="margin:0;flex:1;font-size:calc(11.5px * var(--fs,1))">عروض '+esc(o.place)+' وحواليه</h3></div>'+
     (near.length ? '<div class="rail">'+near.map(x => venueCard(x.v, x.d)).join('')+'</div>' : '<div class="card mut">ماكو عروض بهذا المكان أو قريبة منه هسه.</div>');
@@ -4612,6 +4635,8 @@ async function endCall(tell) {
   buzz('soft');
 }
 window.vzCall = {startCall, answerCall, endCall, ringCheck, pushSync};
+document.querySelector('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || noMotion()) return; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); setTimeout(() => b.classList.remove('pop'), 600); });
+
 
 (function intro() {
   const el = $('intro'); if (!el) return;
@@ -5348,7 +5373,7 @@ const EN = {
 'اكتب رقمك أول.':'Add your number first.',
 'رقمك يظهر لأفراد مجموعاتك.':'Your groups can see your number.',
 'رقمك صار مخفي.':'Your number is hidden now.',
-'عروض قريبة من':'Deals near',
+'عروض قريبة من الطلعة الحالية:':'Deals near the current outing:','عروض قريبة من':'Deals near',
 'ما نعرف موقع هذا المكان بالضبط. اختاروا المكان من القائمة لما تقترحون الطلعة حتى تطلع عروضه.':'We don\'t know this place\'s exact spot. Pick it from the list when posting to see its deals.',
 'عروض':'Deals',
 'وحواليه لحد 500 م':'and around, up to 500 m',
