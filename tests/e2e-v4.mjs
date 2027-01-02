@@ -60,19 +60,37 @@ ok(/يريد ينضم/.test(H.d.getElementById('banner').textContent), 'head get
   ok(/^\d\d:\d\d$/.test(H.d.getElementById('cSt').textContent) && /^\d\d:\d\d$/.test(S.d.getElementById('cSt').textContent), 'answered: both phones connected and the timer runs');
   S.click(S.d.querySelector('#cBtns [data-act="callEnd"]')); await sleep(2600);
   ok(!S.d.getElementById('mCall').classList.contains('on') && !H.d.getElementById('mCall').classList.contains('on'), 'hanging up ends it on both phones');
-  H.w.render(); await sleep(100);
-  ok(!!H.d.querySelector('#homeTop [data-act="grpCall"]'), 'home bar has a call-everyone button');
-  H.click(H.d.querySelector('#homeTop [data-act="grpCall"]')); await sleep(800);
-  const gk = sq.prepare('SELECT data FROM docs WHERE path = ?').get('fams/' + code + '/k/' + hId);
-  ok(!!gk && JSON.parse(gk.data).st === 'in' && JSON.parse(gk.data).start === true, 'group call started on the server');
+  // group call: pick who to call, they ring, anyone adds more during the call
+  const T = await open('زهراء');
+  T.click(T.d.querySelector('[data-start="code"]')); T.d.getElementById('famCode').value = code; T.click(T.d.querySelector('[data-act="joinFam"]')); await sleep(800);
+  T.click(T.d.querySelector('#jRel button[data-r="بنت"]') || T.d.querySelector('#jRel button')); T.click(T.d.getElementById('jGo')); await sleep(1500);
+  const tId = T.w.vzCall.me();
+  await sleep(4600); H.w.render(); await sleep(100);
+  ok(!!H.d.querySelector('#homeTop [data-act="grpCall"]'), 'home bar has a group call button');
+  H.click(H.d.querySelector('#homeTop [data-act="grpCall"]')); await sleep(200);
+  ok(!H.w.vzCall.gc() && H.d.querySelectorAll('#cBtns .gcpick button').length === 2 && /اتصل \(2\)/.test(H.d.getElementById('cBtns').textContent), 'the call button asks first: pick who to call, everyone picked');
+  H.click(H.d.querySelector('#cBtns [data-act="gcPickT"][data-u="' + tId + '"]')); await sleep(50);
+  ok(/اتصل \(1\)/.test(H.d.getElementById('cBtns').textContent), 'untick one person');
+  H.click(H.d.querySelector('#cBtns [data-act="gcPickGo"]')); await sleep(800);
+  const gk = JSON.parse(sq.prepare('SELECT data FROM docs WHERE path = ?').get('fams/' + code + '/k/' + hId).data);
+  ok(gk.st === 'in' && gk.inv && gk.inv[sId] && !gk.inv[tId], 'call started and only the picked person invited');
+  ok(/يرن/.test(H.d.getElementById('cSt').textContent), 'caller sees who is ringing');
   await sleep(4700);
-  ok(S.d.getElementById('mCall').classList.contains('on') && /مكالمة جماعية/.test(S.d.getElementById('cSt').textContent) && !!S.d.querySelector('#cBtns [data-act="gcJoin"]'), 'the rest of the family get a join screen');
-  S.click(S.d.querySelector('#cBtns [data-act="gcJoin"]')); await sleep(5200);
-  ok(/2 بالمكالمة/.test(H.d.getElementById('cSt').textContent) && /2 بالمكالمة/.test(S.d.getElementById('cSt').textContent), 'both are in the group call together');
+  ok(S.d.getElementById('mCall').classList.contains('on') && /يتصل بيك/.test(S.d.getElementById('cName').textContent) && /بالمكالمة: أبو علي/.test(S.d.getElementById('cSt').textContent) && !!S.d.querySelector('[data-act="gcAns"]') && !!S.d.querySelector('[data-act="gcNo"]'), 'invited phone rings, shows who is in the call, with answer and decline');
+  ok(!T.d.getElementById('mCall').classList.contains('on'), 'someone not picked does not ring');
+  S.click(S.d.querySelector('#cBtns [data-act="gcAns"]')); await sleep(5200);
+  ok(/2 بالمكالمة/.test(H.d.getElementById('cSt').textContent) && /2 بالمكالمة/.test(S.d.getElementById('cSt').textContent) && /علي/.test(H.d.getElementById('cSt').textContent), 'both in the call, names listed');
+  S.click(S.d.querySelector('#cBtns [data-act="gcAdd"]')); await sleep(100);
+  ok(S.d.querySelectorAll('#cBtns .gcpick button').length === 1, 'during the call anyone can add the rest');
+  S.click(S.d.querySelector('#cBtns [data-act="gcPickT"]')); S.click(S.d.querySelector('#cBtns [data-act="gcPickGo"]')); await sleep(5200);
+  ok(T.d.getElementById('mCall').classList.contains('on') && /بالمكالمة/.test(T.d.getElementById('cSt').textContent), 'the added person rings');
+  T.click(T.d.querySelector('#cBtns [data-act="gcNo"]')); await sleep(3500);
+  ok(/رفض/.test(H.d.getElementById('cSt').textContent), 'a decline shows in the call');
   ok((await worker.fetch(new Request('https://x/api/doc?p=' + encodeURIComponent('fams/' + code + '/k/' + hId), { method: 'PUT', headers: { 'x-vz-key': kS0 }, body: JSON.stringify({ st: 'in', cid: 'x' }) }), env)).status === 403, 'nobody writes another person\'s call line');
   S.click(S.d.querySelector('#cBtns [data-act="gcLeave"]')); await sleep(3500);
-  ok(!S.d.getElementById('mCall').classList.contains('on') && /تنتظر الباقين/.test(H.d.getElementById('cSt').textContent), 'leaving drops that person only');
+  ok(!S.d.getElementById('mCall').classList.contains('on') && /تنتظر/.test(H.d.getElementById('cSt').textContent), 'leaving drops that person only');
   H.click(H.d.querySelector('#cBtns [data-act="gcLeave"]')); await sleep(300);
+  ok(T.errors.length === 0, 'third phone: no script errors ' + T.errors.join('|'));
   ok(JSON.parse(sq.prepare('SELECT data FROM docs WHERE path = ?').get('fams/' + code + '/k/' + hId).data).st === 'out', 'leaving is saved');
 }
 // security

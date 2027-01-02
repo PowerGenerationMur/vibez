@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="5788e53319da";</script>
+<script>window.VZ_VERSION="fde4527c79ac";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -763,6 +763,18 @@ nav button.bump svg.ci{animation:cpop .6s cubic-bezier(.3,1.6,.5,1)}
 #mCall .gcavs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:300px}
 #mCall .gcavs span{opacity:.45;transition:opacity .3s}#mCall .gcavs span.on{opacity:1}
 #mCall .gcavs .av{width:52px;height:52px;font-size:22px}
+
+#mCall .gcnames{margin-top:6px;font-size:calc(13px * var(--fs,1));color:var(--mut)}
+#mCall .gcrows{display:flex;flex-direction:column;gap:6px;margin-top:10px;width:min(320px,80vw);max-height:42vh;overflow:auto;text-align:start}
+#mCall .gcr{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:14px;background:var(--soft);opacity:.7}
+#mCall .gcr.on{opacity:1}#mCall .gcr.w small{color:var(--red)}
+#mCall .gcr .av{width:36px;height:36px;font-size:16px}#mCall .gcr b{flex:1;font-size:calc(14px * var(--fs,1))}#mCall .gcr small{color:var(--mut);font-size:calc(12px * var(--fs,1))}
+#mCall #cBtns{flex-wrap:wrap}
+#mCall .gcpick{display:flex;flex-direction:column;gap:6px;width:100%;max-height:46vh;overflow:auto}
+#mCall .gcpick button{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:var(--soft);border:1.5px solid var(--edge);text-align:start}
+#mCall .gcpick button.on{border-color:var(--red)}#mCall .gcpick .av{width:36px;height:36px;font-size:16px}
+#mCall .gcpick span{flex:1;font-weight:600}#mCall .gcpick i{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:var(--card);border:1.5px solid var(--edge);font-style:normal;color:var(--red);font-weight:700}
+#mCall .gcpick button.on i{background:var(--red);color:#fff;border-color:var(--red)}
 </style>
 </head>
 <body>
@@ -4053,8 +4065,14 @@ document.addEventListener('click', e => {
   else if (a === 'edmClose') { $('mEdm').classList.remove('on'); edmId = null; }
   else if (a === 'famSwitch') openSwitch();
   else if (a === 'grpCall') grpCall();
-  else if (a === 'gcJoin') gcJoinRing();
-  else if (a === 'gcLater') gcLater();
+  else if (a === 'gcAns') gcAns();
+  else if (a === 'gcNo') gcNo();
+  else if (a === 'gcJoinLive') { const cid = gcActive(); if (cid) gcJoin(cid, {}); else $('mCall').classList.remove('on'); }
+  else if (a === 'gcClose') $('mCall').classList.remove('on');
+  else if (a === 'gcAdd') gcPicker('add');
+  else if (a === 'gcPickT') gcPickT(t.dataset.u);
+  else if (a === 'gcPickGo') gcPickGo();
+  else if (a === 'gcPickNo') gcPickNo();
   else if (a === 'gcLeave') gcLeave();
   else if (a === 'gcMute') gcMute();
   else if (a === 'dmCall') { if (chatDM) startCall(dmOtherOf(chatDM)); }
@@ -4643,36 +4661,80 @@ async function endCall(tell) {
 /* ---------- group voice call for the whole family or shilla (WebRTC, each person linked to each other person) ---------- */
 const rtcOk = () => !!(window.RTCPeerConnection && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 const PHONE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
-let GC = null, GCDOCS = [], gcUnsub = null, gcCode = '', gcSeen = {};
+let GC = null, GCDOCS = [], gcUnsub = null, gcCode = '', gcDone = {}, gcRingX = null, gcPick = null;
 const rid = () => Math.random().toString(36).slice(2, 10);
-const gcFresh = x => x && x.st === 'in' && Date.now() - (x.t || 0) < 30000;
-function gcLive() { return GCDOCS.some(x => x.id !== ME && gcFresh(x)); }
+const gcIn = x => !!x && x.st === 'in' && Date.now() - (x.t || 0) < 30000;
+const gcName = id => { const p = id === ME ? S.profile : personOf(id); const l = GCDOCS.find(x => x.id === id); return (p && p.name) || (l && l.name) || 'واحد'; };
+function gcActive() { const l = GCDOCS.filter(x => x.id !== ME && gcIn(x)); return l.length ? l[0].cid : ''; }
+function gcLive() { return !!gcActive() || !!GC; }
 function watchGC() {
   const code = S.fam && S.fam.code; if (!DB || !ME || code === gcCode) return;
   if (gcUnsub) { try { gcUnsub(); } catch (e) {} } gcUnsub = null; gcCode = code || ''; GCDOCS = [];
   if (!code) return;
-  gcUnsub = DB.collection('fams/' + code + '/k').onSnapshot(sn => { if (gcCode !== code) return; const had = gcLive(); GCDOCS = sn.docs.map(d => Object.assign({id: d.id}, d.data())); gcRing(); if (had !== gcLive()) renderHome(); });
+  gcUnsub = DB.collection('fams/' + code + '/k').onSnapshot(sn => { if (gcCode !== code) return; const had = gcLive(); GCDOCS = sn.docs.map(d => Object.assign({id: d.id}, d.data())); gcRing(); if (GC) gcUI(); if (had !== gcLive()) renderHome(); });
 }
+const gcLine = () => 'fams/' + gcCode + '/k/' + ME;
+/* someone in a live call invited me in the last 40 seconds */
+function gcInviteForMe() { return GCDOCS.find(x => x.id !== ME && gcIn(x) && x.inv && x.inv[ME] && Date.now() - x.inv[ME] < 40000 && !gcDone[x.cid + ':' + x.inv[ME]]); }
 function gcRing() {
-  if (GC || CALL) return;
-  const live = GCDOCS.filter(x => x.id !== ME && gcFresh(x)); if (!live.length) return;
-  const cid = live[0].cid; if (gcSeen[cid]) return; gcSeen[cid] = 1;
-  const by = live.find(x => x.start) || live[0], p = personOf(by.id) || {name: by.name};
-  $('cName').textContent = (isFamily() ? 'مكالمة العائلة' : 'مكالمة الشلة'); $('cAv').innerHTML = avatar(p || {}, false);
-  $('cSt').textContent = ((p && p.name) || by.name || 'واحد') + ' بدأ مكالمة جماعية · ' + live.length + ' بيها';
-  $('cBtns').innerHTML = '<button class="btn palm" data-act="gcJoin">انضم</button><button class="btn ghost" data-act="gcLater">بعدين</button>';
-  $('mCall').classList.add('on'); ringLoop(); gcRing.t = setTimeout(() => { if (!GC && $('mCall').classList.contains('on') && !CALL) gcLater(); }, 40000);
+  const x = gcInviteForMe(); if (!x) return;
+  if (GC && GC.cid === x.cid) { gcDone[x.cid + ':' + x.inv[ME]] = 1; return; }
+  gcDone[x.cid + ':' + x.inv[ME]] = 1;
+  if (GC || CALL) { if (!GC) DB.doc(gcLine()).set({st: 'busy', cid: x.cid, t: Date.now()}).catch(() => {}); return; }
+  gcRingX = x; gcRingUI(); ringLoop();
+  clearTimeout(gcRing.t); gcRing.t = setTimeout(() => { if (gcRingX === x) { stopRing(); gcRingX = null; if (!GC && !CALL) $('mCall').classList.remove('on'); } }, 40000);
 }
-function gcLater() { stopRing(); clearTimeout(gcRing.t); if (!GC && !CALL) $('mCall').classList.remove('on'); }
-function gcJoinRing() { stopRing(); clearTimeout(gcRing.t); grpCall(); }
-async function grpCall() {
+function gcRingUI() {
+  const x = gcRingX; if (!x) return;
+  const inCall = GCDOCS.filter(l => l.cid === x.cid && gcIn(l) && l.id !== ME).map(l => gcName(l.id));
+  $('cName').textContent = gcName(x.id) + ' يتصل بيك'; $('cAv').innerHTML = avatar(personOf(x.id) || {name: x.name}, false);
+  $('cSt').innerHTML = '<div>' + (isFamily() ? 'مكالمة العائلة' : 'مكالمة الشلة') + '</div><div class="gcnames">بالمكالمة: ' + esc(inCall.join('، ')) + '</div>';
+  $('cBtns').innerHTML = '<button class="btn palm" data-act="gcAns">رد</button><button class="btn danger" data-act="gcNo">رفض</button>';
+  $('mCall').classList.add('on');
+}
+function gcAns() { const x = gcRingX; if (!x) return; stopRing(); clearTimeout(gcRing.t); gcRingX = null; gcJoin(x.cid, {}); }
+function gcNo() { const x = gcRingX; if (!x) return; stopRing(); clearTimeout(gcRing.t); gcRingX = null; $('mCall').classList.remove('on'); DB.doc(gcLine()).set({st: 'no', cid: x.cid, t: Date.now()}).catch(() => {}); buzz('soft'); }
+/* the phone button: join a call that is going, or pick who to call */
+function grpCall() {
   if (!S.fam || !DB || !ME) return; if (!rtcOk()) return toast('جهازك ما يدعم الاتصال من داخل التطبيق.');
-  if (GC) { gcUI(); return; } if (CALL) return toast('عندك مكالمة شغالة.');
-  const code = S.fam.code;
-  try { GCDOCS = (await DB.collection('fams/' + code + '/k').get()).docs.map(d => Object.assign({id: d.id}, d.data())); } catch (e) {}
-  const live = GCDOCS.filter(x => x.id !== ME && gcFresh(x)), cid = live.length ? live[0].cid : rid();
-  gcSeen[cid] = 1;
-  const g = GC = {code, cid, j: rid(), peers: {}, muted: false, me: {st: 'in', cid, j: '', t: 0, name: S.profile?.name || '', start: !live.length, off: {}, ans: {}}};
+  if (GC) return gcUI(); if (CALL) return toast('عندك مكالمة شغالة.');
+  const cid = gcActive();
+  if (cid) {
+    const inCall = GCDOCS.filter(l => l.cid === cid && gcIn(l) && l.id !== ME).map(l => gcName(l.id));
+    $('cName').textContent = 'اكو مكالمة شغالة'; $('cAv').innerHTML = '<div class="gcavs">' + GCDOCS.filter(l => l.cid === cid && gcIn(l)).slice(0, 8).map(l => '<span class="on">' + avatar(personOf(l.id) || {name: l.name}, true) + '</span>').join('') + '</div>';
+    $('cSt').innerHTML = '<div class="gcnames">بالمكالمة: ' + esc(inCall.join('، ')) + '</div>';
+    $('cBtns').innerHTML = '<button class="btn palm" data-act="gcJoinLive">انضم</button><button class="btn ghost" data-act="gcClose">رجوع</button>';
+    $('mCall').classList.add('on'); return;
+  }
+  gcPicker('start');
+}
+function gcPicker(mode) {
+  const inNow = GC ? GCDOCS.filter(l => l.cid === GC.cid && gcIn(l)).map(l => l.id) : [];
+  const ms = (MEM || []).filter(m => m.id !== ME && !inNow.includes(m.id));
+  if (!ms.length) return toast(mode === 'add' ? 'الكل بالمكالمة.' : 'ماكو أحد ثاني بالمجموعة بعد.');
+  gcPick = {mode, sel: Object.fromEntries(ms.map(m => [m.id, mode === 'start']))};
+  gcPickUI(ms);
+}
+function gcPickUI(ms) {
+  ms = ms || (MEM || []).filter(m => m.id !== ME && gcPick && m.id in gcPick.sel);
+  const n = Object.values(gcPick.sel).filter(Boolean).length;
+  $('cName').textContent = gcPick.mode === 'add' ? 'منو تضيف للمكالمة؟' : (isFamily() ? 'مكالمة ويا العائلة' : 'مكالمة ويا الشلة');
+  $('cAv').innerHTML = ''; $('cSt').textContent = gcPick.mode === 'add' ? 'اختار اللي تريد تضيفهم، ويرن عندهم.' : 'اختار منو تتصل بيهم، ويرن عندهم.';
+  $('cBtns').innerHTML = '<div class="gcpick">' + ms.map(m => '<button class="' + (gcPick.sel[m.id] ? 'on' : '') + '" data-act="gcPickT" data-u="' + esc(m.id) + '">' + avatar(m, true) + '<span>' + esc(m.name) + '</span><i>' + (gcPick.sel[m.id] ? '✓' : '') + '</i></button>').join('') + '</div>' +
+    '<div class="crow"><button class="btn palm" data-act="gcPickGo"' + (n ? '' : ' disabled') + '>' + (gcPick.mode === 'add' ? 'أضف' : 'اتصل') + (n ? ' (' + n + ')' : '') + '</button><button class="btn ghost" data-act="gcPickNo">رجوع</button></div>';
+  $('mCall').classList.add('on');
+}
+function gcPickT(u) { if (!gcPick || !(u in gcPick.sel)) return; gcPick.sel[u] = !gcPick.sel[u]; buzz('tick'); gcPickUI(); }
+function gcPickNo() { const m = gcPick && gcPick.mode; gcPick = null; if (m === 'add' && GC) gcUI(); else $('mCall').classList.remove('on'); }
+function gcPickGo() {
+  if (!gcPick) return; const ids = Object.keys(gcPick.sel).filter(u => gcPick.sel[u]); if (!ids.length) return;
+  const now = Date.now(), inv = Object.fromEntries(ids.map(u => [u, now])), mode = gcPick.mode; gcPick = null;
+  if (mode === 'add' && GC) { GC.me.inv = Object.assign({}, GC.me.inv, inv); GC.dirty = true; gcWrite(GC); gcUI(); toast('يرن عندهم هسه.'); return; }
+  gcJoin(rid(), inv);
+}
+async function gcJoin(cid, inv) {
+  if (GC || !S.fam) return;
+  const g = GC = {code: S.fam.code, cid, j: rid(), peers: {}, muted: false, since: Date.now(), me: {st: 'in', cid, j: '', t: 0, name: S.profile?.name || '', inv: inv || {}, off: {}, ans: {}}};
   g.me.j = g.j; gcUI('يوصل…');
   try { g.mic = await getMic(); } catch (e) { GC = null; $('mCall').classList.remove('on'); return toast('لازم تسمح بالمايك حتى تدخل المكالمة.'); }
   if (GC !== g) { g.mic.getTracks().forEach(t => t.stop()); return; }
@@ -4685,14 +4747,14 @@ function gcPC(g, id, j) {
   const pc = new RTCPeerConnection({iceServers: ICE}), p = g.peers[id] = {pc, j, up: false};
   g.mic.getTracks().forEach(t => pc.addTrack(t, g.mic));
   pc.ontrack = e => { const a = gcAudio(id); a.srcObject = e.streams[0]; a.play().catch(() => {}); };
-  pc.onconnectionstatechange = () => { if (GC !== g || g.peers[id] !== p) return; p.up = pc.connectionState === 'connected'; if (pc.connectionState === 'failed') gcDrop(g, id); gcUI(); };
+  pc.onconnectionstatechange = () => { if (GC !== g || g.peers[id] !== p) return; const was = p.up; p.up = pc.connectionState === 'connected'; if (p.up && !was) buzz('mid'); if (pc.connectionState === 'failed') gcDrop(g, id); gcUI(); };
   return p;
 }
 async function gcLoop(g) {
   if (GC !== g) return;
   try {
     const docs = (await DB.collection('fams/' + g.code + '/k').get()).docs.map(d => Object.assign({id: d.id}, d.data())); GCDOCS = docs;
-    const others = docs.filter(x => x.id !== ME && gcFresh(x) && x.cid === g.cid);
+    const others = docs.filter(x => x.id !== ME && gcIn(x) && x.cid === g.cid);
     for (const id of Object.keys(g.peers)) { const o = others.find(x => x.id === id); if (!o || o.j !== g.peers[id].j) gcDrop(g, id); }
     for (const o of others) {
       let p = g.peers[o.id];
@@ -4705,29 +4767,41 @@ async function gcLoop(g) {
         if (!p && f && f.to === g.j && f.sdp) { p = gcPC(g, o.id, o.j); await p.pc.setRemoteDescription({type: 'offer', sdp: f.sdp}); await p.pc.setLocalDescription(await p.pc.createAnswer()); await iceDone(p.pc); if (GC !== g) return; g.me.ans[o.id] = {to: o.j, sdp: p.pc.localDescription.sdp}; g.dirty = true; }
       }
     }
+    if (others.length) g.since = Date.now();
+    else if (!gcRinging(g).length && Date.now() - g.since > 45000) { toast('انتهت المكالمة، ماكو أحد بيها.'); return gcLeave(); }
     if (g.dirty || Date.now() - (g.lastW || 0) > 8000) await gcWrite(g);
     gcUI();
   } catch (e) {}
   g.lt = setTimeout(() => gcLoop(g), 1500);
 }
+/* everyone invited to this call by anyone in it, with when */
+function gcInvited(g) { const inv = {}; GCDOCS.filter(l => l.cid === g.cid && (gcIn(l) || l.id === ME)).concat([{inv: g.me.inv}]).forEach(l => Object.entries(l.inv || {}).forEach(([u, t]) => { if (!inv[u] || inv[u] < t) inv[u] = t; })); return inv; }
+function gcRinging(g) { const inv = gcInvited(g); return Object.keys(inv).filter(u => u !== ME && Date.now() - inv[u] < 40000 && !GCDOCS.some(l => l.id === u && l.cid === g.cid && (gcIn(l) || ((l.st === 'no' || l.st === 'busy') && l.t >= inv[u])))); }
 function gcUI(st) {
-  const g = GC; if (!g) return;
-  const ids = Object.keys(g.peers), up = ids.filter(id => g.peers[id].up);
+  const g = GC; if (!g || gcPick) return;
+  const inv = gcInvited(g), lines = GCDOCS.filter(l => l.cid === g.cid && l.id !== ME);
+  const rows = [{id: ME, s: g.muted ? 'إنت، كاتم' : 'إنت', on: true}];
+  lines.filter(gcIn).forEach(l => rows.push({id: l.id, s: g.peers[l.id] && g.peers[l.id].up ? 'بالمكالمة' : 'يوصل…', on: !!(g.peers[l.id] && g.peers[l.id].up)}));
+  Object.keys(inv).filter(u => u !== ME && !rows.some(r => r.id === u)).forEach(u => {
+    const l = lines.find(x => x.id === u && x.t >= inv[u]);
+    rows.push({id: u, s: l && l.st === 'no' ? 'رفض' : l && l.st === 'busy' ? 'مشغول' : Date.now() - inv[u] < 40000 ? 'يرن…' : 'ما رد', on: false, w: true});
+  });
+  const n = rows.filter(r => r.on).length;
   $('cName').textContent = isFamily() ? 'مكالمة العائلة' : 'مكالمة الشلة';
-  $('cAv').innerHTML = '<div class="gcavs">' + [ME].concat(ids).slice(0, 8).map(id => { const p = id === ME ? S.profile || {} : (personOf(id) || {}); return '<span class="'+(id === ME || g.peers[id]?.up ? 'on' : '')+'">' + avatar(p, true) + '</span>'; }).join('') + '</div>';
-  $('cSt').textContent = st || (up.length ? (up.length + 1) + ' بالمكالمة' : (ids.length ? 'يوصل…' : 'تنتظر الباقين يدخلون…'));
-  $('cBtns').innerHTML = '<button class="btn ghost" data-act="gcMute">' + (g.muted ? 'شغّل الصوت' : 'كتم') + '</button><button class="btn danger" data-act="gcLeave">اطلع</button>';
+  $('cAv').innerHTML = '';
+  $('cSt').innerHTML = '<div>' + esc(st || (n > 1 ? n + ' بالمكالمة' : 'تنتظر يدخلون…')) + '</div><div class="gcrows">' + rows.map(r => '<div class="gcr' + (r.on ? ' on' : '') + (r.w ? ' w' : '') + '">' + avatar(r.id === ME ? S.profile || {} : (personOf(r.id) || {name: gcName(r.id)}), true) + '<b>' + esc(r.id === ME ? (S.profile?.name || 'إنت') : gcName(r.id)) + '</b><small>' + esc(r.s) + '</small></div>').join('') + '</div>';
+  $('cBtns').innerHTML = '<button class="btn ghost" data-act="gcAdd">+ أضف</button><button class="btn ghost" data-act="gcMute">' + (g.muted ? 'شغّل الصوت' : 'كتم') + '</button><button class="btn danger" data-act="gcLeave">اطلع</button>';
   $('mCall').classList.add('on');
 }
 function gcMute() { const g = GC; if (!g || !g.mic) return; g.muted = !g.muted; g.mic.getAudioTracks().forEach(t => { t.enabled = !g.muted; }); gcUI(); }
 async function gcLeave() {
-  const g = GC; if (!g) return; GC = null; clearTimeout(g.lt);
+  const g = GC; if (!g) return; GC = null; gcPick = null; clearTimeout(g.lt);
   Object.keys(g.peers).forEach(id => gcDrop(g, id)); try { g.mic && g.mic.getTracks().forEach(t => t.stop()); } catch (e) {}
   $('mCall').classList.remove('on'); buzz('soft');
   try { await DB.doc('fams/' + g.code + '/k/' + ME).set({st: 'out', cid: g.cid, t: Date.now()}); } catch (e) {}
   renderHome();
 }
-window.vzCall = {startCall, answerCall, endCall, ringCheck, pushSync, grpCall, gcLeave, me: () => ME};
+window.vzCall = {startCall, answerCall, endCall, ringCheck, pushSync, grpCall, gcLeave, me: () => ME, gc: () => GC};
 document.querySelector('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || noMotion()) return; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); setTimeout(() => b.classList.remove('pop'), 600); });
 
 

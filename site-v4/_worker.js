@@ -255,11 +255,12 @@ async function pushFor(db, env, s, data, prev, uid) {
     if (s[2] === 'c') return pushTo(db, env, ids, { t: gname, b: (short(data.name) ? short(data.name) + ': ' : '') + short(data.text), g: 'fam-' + s[1], u: '/' });
     return pushTo(db, env, ids, { t: gname, b: 'طلعة جديدة: ' + short(data.place), g: 'out-' + s[1], u: '/' });
   }
-  if (s[0] === 'fams' && s.length === 4 && s[2] === 'k' && s[3] === uid && data.st === 'in' && data.start && (!prev || prev.cid !== data.cid)) {
+  if (s[0] === 'fams' && s.length === 4 && s[2] === 'k' && s[3] === uid && data.st === 'in' && data.inv && typeof data.inv === 'object') {
+    const old = (prev && prev.cid === data.cid && prev.inv) || {}, fresh = Object.keys(data.inv).filter(u => u !== uid && data.inv[u] !== old[u]).slice(0, 20);
+    if (!fresh.length) return 0;
     const fam = await row(db, 'fams/' + s[1]); if (!fam) return 0;
-    const rs = (await db.prepare('SELECT path FROM docs WHERE parent = ?').bind('fams/' + s[1] + '/m').all()).results || [];
-    const ids = rs.map(x => x.path.split('/').pop()).filter(id => id !== uid && (!fam.ex || okOf(fam, id)));
-    return pushTo(db, env, ids, { t: '📞 ' + (short(fam.name) || 'ڤايبز'), b: (short(data.name) || 'واحد') + ' بدأ مكالمة جماعية، انضم', g: 'gcall-' + s[1], u: '/', call: 'g' + s[1] });
+    const ok = []; for (const u of fresh) if ((await isMember(db, s[1], u)) && (!fam.ex || okOf(fam, u))) ok.push(u);
+    return pushTo(db, env, ok, { t: '📞 ' + (short(data.name) || 'ڤايبز'), b: 'يتصل بيك بمكالمة ' + (fam.kind === 'friends' ? 'الشلة' : 'العائلة'), g: 'gcall-' + s[1], u: '/', call: 'g' + s[1] });
   }
   return 0;
 }
