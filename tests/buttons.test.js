@@ -44,7 +44,7 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
 (async () => {
   const H = await open('head', 'أبو علي');
   nav(H,'home'); H.d.getElementById('famName').value='عائلة'; click(H.w, qs(H,'[data-act="mkFam"]')); await sleep(300);
-  click(H.w, qs(H,'#famBody [data-act="newOut"]')); H.d.getElementById('oPlace').value='شواية دجلة'; H.d.getElementById('oPlace').dispatchEvent(new H.w.Event('input')); click(H.w, qs(H,'#oSug button[data-i="0"]')); click(H.w, qs(H,'#oDay button[data-d="1"]')); click(H.w, H.d.getElementById('oGo')); await sleep(300);
+  click(H.w, qs(H,'#famBody [data-act="newOut"]')); { const sl = H.d.getElementById('oPlaceSel'), op = [...sl.options].find(o => o.textContent.includes('شواية')); sl.value = op.value; sl.dispatchEvent(new H.w.Event('change')); const d1 = new Date(); d1.setDate(d1.getDate() + 1); H.d.getElementById('oDate').value = d1.getFullYear() + '-' + String(d1.getMonth() + 1).padStart(2, '0') + '-' + String(d1.getDate()).padStart(2, '0'); } click(H.w, H.d.getElementById('oGo')); await sleep(300);
   const errs = [];
   H.w.addEventListener('error', e => errs.push(e.message));
   const skip = /leave|rm|del|cancel|noPhoto|pickPhoto|chatClose|close/;

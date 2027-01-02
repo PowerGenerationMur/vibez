@@ -3,12 +3,12 @@
 <head>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#a1464f">
-<link rel="icon" type="image/png" sizes="180x180" href="/apple-touch-icon.png?v=4">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4">
+<link rel="icon" type="image/png" sizes="180x180" href="/apple-touch-icon.png?v=5">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="9dde81b618c1";</script>
+<script>window.VZ_VERSION="16fec1ba9232";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -259,6 +259,13 @@ section{display:none}section.on{display:block}
 .cats button{flex:none;display:flex;align-items:center;gap:6px;padding:0 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:calc(12px * var(--fs,1));min-height:42px}
 .cats button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .cats svg{width:18px;height:18px}
+/* گشتات kinds: all five in one fixed row, no sideways scroll, a cartoon press */
+#exCats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;overflow:visible;padding:12px 0 4px}
+#exCats button{flex-direction:column;justify-content:center;gap:2px;padding:6px 2px;min-height:62px;border-radius:18px;border:1.5px solid var(--edge);box-shadow:3px 4px 0 var(--edge2);font-weight:700;white-space:nowrap;transition:transform .12s ease,box-shadow .12s ease}
+#exCats button i{font-style:normal;font-size:calc(20px * var(--fs,1));line-height:1}
+#exCats button:active{transform:translateY(3px) scale(.96);box-shadow:0 1px 0 var(--edge2)}
+#exCats button.on{background:var(--red);background-image:var(--btnGrad);color:#fff;border-color:var(--red);box-shadow:3px 4px 0 var(--red2);animation:exPop .3s ease}
+@keyframes exPop{0%{transform:scale(1)}45%{transform:scale(1.1) rotate(-3deg)}100%{transform:scale(1)}}
 .rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 8px;scrollbar-width:none}
 .rail>*{scroll-snap-align:start;flex:none;width:66%}
 .rail{scroll-padding-inline:2px;padding-inline-end:24px;-webkit-mask-image:linear-gradient(to left,#000 88%,transparent);mask-image:linear-gradient(to left,#000 88%,transparent)}
@@ -486,6 +493,9 @@ button.stat{text-align:start;position:relative;font:inherit;color:inherit;width:
 .hist input{width:120px;min-height:44px;padding:0 8px;direction:ltr;text-align:end}
 .mwent{display:flex;gap:4px}
 .mempty{text-align:center}.mempty .btn{margin-top:12px}
+.mygr{display:flex;align-items:center;gap:6px;padding:10px 0;border-top:1px solid var(--line)}.mygr:first-of-type{border-top:0}.mygr .n{flex:1;min-width:0}.mygr small{display:block;color:var(--mut)}.mygr.on b{color:var(--red)}.mygr .chip{min-height:40px}
+.nfsteps{text-align:start;margin:10px 0 0;padding-inline-start:22px;line-height:1.9;font-weight:600}
+.nfbar{border-color:var(--red)!important}
 .past input{width:96px;min-height:44px;padding:0 8px;font-size:calc(12px * var(--fs,1));direction:ltr;text-align:end}
 .tagu{font-size:calc(12px * var(--fs,1));padding:3px 8px;border-radius:99px;background:color-mix(in srgb,var(--palm) 18%,transparent);color:var(--palm);font-weight:600}
 .tagu.no{background:var(--line);color:var(--mut)}
@@ -908,7 +918,6 @@ nav button.bump svg.ci{animation:cpop .6s cubic-bezier(.3,1.6,.5,1)}
   <div class="dchips" id="dChips"></div>
   <div class="list" id="offList"></div>
   
-  <div class="card biz"><h3>عندك محل؟ مطعم؟ متنزه؟ مدينة ألعاب؟</h3><div id="bizDone" class="note" hidden></div><button class="btn w" style="margin-top:12px" data-act="biz">سجّل معلوماتك هسة!</button></div>
 </section>
 
 <section id="v-mine"><div id="mineBody"></div></section>
@@ -922,6 +931,8 @@ nav button.bump svg.ci{animation:cpop .6s cubic-bezier(.3,1.6,.5,1)}
     <div class="phst" id="phSt"></div>
     <button class="btn w" style="margin-top:12px" data-act="saveMe">احفظ</button>
   </div>
+  <div class="card" id="myGroups"></div>
+  <div class="card biz"><h3>عندك محل؟ مطعم؟ متنزه؟ مدينة ألعاب؟</h3><div id="bizDone" class="note" hidden></div><button class="btn w" style="margin-top:12px" data-act="biz">سجّل معلوماتك هسة!</button></div>
   <button class="orow" data-act="settings"><div class="n"><b>الإعدادات</b></div><span class="chev">‹</span></button>
 </section>
 </main>
@@ -940,12 +951,14 @@ nav button.bump svg.ci{animation:cpop .6s cubic-bezier(.3,1.6,.5,1)}
 <div class="modal" id="mOut"><div class="sheet">
   <h3>طلعة جديدة</h3>
   
-  <label for="oPlace">وين نروح؟</label><input id="oPlace" maxlength="40" placeholder="اكتب اسم المكان أو اختاره" autocomplete="off">
-  <div class="sug" id="oSug"></div>
-  <label>شوكت؟</label>
-  <div class="opts" id="oDay"></div>
-  <input id="oTime" type="hidden" value="19:00">
-  <div class="tpick" dir="rtl"><select id="oHr" aria-label="الساعة"></select><span>:</span><select id="oMn" aria-label="الدقيقة"></select><div class="opts ap" id="oAP"><button type="button" data-ap="am">صباحاً</button><button type="button" data-ap="pm" class="on">مساءً</button></div></div>
+  <label for="oPlaceSel">وين نروح؟</label><div class="pickrow"><select id="oPlaceSel"></select><button type="button" class="padd" data-oadd="1" aria-label="مكان جديد">+</button></div>
+  <input id="oPlace" maxlength="40" placeholder="اكتب اسم المكان الجديد" autocomplete="off" style="margin-top:8px" hidden>
+  <label>شوكت؟</label><input id="oDate" type="date" hidden>
+  <div class="when2">
+    <label class="calt"><span class="rings"><i></i><i></i></span><span class="mon" id="oMon"></span><b id="oDNum"></b><span class="wd" id="oDName"></span><input type="date" id="oDatePick" aria-label="التاريخ"></label>
+    <label class="clockt"><svg id="oClock" viewBox="0 0 100 100" aria-hidden="true"></svg><b id="oTimeT"></b><input type="time" id="oTimePick" step="300" aria-label="الساعة"></label>
+  </div>
+  <div hidden><input id="oTime" type="hidden" value="19:00"><select id="oHr" aria-label="الساعة"></select><select id="oMn" aria-label="الدقيقة"></select><div class="opts ap" id="oAP"><button type="button" data-ap="am">صباحاً</button><button type="button" data-ap="pm" class="on">مساءً</button></div></div>
   <label>وين نلتقي؟</label><div class="opts" id="oMeet"></div>
   <input id="oMeetTxt" maxlength="40" placeholder="مثلاً: باب المول الشمالي" style="margin-top:8px" hidden>
   <button class="btn w" id="oGo" style="margin-top:16px">أرسلها</button>
@@ -1046,6 +1059,7 @@ nav button.bump svg.ci{animation:cpop .6s cubic-bezier(.3,1.6,.5,1)}
 </div></div>
 <div class="toast" id="toast"></div>
 <div class="tip" id="tip" role="status" hidden></div>
+<div class="modal" id="mNotif"><div class="sheet ask"><div class="askic">🔔</div><b id="nfT">فعّل الإشعارات</b><div id="nfB"></div><div class="row"><button class="btn" id="nfYes">فعّلها</button><button class="btn ghost" id="nfNo">بعدين</button></div></div></div>
 <div class="updbar" id="updBar"><span>تحديث جديد لڤايبز جاهز</span><button data-act="doUpdate">حدّث</button></div>
 <div class="modal" id="mStart"><div class="sheet">
   <h3>شلون تحب تبدأ؟</h3>
@@ -3537,9 +3551,9 @@ const savedMonth = () => {
 };
 
 /* ---------- Explore: outings open to anyone; joining makes a shilla named after the outing ---------- */
-const EXT = [['padel','بادل','🎾'],['football','طوبة','⚽'],['other','غيرها','✨'],['escape','Escape Room','🔐']];
+const EXT = [['padel','بادل','🏓'],['football','طوبة','⚽'],['tennis','تنس','🎾'],['other','غيرها','✨']];
 const exKind = t => EXT.some(x => x[0] === t) ? t : 'other'; // older outings (تجمع عائلي) count as غيرها
-const exT = k => EXT.find(x => x[0] === k) || [k, 'طلعة', '✨'];
+const exT = k => EXT.find(x => x[0] === k) || EXT[EXT.length - 1]; // an older kind (Escape Room) shows as غيرها
 let EXP = [], EXN = [];
 /* near-identical names count as one: same letters once hamza, taa marbuta, alif maqsura, tatweel, marks and spaces are set aside */
 const nkey = t => String(t || '').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[\s\-_.،,]+/g, '');
@@ -3562,10 +3576,10 @@ function exMine(x) { return x.mine || ((S.groups || []).some(g => g.code === x.c
 function renderExplore() {
   if (!$('exList')) return;
   if (DB && (!exUnsub || exWatched !== exCol())) watchEx(true);
-  $('exCats').innerHTML = '<button data-exc="all" class="'+(exCat === 'all' ? 'on' : '')+'">الكل</button>'+EXT.map(([k, n, e]) => '<button data-exc="'+k+'" class="'+(exCat === k ? 'on' : '')+'">'+e+' '+n+'</button>').join('');
+  $('exCats').innerHTML = '<button data-exc="all" class="'+(exCat === 'all' ? 'on' : '')+'"><i>🌟</i>الكل</button>'+EXT.map(([k, n, e]) => '<button data-exc="'+k+'" class="'+(exCat === k ? 'on' : '')+'"><i>'+e+'</i>'+n+'</button>').join('');
   if (!DB) { $('exList').innerHTML = '<div class="card empty2"><h3>گشتات تحتاج النسخة الكاملة</h3><div class="mut">افتح ڤايبز من الرابط حتى تشوف طلعات الناس.</div></div>'; return; }
   if (EX === null) { $('exList').innerHTML = '<div class="card mut">جاري التحميل…</div>'; return; }
-  const list = EX.filter(x => exCat === 'all' || exKind(x.type) === exCat);
+  const list = EX.filter(x => exCat === 'all' || exKind(x.type) === exCat).slice().sort((a, c) => (a.when || 0) - (c.when || 0));
   $('exList').innerHTML = list.length ? list.map(exCard).join('') : '<div class="card empty2"><h3>ماكو گشتات هنا بعد</h3><button class="btn w" style="margin-top:10px" data-act="exNew">اقترح گشتة</button></div>';
 }
 function exCard(x) {
@@ -3790,7 +3804,7 @@ function renderOffers() {
   if (myLoc) list.sort((a, b) => dist(myLoc, a) - dist(myLoc, b));
   $('dChips').innerHTML = '<button data-act="locate" class="'+(myLoc && myLoc.gps ? 'on' : '')+'">موقعي</button>'+(myLoc ? [0,1,5,10].map(k => '<button data-dmax="'+k+'" class="'+(dMax === k ? 'on' : '')+'">'+(k ? k+' كم' : 'كل المسافات')+'</button>').join('') : '')+'<select id="areaSel" aria-label="منطقتك" style="min-height:44px;border-radius:99px;padding:0 10px;font-size:calc(12px * var(--fs,1));width:auto"><option value="">'+(myLoc && !myLoc.gps ? esc(myLoc.n) : 'أو اختار منطقتك')+'</option>'+AREAS.map(x => '<option value="'+esc(x.n)+'">'+esc(x.n)+'</option>').join('')+'</select>';
   const shown = myLoc && dMax ? list.filter(v => dist(myLoc, v) <= dMax*1000) : list;
-  $('offLoc').innerHTML = myLoc ? '' : '<div class="locbar"><div class="t"><b>شوف كل مكان شگد بعيد عنك</b></div><button class="btn" style="min-height:44px;padding:0 12px" data-act="locate">موقعي</button></div>';
+  $('offLoc').innerHTML = '';
   $('offList').innerHTML = shown.length ? shown.map(v => venueCard(v)).join('') : '<div class="empty mut">ما لقينا نتيجة، جرب كلمة ثانية.</div>';
 }
 const outMem = o => (MEM || []).filter(m => !(o && o.x && o.x[m.id]));
@@ -3919,14 +3933,14 @@ function renderFam() {
   if (FAM.kind !== 'friends' && FAM.owner !== ME && !(FAM.ok && FAM.ok[ME])) h += '<div class="pendb">بانتظار موافقة چبير العائلة</div>';
   if (exWaiting()) { const hd = (MEM || []).find(m => m.id === FAM.owner); b.innerHTML = '<div class="card empty2"><h3>طلبك ينتظر موافقة چبير الشلة</h3></div>'; return; }
   if (FAM.owner === ME && needsOk() && pending().length) h += '<button class="orow" data-act="group"><div class="n"><b>'+pending().length+' بانتظار موافقتك</b></div><span class="badge wait">موافقة</span></button>';
+  if (typeof nfState === 'function' && (nfState() === 'default' || nfState() === 'denied')) h += '<button class="orow nfbar" data-act="nfOn"><div class="n"><b>🔔 الإشعارات طافية</b></div><span class="badge wait">فعّلها</span></button>';
   const up = (OUT || []).filter(visibleOut).sort((x, y) => x.when - y.when);
   const later = (OUT || []).filter(o => o.when > Date.now() - ENDMS && !visibleOut(o)).length;
   if (up.length) {
     h += '<div class="sec">الطلعة الجاية</div>' + outingCard(up[0], 'home');
     if (up.length > 1) h += '<div class="sec">بعدها</div>' + up.slice(1).map(o => openRows.has(o.id) ? outingCard(o, 'home') : rowCard(o)).join('');
-  } else h += '<div class="card empty2"><h3>ماكو طلعة جاية</h3></div>';
-  h += '<button class="btn w" data-act="newOut" style="margin-top:12px">اقترح طلعة</button>';
-  if ((MEM || []).length < 2) h += '<div class="card" style="margin-top:14px"><b>'+(FAM.kind === 'friends' ? 'ادعو أصدقاءك' : 'ادعو أهلك')+'</b><button class="btn w" style="margin-top:10px" data-act="invite">ادعو</button></div>';
+    h += '<button class="btn w" data-act="newOut" style="margin-top:12px">اقترح طلعة</button>';
+  } else h += '<div class="card empty2"><h3>ماكو طلعة جاية</h3><button class="btn w" data-act="newOut" style="margin-top:12px">اقترح طلعة</button></div>';
   b.innerHTML = h;
 }
 function voteLine(o) { const {yes} = hands(o), all = outMem(o).length; return yes.length ? yes.length+' من '+all+' رافعين إيدهم' : 'محد رفع إيده بعد'; }
@@ -4011,7 +4025,17 @@ function openNew(kind) {
   $('mNew').classList.add('on'); setTimeout(() => $('famName').focus(), 50);
 }
 function openCode() { $('famCode').value = ''; $('codeNote').textContent = ''; $('mCode').classList.add('on'); setTimeout(() => $('famCode').focus(), 50); }
+function renderMyGroups() {
+  const el = $('myGroups'); if (!el) return; const gs = S.groups || [];
+  el.hidden = !gs.length; if (!gs.length) return;
+  el.innerHTML = '<h3>مجموعاتي</h3>'+gs.map(g => '<div class="mygr'+(S.fam && S.fam.code === g.code ? ' on' : '')+'"><div class="n"><b>'+esc(g.name || '')+'</b><small>'+(g.kind === 'friends' ? 'شلة' : 'عائلة')+'</small></div>'+
+    '<button class="chip" data-myg="open" data-code="'+esc(g.code)+'">افتح</button><button class="chip" data-myg="inv" data-code="'+esc(g.code)+'">ادعو</button><button class="chip" data-myg="out" data-code="'+esc(g.code)+'">اطلع</button></div>').join('');
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-myg]'); if (!b) return; const g = (S.groups || []).find(x => x.code === b.dataset.code); if (!g) return; buzz('tick');
+  S.mode = g.kind === 'friends' ? 'friends' : 'family'; setActive(g);
+  if (b.dataset.myg === 'open') show('home'); else if (b.dataset.myg === 'inv') openInvite(); else { show('home'); setTimeout(() => openGroup(), 60); } });
 function renderMe() {
+  renderMyGroups();
   const p = S.profile || {};
   $('bizDone').hidden = !S.biz; if (S.biz) $('bizDone').innerHTML = bizCardHtml({n: S.biz.n, a: S.biz.area, o: S.biz.offer, c: S.biz.c || bCat(S.biz.type), img: S.biz.img, id: S.biz.n})+'<div style="margin-top:8px">سجّلت '+esc(S.biz.n)+'. فريق ڤايبز يتواصل وياك قريباً.</div><button class="btn ghost w" style="margin-top:8px" data-act="biz">عدّل معلومات المحل وصورته</button>';
   if (document.activeElement !== $('fName')) $('fName').value = p.name || '';
@@ -4147,7 +4171,7 @@ $('rDone').onclick = () => { const v = curV, oid = qrO; closeQR(); if (!v || !ac
 $('rCancel').onclick = closeQR;
 
 /* ---------- new outing ---------- */
-let oDay = 0, oMeet = 'venue', oSel = null;
+let oMeet = 'venue', oSel = null;
 function nextFri() { const d = new Date(); return (5 - d.getDay() + 7) % 7 || 7; }
 const norm = t => String(t || '').trim().replace(/\s+/g, ' ');
 const myPlaces = () => (Array.isArray(S.places) ? S.places : []);
@@ -4169,52 +4193,52 @@ function openNewOut(venueId) {
   if (!S.fam) { show('home'); return toast('افتح عائلة أو شلة أول، مجاناً.'); }
   const v = vById(venueId);
   oSel = v ? {v: v.id, n: v.n} : null;
-  $('oPlace').value = v ? v.n : '';
+  $('oPlace').value = ''; $('oPlace').hidden = true;
   $('oGo').textContent = isFamily() ? 'أرسلها للعائلة' : 'أرسلها للشلة';
-  oDay = 0; oMeet = 'venue'; drawTime('19:00');
-  drawSug(); drawOutOpts(); $('mOut').classList.add('on');
+  oMeet = 'venue'; drawTime('19:00');
+  const td = new Date(), last = new Date(); last.setDate(last.getDate() + 60);
+  $('oDate').min = isoDay(td); $('oDate').max = isoDay(last); $('oDate').value = isoDay(td);
+  drawOPlaces(); drawOWhen(); drawOutOpts(); $('mOut').classList.add('on');
 }
-function drawSug() {
-  const q = norm($('oPlace').value);
-  if (oSel && oSel.n === q) { $('oSug').innerHTML = ''; return; }
-  const ql = q.toLowerCase();
-  const vs = V.filter(v => !q || (v.n + ' ' + v.a).toLowerCase().includes(ql)).slice(0, q ? 4 : 3).map(v => ({v: v.id, n: v.n, a: v.a}));
-  const ps = myPlaces().filter(p => !q || p.toLowerCase().includes(ql)).slice(0, 4).map(p => ({n: p, a: 'مكان محفوظ'}));
-  const all = ps.concat(vs);
-  const exact = all.some(x => x.n === q);
-  let h = all.map((x, i) => '<button data-i="'+i+'"><b>'+esc(x.n)+'</b><small>'+esc(x.a || '')+'</small></button>').join('');
-  if (q && !exact) h += '<button class="save" data-save="1">+ احفظ "'+esc(q)+'" كمكان جديد</button>';
-  $('oSug').innerHTML = h; $('oSug')._all = all;
+/* وين نروح؟ one list: places you saved first, then the offers' places; + types a new one */
+function drawOPlaces() {
+  const cur = oSel ? (oSel.v ? 'v:'+oSel.v : 'p:'+oSel.n) : ($('oPlace').hidden ? '' : '__new');
+  const ps = myPlaces().map(n => '<option value="p:'+esc(n)+'"'+('p:'+n === cur ? ' selected' : '')+'>'+esc(n)+'</option>').join('');
+  const vs = V.map(v => '<option value="v:'+esc(v.id)+'"'+('v:'+v.id === cur ? ' selected' : '')+'>'+esc(v.n)+'</option>').join('');
+  $('oPlaceSel').innerHTML = (cur === '__new' ? '<option value="__new" selected>مكان جديد</option>' : (cur ? '' : '<option value="" selected>اختار المكان</option>'))+ps+vs;
+  document.querySelector('[data-oadd]')?.classList.toggle('on', cur === '__new');
 }
-$('oPlace').oninput = () => { oSel = null; drawSug(); drawOutOpts(); };
-$('oSug').onclick = e => {
-  const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.save) {
-    const q = norm($('oPlace').value); if (!q) return;
-    S.places = [q].concat(myPlaces().filter(p => p !== q)).slice(0, 30); save();
-    oSel = {v: null, n: q}; toast('تم حفظ المكان، وراح تلقاه هنا المرة الجاية.');
-  } else {
-    const x = ($('oSug')._all || [])[+b.dataset.i]; if (!x) return;
-    oSel = {v: x.v || null, n: x.n}; $('oPlace').value = x.n;
-  }
-  drawSug(); drawOutOpts();
-};
+$('oPlaceSel').onchange = () => { const x = $('oPlaceSel').value; if (x === '__new') return;
+  if (x.startsWith('v:')) { const v = vById(x.slice(2)); oSel = v ? {v: v.id, n: v.n} : null; } else if (x.startsWith('p:')) oSel = {v: null, n: x.slice(2)}; else oSel = null;
+  $('oPlace').hidden = true; drawOPlaces(); drawOutOpts(); };
+$('mOut').addEventListener('click', e => { if (e.target.closest('[data-oadd]')) { oSel = null; $('oPlace').hidden = false; $('oPlace').value = ''; drawOPlaces(); drawOutOpts(); setTimeout(() => $('oPlace').focus(), 30); } });
+$('oPlace').oninput = () => { oSel = null; drawOutOpts(); };
+function drawOWhen() {
+  const cur = $('oDate').value || isoDay(new Date()), dv = cur.split('-').map(Number), d = new Date(dv[0], dv[1] - 1, dv[2]), td = new Date(), tm = new Date(); tm.setDate(td.getDate() + 1);
+  $('oMon').textContent = MONTHS[d.getMonth()]; $('oDNum').textContent = d.getDate();
+  $('oDName').textContent = isoDay(d) === isoDay(td) ? 'اليوم' : isoDay(d) === isoDay(tm) ? 'باچر' : DAYS[d.getDay()];
+  const dp = $('oDatePick'); dp.min = $('oDate').min; dp.max = $('oDate').max; dp.value = cur;
+  const [hh, mm] = ($('oTime').value || '19:00').split(':').map(Number), h24 = hh % 24;
+  $('oClock').innerHTML = clockSvg(h24, mm);
+  $('oTimeT').textContent = ((h24 % 12) || 12)+':'+String(mm).padStart(2, '0')+' '+(h24 < 12 ? 'ص' : 'م');
+  $('oTimePick').value = String(h24).padStart(2, '0')+':'+String(mm).padStart(2, '0');
+}
+$('oDatePick').onchange = e => { if (e.target.value) { $('oDate').value = e.target.value; drawOWhen(); } };
+$('oTimePick').onchange = e => { const m = /^(\d{1,2}):(\d{2})/.exec(e.target.value || ''); if (!m) return; const mm = Math.round(+m[2] / 5) * 5 % 60; drawTime(String(+m[1] === 0 ? 24 : +m[1]).padStart(2, '0')+':'+String(mm).padStart(2, '0')); drawOWhen(); };
+['oDatePick', 'oTimePick'].forEach(id => $(id).addEventListener('click', e => { try { e.target.showPicker && e.target.showPicker(); } catch (x) {} }));
 function drawOutOpts() {
-  const fri = nextFri();
-  const days = [[0,'اليوم'],[1,'باچر'],[fri,'الجمعة الجاية']].filter((x,i,a) => a.findIndex(y => y[0] === x[0]) === i);
-  $('oDay').innerHTML = days.map(([d,n]) => '<button data-d="'+d+'" class="'+(oDay === d ? 'on' : '')+'">'+n+'</button>').join('');
   const custom = !(oSel && oSel.v);
   $('oMeet').innerHTML = [['venue', custom ? 'بالمكان نفسه' : 'باب المكان'],['home','البيت'],['other','مكان ثاني']].map(([k,n]) => '<button data-m="'+k+'" class="'+(oMeet === k ? 'on' : '')+'">'+n+'</button>').join('');
   $('oMeetTxt').hidden = oMeet !== 'other';
 }
-$('oDay').onclick = e => { const d = e.target.closest('button')?.dataset.d; if (d != null) { oDay = +d; drawOutOpts(); } };
 $('oMeet').onclick = e => { const m = e.target.closest('button')?.dataset.m; if (m) { oMeet = m; drawOutOpts(); } };
 $('oGo').onclick = () => {
-  const typed = norm($('oPlace').value);
-  const v = oSel && oSel.v && oSel.n === typed ? vById(oSel.v) : (V.find(x => x.n === typed) || null), place = v ? v.n : typed;
-  if (!place) { $('oPlace').focus(); return toast('اكتب وين تحبون تروحون.'); }
+  const typed = $('oPlace').hidden ? '' : norm($('oPlace').value);
+  const v = oSel && oSel.v ? vById(oSel.v) : (typed ? V.find(x => x.n === typed) || null : null), place = v ? v.n : (typed || (oSel ? oSel.n : ''));
+  if (!place) { if (!$('oPlace').hidden) $('oPlace').focus(); return toast($('oPlace').hidden ? 'اختار وين تروحون.' : 'اكتب اسم المكان.'); }
+  if (typed && !v && !myPlaces().includes(typed)) { S.places = [typed].concat(myPlaces()).slice(0, 30); save(); }
   const [hh, mm] = ($('oTime').value || '19:00').split(':').map(Number);
-  const d = new Date(); d.setDate(d.getDate() + oDay); d.setHours(hh, mm, 0, 0);
+  const dv = ($('oDate').value || isoDay(new Date())).split('-').map(Number), d = new Date(dv[0], dv[1] - 1, dv[2], hh, mm, 0, 0);
   if (d.getTime() < Date.now() - 60000) return toast('هذا الوقت فات، اختار وقت جاي.');
   let meet = null;
   if (oMeet === 'venue') meet = v ? {n: 'باب '+v.n, lat: v.lat, lng: v.lng} : {n: place};
@@ -4363,6 +4387,7 @@ document.addEventListener('click', e => {
   }
   else if (a === 'joinFam') { const code = String($('famCode').value || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); joinFam(code).then(() => { if ((S.groups || []).some(g => g.code === code)) $('mCode').classList.remove('on'); else if (joinNote) $('codeNote').textContent = joinNote; else if ($('mJoin').classList.contains('on')) $('mCode').classList.remove('on'); }); }
   else if (a === 'invite') openInvite();
+  else if (a === 'nfOn') nfOpen(true);
   else if (a === 'invShare') shareInvite();
   else if (a === 'invCopy') copy(S.fam?.code || '', 'تم نسخ الرمز.');
   else if (a === 'invAll') copy(invText(), 'تم نسخ الدعوة.');
@@ -4663,9 +4688,8 @@ function renderNear() {
   if (!isFamily()) { b.innerHTML = ''; return; }
   const ups = (OUT || []).filter(visibleOut).sort((a, c) => a.when - c.when);
   const o = ups.find(x => placeOf(x)) || ups[0];
-  if (!o) { b.innerHTML = '<div class="card row"><div style="flex:1"><b>عروض مكان طلعتكم</b></div><button class="btn ghost" data-act="toOffers">كل العروض</button></div>'; return; }
-  const at = placeOf(o);
-  if (!at) { b.innerHTML = '<div class="card"><b>عروض قريبة من الطلعة الحالية: '+esc(o.place)+'</b></div>'; return; }
+  const at = o ? placeOf(o) : null;
+  if (!at) { b.innerHTML = ''; return; }
   const near = V.map(v => ({v, d: dist(at, v)})).filter(x => x.d <= 500).sort((x, y) => x.d - y.d);
   b.innerHTML = '<div class="row" style="margin-top:14px"><h3 style="margin:0;flex:1;font-size:calc(11.5px * var(--fs,1))">عروض '+esc(o.place)+' وحواليه</h3></div>'+
     (near.length ? '<div class="rail">'+near.map(x => venueCard(x.v, x.d)).join('')+'</div>' : '<div class="card mut">ماكو عروض بهذا المكان أو قريبة منه هسه.</div>');
@@ -4893,6 +4917,27 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
   if ((d.vzPush && d.vzPush.call) || (d.vzOpen && d.vzOpen.call)) { if (DB && DB.kick) DB.kick(); setTimeout(ringCheck, 900); }
 });
 setTimeout(pushSync, 2500);
+/* the phone decides: an app can't switch notifications on by itself, so ask at the right moment, and if they're off, show how to turn them on, once a day */
+const nfState = () => !pushOk() ? 'na' : Notification.permission;
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+function nfSteps() { return isIOS ? ['افتح الإعدادات بالموبايل', 'اختار الإشعارات', 'اختار ڤايبز وفعّل السماح بالإشعارات'] : ['دوس مطولاً على أيقونة ڤايبز', 'اختار معلومات التطبيق', 'اختار الإشعارات وفعّل السماح']; }
+function nfOpen(force) {
+  const st = nfState(); if (st === 'na' || st === 'granted') return;
+  if (!force && Date.now() - (S.nfAt || 0) < 20 * 3600000) return;
+  S.nfAt = Date.now(); save();
+  $('nfT').textContent = st === 'denied' ? 'الإشعارات طافية' : 'فعّل الإشعارات';
+  $('nfB').innerHTML = st === 'denied' ? '<ol class="nfsteps">'+nfSteps().map(x => '<li>'+esc(x)+'</li>').join('')+'</ol>' : '';
+  $('nfYes').textContent = st === 'denied' ? 'فعّلتها' : 'فعّلها'; $('mNotif').classList.add('on');
+}
+$('nfYes').onclick = async () => {
+  const st = nfState();
+  if (st === 'default') { try { const p = await Notification.requestPermission(); if (p === 'granted') { S.notif = true; save(); buzz('ok'); toast('الإشعارات شغالة.'); } } catch (e) {} pushSync(); }
+  else if (st === 'granted') { S.notif = true; save(); pushSync(); }
+  $('mNotif').classList.remove('on'); renderFam(); renderMe();
+};
+$('nfNo').onclick = () => $('mNotif').classList.remove('on');
+document.addEventListener('visibilitychange', () => { if (!document.hidden && nfState() === 'granted' && !S.notif) { S.notif = true; save(); pushSync(); renderFam(); } });
+setTimeout(() => { if (S.profile && !$('mOnb').classList.contains('on')) nfOpen(false); }, 3500);
 
 /* ---------- free voice calls inside the app (WebRTC, person to person) ---------- */
 const ICE = [{urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478']}];

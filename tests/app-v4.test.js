@@ -39,6 +39,9 @@ async function join(x, code, full, rel) {
   nav(x, 'fam'); x.d.getElementById('famCode').value = code; click(x.w, qs(x, '[data-act="joinFam"]')); await sleep(150);
   if (full !== undefined) { click(x.w, qs(x, '#jRel button[data-r="' + rel + '"]')); click(x.w, x.d.getElementById('jGo')); await sleep(300); }
 }
+const _oDay = (X, n) => { const d = new Date(); d.setDate(d.getDate() + n); X.d.getElementById('oDate').value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const _oPick = (X, name) => { const s = X.d.getElementById('oPlaceSel'), o = [...s.options].find(o => o.textContent.includes(name)); if (o) { s.value = o.value; s.dispatchEvent(new X.w.Event('change')); } return !!o; };
+const _oNew = (X, text) => { X.d.querySelector('[data-oadd]').dispatchEvent(new X.w.MouseEvent('click', {bubbles: true})); X.d.getElementById('oPlace').value = text; X.d.getElementById('oPlace').dispatchEvent(new X.w.Event('input')); };
 const saved = x => { nav(x, 'mine'); const b = x.d.querySelector('#mineBody .stat b'); return b ? b.textContent : ''; };
 const famCodes = () => [...store.keys()].filter(k => /^fams\/[A-Z0-9]{6}$/.test(k)).map(k => k.split('/')[1]);
 function venue(x, id) { nav(x, 'offers'); click(x.w, qs(x, '#offList .v[data-v="' + id + '"]')); }
@@ -60,18 +63,16 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   click(H.w, qs(H, '#famBody [data-act="newOut"]'));
   const sheet = H.d.getElementById('mOut').textContent;
   ok(!/وكل واحد يرفع إيده/.test(sheet) && /شوكت؟/.test(sheet) && /وين نلتقي؟/.test(sheet) && !/يمته|نقطة التجمع|العيلة/.test(sheet), 'outing sheet wording');
-  const typeP = t => { H.d.getElementById('oPlace').value = t; H.d.getElementById('oPlace').dispatchEvent(new H.w.Event('input')); };
-  typeP('سينما'); ok(H.d.querySelectorAll('#oSug button[data-i]').length > 0, 'typing shows saved venues');
-  typeP('بيت جدو بالكاظمية'); ok(/احفظ/.test(T(H, 'oSug')), 'new place offers save');
-  click(H.w, qs(H, '#oSug [data-save]')); ok(/تم حفظ المكان/.test(T(H, 'toast')) && T(H, 'oSug') === '', 'place saved');
-  click(H.w, qs(H, '#oDay button[data-d="1"]')); click(H.w, H.d.getElementById('oGo')); await sleep(300);
+  ok(!!H.d.getElementById('oPlaceSel') && H.d.querySelectorAll('#oPlaceSel option').length > 3 && !!qs(H, '#mOut [data-oadd]') && !!qs(H, '#mOut .when2 .calt') && !!qs(H, '#mOut .when2 #oClock circle'), 'family outing: place list with +, calendar and clock like the open outing');
+  _oNew(H, 'بيت جدو بالكاظمية'); ok(!H.d.getElementById('oPlace').hidden, '+ opens a box for a new place');
+  _oDay(H, 1); click(H.w, H.d.getElementById('oGo')); await sleep(300);
   ok([...store.keys()].some(k => k.startsWith('fams/' + fcode + '/o/') && store.get(k).place === 'بيت جدو بالكاظمية'), 'outing with typed place saved');
-  click(H.w, qs(H, '#famBody [data-act="newOut"]')); typeP('شواية'); click(H.w, qs(H, '#oSug button[data-i="0"]'));
+  click(H.w, qs(H, '#famBody [data-act="newOut"]')); _oPick(H, 'شواية');
   ok(/باب المكان/.test(T(H, 'oMeet')), 'picked venue gives venue door meet option');
-  click(H.w, qs(H, '#oDay button[data-d="1"]')); click(H.w, H.d.getElementById('oGo')); await sleep(300);
-  click(H.w, qs(H, '#famBody [data-act="newOut"]')); H.d.getElementById('oPlace').value = 'جدو'; H.d.getElementById('oPlace').dispatchEvent(new H.w.Event('input'));
-  ok(/بيت جدو بالكاظمية/.test(T(H, 'oSug')) && /مكان محفوظ/.test(T(H, 'oSug')), 'saved place shows next time');
-  click(H.w, qs(H, '#oSug button[data-i="0"]')); ok(H.d.getElementById('oPlace').value === 'بيت جدو بالكاظمية', 'pick saved place');
+  _oDay(H, 1); click(H.w, H.d.getElementById('oGo')); await sleep(300);
+  click(H.w, qs(H, '#famBody [data-act="newOut"]'));
+  ok([...H.d.querySelectorAll('#oPlaceSel option')].some(o => o.textContent === 'بيت جدو بالكاظمية'), 'a new place is in the list next time');
+  ok(_oPick(H, 'بيت جدو بالكاظمية') && H.d.getElementById('oPlaceSel').value === 'p:بيت جدو بالكاظمية', 'pick saved place');
   H.d.getElementById('mOut').classList.remove('on');
   ok(/شواية دجلة/.test(T(H, 'famBody')), 'free outing created');
   det(H, /شواية/); ok(!/بالاشتراك/.test(T(H, 'famBody')), 'no subscription text on outings');
@@ -238,7 +239,16 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   await join(VW, gcode); await sleep(100);
   ok(/Editor/.test(T(VW, 'toast')) && /ما گدرت تنضم/.test(T(VW, 'famBody')) && !((JSON.parse(VW.w.localStorage.getItem('vibez.v1') || '{}').groups) || []).length, 'viewer gets a clear message and is not half-joined');
   // business sign-up
-  nav(H, 'offers'); ok(/عندك محل؟ مطعم؟ متنزه؟ مدينة ألعاب؟/.test(T(H, 'v-offers')) && /سجّل معلوماتك هسة!/.test(T(H, 'v-offers')) && !/عندك محل/.test(T(H, 'v-me')), 'merchant card at the end of offers, not in account');
+  nav(H, 'offers'); ok(!/عندك محل/.test(T(H, 'v-offers')) && !qs(H, '#offLoc .locbar'), 'offers: no shop sign-up card and one row for location');
+  { const W = H.w; const d0 = Object.getOwnPropertyDescriptor(W, 'Notification'); W.Notification = { permission: 'denied', requestPermission: async () => 'denied' };
+    W.VZ_STANDALONE = true; W.PushManager = W.PushManager || function () {}; if (!('serviceWorker' in W.navigator)) Object.defineProperty(W.navigator, 'serviceWorker', { value: { register: async () => ({ pushManager: { getSubscription: async () => null } }), addEventListener() {} }, configurable: true });
+    nav(H, 'home'); await sleep(30); ok(!!qs(H, '#famBody [data-act="nfOn"]'), 'home shows a line when notifications are off');
+    click(H.w, qs(H, '#famBody [data-act="nfOn"]')); ok(H.d.getElementById('mNotif').classList.contains('on') && H.d.querySelectorAll('#nfB li').length === 3, 'tapping it shows the 3 steps to turn them on');
+    click(H.w, H.d.getElementById('nfNo')); ok(!H.d.getElementById('mNotif').classList.contains('on'), 'later closes it');
+    W.VZ_STANDALONE = false; }
+  nav(H, 'me'); ok(/عندك محل؟ مطعم؟ متنزه؟ مدينة ألعاب؟/.test(T(H, 'v-me')) && /سجّل معلوماتك هسة!/.test(T(H, 'v-me')), 'shop sign-up card moved to the account page');
+  ok(/مجموعاتي/.test(T(H, 'myGroups')) && !!qs(H, '#myGroups [data-myg="open"]') && !!qs(H, '#myGroups [data-myg="inv"]') && !!qs(H, '#myGroups [data-myg="out"]'), 'account lists my groups: open, invite, leave');
+  nav(H, 'offers');
   click(H.w, qs(H, '[data-act="biz"]')); ok(H.d.getElementById('mBiz').classList.contains('on'), 'business form opens');
   H.d.getElementById('bName').value = 'مطعم الضيعة'; H.d.getElementById('bArea').value = 'المنصور'; H.d.getElementById('bPhone').value = '0790';
   click(H.w, H.d.getElementById('bGo')); ok(/رقم هاتف/.test(T(H, 'toast')), 'phone validated');

@@ -1,4 +1,7 @@
 const { JSDOM, VirtualConsole } = require('jsdom');
+const _oDay = (X, n) => { const d = new Date(); d.setDate(d.getDate() + n); X.d.getElementById('oDate').value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const _oPick = (X, name) => { const s = X.d.getElementById('oPlaceSel'), o = [...s.options].find(o => o.textContent.includes(name)); if (o) { s.value = o.value; s.dispatchEvent(new X.w.Event('change')); } return !!o; };
+const _oNew = (X, text) => { X.d.querySelector('[data-oadd]').dispatchEvent(new X.w.MouseEvent('click', {bubbles: true})); X.d.getElementById('oPlace').value = text; X.d.getElementById('oPlace').dispatchEvent(new X.w.Event('input')); };
 const fs = require('fs');
 const html = fs.readFileSync(process.argv[2], 'utf8');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -47,14 +50,13 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
   click(N.w, qs(N, '[data-act="mkFam"]')); await sleep(400);
   ok(!N.d.getElementById('mNew').classList.contains('on'), 'sheet closes after creating');
   ok(!!qs(N, '#homeTop .gbar') && /عائلة مرتضى/.test(T(N, 'homeTop')), 'home starts with the group bar');
-  ok(/ادعو أهلك/.test(RAW(N, 'famBody')), 'alone: home invites the family first');
+  ok(!/ادعو أهلك/.test(RAW(N, 'famBody')) && !!qs(N, '#homeTop [data-act="grpAdd"]'), 'alone: no repeated invite card, the + at the top adds people');
   ok(N.d.querySelectorAll('#famBody [data-act="newOut"]').length === 1, 'one clear suggest-outing button');
   ok(N.w.getComputedStyle(N.d.getElementById('famSw')).display === 'none', 'family mode: no switcher chip (one family)');
   ok(!qs(N, '#famBody [data-act="mkFam"]') && !qs(N, '#famBody #famCode') && !qs(N, '#famBody #contacts'), 'no forms or contacts on home');
   // outing
   click(N.w, qs(N, '#famBody [data-act="newOut"]'));
-  N.d.getElementById('oPlace').value = 'شواية'; N.d.getElementById('oPlace').dispatchEvent(new N.w.Event('input'));
-  click(N.w, qs(N, '#oSug button[data-i="0"]')); click(N.w, qs(N, '#oDay button[data-d="1"]')); click(N.w, N.d.getElementById('oGo')); await sleep(300);
+  _oPick(N, 'شواية'); _oDay(N, 1); click(N.w, N.d.getElementById('oGo')); await sleep(300);
   const nx = qs(N, '#famBody .next');
   ok(!!nx && /الطلعة الجاية/.test(RAW(N, 'famBody')) && /شواية/.test(nx.textContent), 'next outing is the big card');
   ok(!qs(N, '#famBody .next [data-callo]') && !!qs(N, '#famBody .next .otools [data-chat]') && /1 من 1/.test(RAW(N, 'famBody')) && !/الاتصال/.test(nx.textContent) && !/التفاصيل/.test(nx.textContent), 'home card: who is coming, chat, no call, no details button');
@@ -92,8 +94,7 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
   }
   // second outing goes to the list
   click(N.w, qs(N, '#famBody [data-act="newOut"]'));
-  N.d.getElementById('oPlace').value = 'بيت جدو'; N.d.getElementById('oPlace').dispatchEvent(new N.w.Event('input'));
-  click(N.w, [...N.d.querySelectorAll('#oDay button')].pop()); click(N.w, N.d.getElementById('oGo')); await sleep(300);
+  _oNew(N, 'بيت جدو'); _oDay(N, 5); click(N.w, N.d.getElementById('oGo')); await sleep(300);
   ok(N.d.querySelectorAll('#famBody .orow[data-open]').length === 1 && /بعدها/.test(RAW(N, 'famBody')), 'later outings are short rows');
   // group sheet
   click(N.w, qs(N, '#homeTop [data-act="group"]'));
@@ -101,8 +102,8 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
   click(N.w, qs(N, '[data-act="grClose"]'));
   // chat entry: one on home
   ok(![...N.d.querySelectorAll('#v-home [data-chat]')].some(b => !b.closest('.next')) && !!qs(N, '#homeTop [data-act="dms"]') && !qs(N, '#v-home #contacts') && !qs(N, '#v-home #people') && !qs(N, '#homeTop .stack') && !!qs(N, '#homeTop .gppl[data-act="group"]') && !!qs(N, '#homeTop [data-act="grpAdd"]'), 'home: four buttons, add, people, chats and call, no faces');
-  click(N.w, qs(N, '#famBody [data-act="newOut"]')); ok(N.d.querySelectorAll('#oHr option').length === 12 && !!qs(N, '#oAP [data-ap="pm"].on') && N.d.getElementById('oTime').value === '19:00', 'outing time picker is 12-hour (7 PM)'); click(N.w, qs(N, '#oAP [data-ap="am"]')); ok(N.d.getElementById('oTime').value === '07:00', 'AM switch works'); N.d.getElementById('mOut').classList.remove('on');
-  ok([...N.d.querySelectorAll('.modal')].filter(m => m.id !== 'mOnb' && m.id !== 'mCall' && m.id !== 'mAsk' && m.id !== 'mOutDet' && m.id !== 'mGroup' && m.id !== 'mVenue' && m.id !== 'mEdm' && m.id !== 'mMine').every(m => m.querySelector('.sbar .sback')), 'every sheet has a back button at the top');
+  click(N.w, qs(N, '#famBody [data-act="newOut"]')); ok(N.d.querySelectorAll('#oHr option').length === 12 && !!qs(N, '#oAP [data-ap="pm"].on') && N.d.getElementById('oTime').value === '19:00', 'outing time picker is 12-hour (7 PM)'); { const tp = N.d.getElementById('oTimePick'); tp.value = '07:00'; tp.dispatchEvent(new N.w.Event('change')); ok(N.d.getElementById('oTime').value === '07:00' && /7:00 ص/.test(N.d.getElementById('oTimeT').textContent), 'clock sets 7:00 in the morning'); } N.d.getElementById('mOut').classList.remove('on');
+  ok([...N.d.querySelectorAll('.modal')].filter(m => m.id !== 'mOnb' && m.id !== 'mCall' && m.id !== 'mAsk' && m.id !== 'mOutDet' && m.id !== 'mGroup' && m.id !== 'mVenue' && m.id !== 'mEdm' && m.id !== 'mMine' && m.id !== 'mNotif').every(m => m.querySelector('.sbar .sback')), 'every sheet has a back button at the top');
   // offers page shows plan state
   nav(N, 'offers'); ok(!N.d.getElementById('planPill'), 'no free-offers line on offers');
   // account order: profile, plans, settings
@@ -194,7 +195,7 @@ const RAW = (x, id) => x.d.getElementById(id).textContent;
     const hs2 = JSON.parse(NT.w.localStorage.getItem('vibez.v1') || '{}').hints || {};
     ok(shown && /العائلة لأهلك/.test(txt) && hs2.tabs && (tp.hidden || tp.textContent !== txt), 'a hint shows, then leaves by itself after two seconds and is remembered');
     NT.w.Element.prototype.getBoundingClientRect = gb2;
-    const fb = NT.d.getElementById('famBody').innerHTML; ok(fb.indexOf('data-act="invite"') > fb.indexOf('data-act="newOut"'), 'outing first, invite card after'); }
+    const fb = NT.d.getElementById('famBody').innerHTML; ok(fb.indexOf('data-act="invite"') < 0 && fb.indexOf('data-act="newOut"') >= 0, 'suggest button there, no repeated invite card'); }
   const all = [N.errors].flat(); ok(all.length === 0, 'no script errors ' + all.join(' | '));
   console.log(fails ? 'FAILED ' + fails : 'ALL PASSED'); process.exit(fails ? 1 : 0);
 })().catch(e => { console.log('CRASH', e); process.exit(1); });

@@ -35,8 +35,10 @@ H.click(H.d.querySelector('[data-act="mkFam"]')); await sleep(800);
 const code = sq.prepare("SELECT path FROM docs WHERE path LIKE 'fams/%' AND parent='fams'").get()?.path.split('/')[1];
 ok(!!code && /عائلة أبو علي/.test(H.d.getElementById('homeTop').textContent), 'family created on the server: ' + code);
 // outing
-H.click(H.d.querySelector('#famBody [data-act="newOut"]')); H.d.getElementById('oPlace').value = 'شواية'; H.d.getElementById('oPlace').dispatchEvent(new H.w.Event('input'));
-H.click(H.d.querySelector('#oSug button[data-i="0"]')); H.click(H.d.querySelector('#oDay button[data-d="1"]')); H.click(H.d.getElementById('oGo')); await sleep(800);
+H.click(H.d.querySelector('#famBody [data-act="newOut"]'));
+{ const sl = H.d.getElementById('oPlaceSel'), op = [...sl.options].find(o => o.textContent.includes('شواية')); sl.value = op.value; sl.dispatchEvent(new H.w.Event('change'));
+  const d1 = new Date(); d1.setDate(d1.getDate() + 1); H.d.getElementById('oDate').value = d1.getFullYear() + '-' + String(d1.getMonth() + 1).padStart(2, '0') + '-' + String(d1.getDate()).padStart(2, '0'); }
+H.click(H.d.getElementById('oGo')); await sleep(800);
 ok(sq.prepare(`SELECT count(*) n FROM docs WHERE parent='fams/${code}/o'`).get().n === 1, 'outing saved on the server');
 // second phone joins
 const S = await open('علي');
@@ -326,6 +328,7 @@ ok(/no-cache/.test(hr.headers.get('cache-control') || ''), 'the page is always c
   ok(H.d.getElementById('v-explore').classList.contains('on') && /ماكو گشتات/.test(H.d.getElementById('exList').textContent), 'explore tab opens, empty at first');
   H.click(H.d.querySelector('#v-explore [data-act="exNew"]')); await sleep(200);
   ok(H.d.getElementById('mEx').classList.contains('on') && H.d.querySelectorAll('#exType button').length === 4 && /غيرها/.test(H.d.getElementById('exType').textContent) && !/إيفنت|تجمع/.test(H.d.getElementById('exType').textContent), 'propose sheet: four kinds with other, no family gathering');
+  ok([...H.d.querySelectorAll('#exCats button')].map(b => b.textContent.replace(/[^\u0600-\u06FF ]/g, '').trim()).join(',') === 'الكل,بادل,طوبة,تنس,غيرها' && H.w.getComputedStyle(H.d.getElementById('exCats')).display === 'grid', 'explore kinds: all, padel, football, tennis, other, in one fixed row');
   ok(H.d.getElementById('exPlaceSel').tagName === 'SELECT' && H.d.querySelectorAll('#exPlaceSel option').length > 3 && H.d.getElementById('exDate').type === 'date', 'place is a list, day is a date field');
   ok([...H.d.querySelectorAll('#exHr option')].map(o => o.value).join(',') === '1,2,3,4,5,6,7,8,9,10,11,12', 'hours run 1 to 12');
   ok(H.d.getElementById('exNameSel').tagName === 'SELECT' && H.d.querySelectorAll('#exNameSel option').length >= 1 && !!H.d.querySelector('[data-exadd="name"]') && !!H.d.querySelector('[data-exadd="place"]') && !H.d.querySelector('#exPlaceSel option[value="__new"]'), 'name and place are lists, each with a + beside it');
