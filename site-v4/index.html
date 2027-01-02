@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ڤايبز">
-<script>window.VZ_VERSION="64486bd0f021";</script>
+<script>window.VZ_VERSION="fb4b5d758ba3";</script>
 <script>
 /* Runs only outside Claude: gives the app the same data and user API, backed by this site's /api (Cloudflare D1). */
 (function () {
@@ -700,6 +700,7 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none}.av,.avs 
 .popask b{display:block;margin-bottom:10px;font-size:calc(13px * var(--fs,1))}
 .popask .row{gap:8px}.popask .btn{flex:1;min-height:44px;padding:0 10px}
 .popask .btn.danger{background:#c23b3b;border-color:#c23b3b;color:#fff}
+.popask.fit{width:auto;max-width:240px;transform-origin:bottom center}.popask.up::after{content:'';position:absolute;bottom:-8px;left:50%;margin-left:-8px;width:14px;height:14px;background:var(--card);border-right:1.5px solid var(--edge);border-bottom:1.5px solid var(--edge);transform:rotate(45deg)}.popask.fit .btn{flex:none;min-width:64px;padding:0 16px}
 #odBody .sbar .stt{min-width:0}#odBody .sbar .stt b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #odBody .sbar .sdanger{white-space:nowrap}
 
@@ -4222,7 +4223,7 @@ document.addEventListener('click', e => {
   if (t.dataset.delask) return popAsk(t, 'تلغي الطلعة؟', 'إلغاء الطلعة', () => { const id = t.dataset.delask; closeOD(); delGo(id, t); });
   if (t.dataset.face) { e.stopPropagation(); return faceMenu(t); }
   if (t.dataset.fadd) { e.stopPropagation(); return faceBack(t); }
-  if (t.dataset.vote) { if (t.dataset.vote === 'n' && myMem && myMem.hands && myMem.hands[t.dataset.o] === 'n') return; if (t.dataset.vote === 'n') { const o = t.dataset.o, el = cardOf(t, o); return ask('', 'متأكد؟', '', 'إي', () => { closeOD(); flyToMine(el); vote(o, 'n'); }, false, 'لاء'); } return vote(t.dataset.o, t.dataset.vote); }
+  if (t.dataset.vote) { if (t.dataset.vote === 'n' && myMem && myMem.hands && myMem.hands[t.dataset.o] === 'n') return; if (t.dataset.vote === 'n') { const o = t.dataset.o, el = cardOf(t, o), top = t; return popAsk(top, 'متأكد؟', 'إي', () => { closeOD(); flyToMine(el); vote(o, 'n'); }, 'لاء', true); } return vote(t.dataset.o, t.dataset.vote); }
   if (t.dataset.go) { hideTip(); return show(t.dataset.go); }
   if (t.dataset.hintOk) return coachDone(t.dataset.hintOk);
   if (t.dataset.st) return setStatus(t.dataset.o, t.dataset.st);
@@ -4446,10 +4447,11 @@ function editWhen(anchor, id) {
       try { await DB.doc('fams/'+S.fam.code+'/o/'+id).set(d); buzz('ok'); toast('تغيّر الوقت، ووصل للكل.'); } catch(e) { toast('ما انحفظ، حاول مرة ثانية.'); } }
   };
 }
-function popAsk(anchor, title, yes, fn) {
-  const p = $('popAsk'), r = anchor.getBoundingClientRect(); $('popT').textContent = title; $('popYes').textContent = yes;
-  p.hidden = false; const w = Math.min(240, window.innerWidth - 24);
-  p.style.width = w + 'px'; p.style.top = (r.bottom + 8) + 'px'; p.style.left = Math.max(12, Math.min(r.left, window.innerWidth - w - 12)) + 'px';
+function popAsk(anchor, title, yes, fn, no, fit) {
+  const p = $('popAsk'), r = anchor.getBoundingClientRect(); $('popT').textContent = title; $('popYes').textContent = yes; $('popNo').textContent = no || 'لا';
+  p.hidden = false; p.classList.toggle('fit', !!fit); p.style.width = fit ? 'auto' : Math.min(240, window.innerWidth - 24) + 'px'; const w = fit ? (p.offsetWidth || 150) : Math.min(240, window.innerWidth - 24);
+  const ph = p.offsetHeight || 100, up = fit && r.top - ph - 10 > 60; p.classList.toggle('up', up);
+  p.style.top = (up ? r.top - ph - 10 : r.bottom + 8) + 'px'; p.style.left = Math.max(12, Math.min(fit ? r.left + r.width / 2 - w / 2 : r.left, window.innerWidth - w - 12)) + 'px';
   requestAnimationFrame(() => p.classList.add('on'));
   const gen = (p._gen = (p._gen || 0) + 1); if (p._out) document.removeEventListener('pointerdown', p._out, true);
   const close = () => { if (p._gen !== gen) return; p.classList.remove('on'); setTimeout(() => { if (p._gen === gen) p.hidden = true; }, 160); document.removeEventListener('pointerdown', out, true); p._out = null; };

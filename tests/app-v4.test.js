@@ -304,8 +304,8 @@ async function redeem(x, id) { venue(x, id); const b = qs(x, '#venueSheet [data-
   ok(store.size && [...store.values()].some(r => r.o === qb.dataset.qr && r.v === 'v2'), 'scan records redemption with outing id');
   // next time hides outing
   det(H, /بيت جدو/); click(H.w, qs(H, '#famBody [data-vote="n"]')); await sleep(50);
-  ok(H.d.getElementById('mAsk').classList.contains('on') && T(H, 'askT') === 'متأكد؟' && T(H, 'askYes') === 'إي' && T(H, 'askNo') === 'لاء' && /بيت جدو/.test(T(H, 'famBody')), 'next time asks first: sure? yes or no');
-  click(H.w, H.d.getElementById('askYes')); await sleep(200);
+  ok(!H.d.getElementById('popAsk').hidden && T(H, 'popT') === 'متأكد؟' && T(H, 'popYes') === 'إي' && T(H, 'popNo') === 'لاء' && !H.d.getElementById('mAsk').classList.contains('on') && /بيت جدو/.test(T(H, 'famBody')), 'next time asks first on the card, like cancel: sure? yes or no');
+  click(H.w, H.d.getElementById('popYes')); await sleep(200);
   ok(!/بيت جدو/.test(T(H, 'famBody')), 'next time hides the outing from home');
   nav(H, 'mine'); ok(/بيت جدو/.test(T(H, 'mineBody')) && /غيّرت رأيي/.test(T(H, 'mineBody')), 'my vibez keeps it with undo');
   // ended outing moves to my vibez with used tag
